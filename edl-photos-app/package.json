@@ -1,0 +1,22 @@
+{
+  "name": "edl-photos-app",
+  "private": true,
+  "version": "1.0.0",
+  "description": "EDL Photos en application installable (Android et iPhone), construite autour de la page web ../edl-photos.",
+  "scripts": {
+    "www": "node scripts/prepare-www.mjs",
+    "android": "node scripts/prepare-www.mjs && npx cap add android && node scripts/patch-android.mjs && npx cap sync android",
+    "ios": "node scripts/prepare-www.mjs && npx cap add ios && npx cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/android": "6.2.1",
+    "@capacitor/core": "6.2.1",
+    "@capacitor/ios": "6.2.1",
+    "cordova-plugin-email-composer": "0.10.1",
+    "jspdf": "2.5.1",
+    "jszip": "3.10.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "6.2.1"
+  }
+}

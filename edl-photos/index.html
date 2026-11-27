@@ -187,6 +187,11 @@ button.done{background:var(--ok);color:#fff;border-color:transparent}
   <div style="display:flex;flex-direction:column;gap:14px">
     <h2 style="margin:0;font-size:18px">Envoyer au chef</h2>
     <p class="hint" id="sendInfo"></p>
+    <div id="nativeSend" hidden style="display:flex;flex-direction:column;gap:10px">
+      <p style="margin:0">Choisis ta boîte mail : le destinataire, l'objet, le texte et le ZIP sont déjà remplis. Il ne reste qu'à appuyer sur <b>Envoyer</b>.</p>
+      <button type="button" class="primary big" id="btnNative">✉️ Choisir ma boîte mail</button>
+    </div>
+    <div id="webSend" style="display:flex;flex-direction:column;gap:14px">
     <ol class="steps">
       <li><b>Enregistre le ZIP</b> sur le téléphone.
         <button type="button" class="big" id="btnDl">⬇ Enregistrer le ZIP</button></li>
@@ -203,6 +208,7 @@ button.done{background:var(--ok);color:#fff;border-color:transparent}
         <span class="copy"><input type="text" id="sendTo" readonly aria-label="Adresse du chef"><button type="button" id="btnCopy">Copier</button></span>
       </div>
     </details>
+    </div>
     <input type="hidden" id="sendSubj">
     <div class="acts"><button type="button" class="ghost" id="btnCancel">Fermer</button></div>
   </div>
@@ -250,6 +256,8 @@ button.done{background:var(--ok);color:#fff;border-color:transparent}
 <script>
 "use strict";
 const $ = s => document.querySelector(s);
+/* Dans l'application installée (Android / iPhone), le mail s'ouvre tout rempli, ZIP joint compris. */
+const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 /* Entreprise : changer ici le nom pour une autre société. */
 const ENTREPRISE = "Proxiserve";
 /* Valeurs par défaut (modifiables dans ⚙ Réglages sur chaque téléphone). */
@@ -694,6 +702,7 @@ async function openSend(){
   $("#sendTo").value = chef; $("#sendSubj").value = names().subject;
   const info = $("#sendInfo"); info.textContent = (built.length===1 ? built[0].name : built.length + " photos") + " · " + fmt(size);
   if(size > 20*1048576){ const w = document.createElement("span"); w.className="warn"; w.textContent = " · Trop lourd pour la plupart des messageries (25 Mo max). Choisis « Légère » dans les réglages ou envoie en deux fois."; info.appendChild(w); }
+  $("#nativeSend").hidden = !NATIVE; $("#webSend").hidden = NATIVE;
   $("#zipName").textContent = built.length===1 ? built[0].name : "";
   const canShare = !!(navigator.canShare && navigator.canShare({files: built}));
   $("#btnShare").hidden = !canShare;
@@ -704,6 +713,19 @@ async function copyMail(){
   const v = $("#sendTo").value;
   try{ await navigator.clipboard.writeText(v); toast("Adresse copiée : " + v); return true; }
   catch(e){ const i = $("#sendTo"); i.focus(); i.select(); return false; }
+}
+function toB64(blob){ return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(blob); }); }
+async function sendNative(){
+  const em = window.cordova && window.cordova.plugins && window.cordova.plugins.email;
+  if(!em){ toast("L'envoi par mail n'est pas disponible sur ce téléphone."); return; }
+  const btn = $("#btnNative"); btn.disabled = true; btn.textContent = "Préparation…";
+  try{
+    const att = built.map(f => f).length ? await Promise.all(built.map(async f => "base64:" + f.name + "//" + await toB64(f))) : [];
+    const n = names();
+    em.open({to: $("#sendTo").value.split(",").map(x => x.trim()).filter(Boolean), subject: n.subject, body: body(),
+      attachments: att, chooserHeader: "Choisir ta boîte mail"}, () => { $("#dlgSend").close(); $("#dlgDone").showModal(); });
+  }catch(e){ toast("Le mail n'a pas pu être préparé : " + e.message); }
+  finally{ btn.disabled = false; btn.textContent = "✉️ Choisir ma boîte mail"; }
 }
 function openMail(){
   const n = names();
@@ -771,6 +793,7 @@ $("#btnSettings").onclick = openSettings;
 $("#btnSend").onclick = openSend;
 $("#btnShare").onclick = share;
 $("#btnMail").onclick = openMail;
+$("#btnNative").onclick = sendNative;
 $("#btnDl").onclick = download;
 $("#btnCopy").onclick = copyMail;
 $("#btnCancel").onclick = () => $("#dlgSend").close();
@@ -792,7 +815,7 @@ $("#btnNext").onclick = nextLogement;
   }
   renderList();
   if(!LS.get("chef",DEFAUT_MAIL)) setTimeout(() => toast("Commence par ⚙ Réglages : l'adresse mail du chef."), 600);
-  if("serviceWorker" in navigator && location.protocol==="https:"){ navigator.serviceWorker.register("sw.js").catch(() => {}); }
+  if(!NATIVE && "serviceWorker" in navigator && location.protocol==="https:"){ navigator.serviceWorker.register("sw.js").catch(() => {}); }
 })();
 </script>
 <!--APP-END-->

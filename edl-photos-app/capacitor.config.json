@@ -1,0 +1,6 @@
+{
+  "appId": "com.yakimoto22.edlphotos",
+  "appName": "EDL Photos",
+  "webDir": "www",
+  "android": { "allowMixedContent": false }
+}
