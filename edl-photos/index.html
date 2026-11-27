@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14213d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<!--APP-START-->
+<title>EDL Photos Proxiserve</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout : une colonne de « fiches » de chantier, barre d'envoi fixée en bas. */
+:root{
+  --bg:#eef1f5; --card:#ffffff; --ink:#14213d; --muted:#5b6478; --line:#d5dbe5;
+  --accent:#f2b705; --accent-ink:#1b1400; --ok:#1f8a4c; --danger:#c0392b; --chip:#e3e8f0;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d1220; --card:#171e30; --ink:#e7ecf5; --muted:#99a3b8; --line:#2a3550;
+  --accent:#f5c230; --accent-ink:#1b1400; --ok:#3fbf75; --danger:#ef6b5c; --chip:#222c44; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d1220; --card:#171e30; --ink:#e7ecf5; --muted:#99a3b8; --line:#2a3550;
+  --accent:#f5c230; --accent-ink:#1b1400; --ok:#3fbf75; --danger:#ef6b5c; --chip:#222c44; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--sans);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+main{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:14px;padding-block:14px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header.top h1{font-size:20px;margin:0;letter-spacing:-.01em;text-wrap:balance}
+header.top h1 .brand{display:block;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+header.top h1 span{display:inline-block;background:var(--accent);color:var(--accent-ink);padding:0 6px;border-radius:4px;margin-right:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.card h2{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:90px 1fr;gap:10px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);font-weight:500;min-width:0}
+input[type=text],input[type=email],input[type=number],textarea,select{font:16px var(--sans);color:var(--ink);background:var(--bg);
+  border:1px solid var(--line);border-radius:8px;padding:10px 11px;width:100%;min-width:0}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+textarea{resize:vertical;min-height:44px}
+button{font:600 15px var(--sans);border-radius:10px;border:1px solid var(--line);background:var(--chip);color:var(--ink);padding:11px 12px;cursor:pointer}
+button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+button.ghost{background:transparent}
+button:disabled{opacity:.45;cursor:not-allowed}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{padding:7px 11px;font-size:14px;font-weight:500;border-radius:999px}
+.cam{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+.cam button{padding:16px 10px;font-size:16px}
+.piece-group{display:flex;flex-direction:column;gap:8px}
+.piece-group h3{margin:0;font-size:14px;display:flex;justify-content:space-between}
+.piece-group h3 small{color:var(--muted);font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.ph{position:relative;border-radius:8px;overflow:hidden;background:var(--chip);aspect-ratio:1;max-width:100%}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .del{position:absolute;top:4px;right:4px;width:30px;height:30px;padding:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;border:0;font-size:16px;line-height:1}
+.ph .n{position:absolute;top:4px;left:4px;background:var(--accent);color:var(--accent-ink);font:500 11px var(--mono);padding:1px 5px;border-radius:4px}
+.empty{color:var(--muted);text-align:center;padding:18px 8px;border:1px dashed var(--line);border-radius:10px}
+.path{font:500 12.5px/1.5 var(--mono);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;overflow-x:auto;white-space:pre}
+.hint{font-size:13px;color:var(--muted);margin:0}
+.switch{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink);flex-direction:row}
+.switch input{width:20px;height:20px;accent-color:var(--ink)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);
+  padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));z-index:5}
+.bar-in{max-width:640px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.bar-in .info{flex:1;min-width:0;font-size:13px;color:var(--muted)}
+.bar-in .info b{color:var(--ink);font-size:15px;font-variant-numeric:tabular-nums}
+.bar-in button.primary{padding:14px 18px;font-size:16px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--card);
+  padding:10px 14px;border-radius:10px;font-size:14px;max-width:calc(100% - 32px);z-index:9;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:16px;width:min(560px,calc(100% - 24px))}
+dialog::backdrop{background:rgba(10,15,30,.55)}
+dialog .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.warn{color:var(--danger);font-weight:600}
+.copy{display:flex;gap:6px;margin-top:8px}
+.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:14px}
+.steps li{padding-left:4px}
+.steps li::marker{font-weight:700;color:var(--ink)}
+button.big{display:block;width:100%;margin-top:8px;padding:15px 12px;font-size:17px}
+.copy input{flex:1}
+@media (max-width:380px){.row{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head><body><!--BODY-->
+<main>
+  <header class="top">
+    <h1><small class="brand" id="brand"></small><span>EDL</span>Photos</h1>
+    <button class="ghost" id="btnSettings" type="button" aria-label="Réglages">⚙ Réglages</button>
+  </header>
+
+  <section class="card" aria-labelledby="hLog">
+    <h2 id="hLog">Logement</h2>
+    <div class="row3">
+      <label>N°<input type="text" id="numRue" inputmode="numeric" placeholder="12" autocomplete="off"></label>
+      <label>Rue<input type="text" id="rue" placeholder="rue Victor Hugo" autocomplete="off"></label>
+    </div>
+    <div class="row">
+      <label>Bâtiment<input type="text" id="bat" placeholder="B" autocomplete="off"></label>
+      <label>Logement<input type="text" id="log" placeholder="24" autocomplete="off"></label>
+    </div>
+    <div class="row">
+      <label>Étage (option)<input type="text" id="etage" placeholder="3" autocomplete="off"></label>
+      <label>Ville (option)<input type="text" id="ville" placeholder="Lyon" autocomplete="off"></label>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="hPh">
+    <h2 id="hPh">Photos</h2>
+    <p class="hint">Choisis la pièce, puis prends les photos.</p>
+    <div class="chips" id="pieces"></div>
+    <div class="row" id="autreRow" hidden>
+      <label>Nom de la pièce<input type="text" id="autreNom" placeholder="Chambre 3, garage…"></label>
+    </div>
+    <div class="cam">
+      <button type="button" class="primary" id="btnCam">📷 Prendre une photo</button>
+      <button type="button" id="btnGal">🖼 Galerie</button>
+    </div>
+    <input type="file" id="fileCam" accept="image/*" capture="environment" hidden>
+    <input type="file" id="fileGal" accept="image/*" multiple hidden>
+    <div id="list"></div>
+  </section>
+
+  <section class="card" aria-labelledby="hEnv">
+    <h2 id="hEnv">Ce que reçoit le chef</h2>
+    <p class="hint">Un fichier ZIP avec un dossier prêt à ranger : le rapport PDF (fiche du logement, photos 4 par page) et toutes les photos en pleine qualité.</p>
+    <div class="path" id="preview"></div>
+  </section>
+</main>
+
+<div class="bar"><div class="bar-in">
+  <div class="info"><b id="count">0 photo</b><br><span id="size">—</span></div>
+  <button type="button" class="primary" id="btnSend">✅ Valider et envoyer</button>
+</div></div>
+
+<dialog id="dlgSettings">
+  <form method="dialog" style="display:flex;flex-direction:column;gap:12px">
+    <h2 style="margin:0;font-size:18px">Réglages</h2>
+    <label>Adresse mail de destination<input type="email" id="chefMail" placeholder="chef@entreprise.fr" autocomplete="email"></label>
+    <label>Ton nom (technicien)<input type="text" id="tech" placeholder="Karim D." autocomplete="name"></label>
+    <label class="switch"><input type="checkbox" id="stamp" checked> Inscrire date, heure et logement sur chaque photo</label>
+    <label>Taille des photos
+      <select id="quality">
+        <option value="1280">Légère (1280 px)</option>
+        <option value="1920" selected>Normale (1920 px)</option>
+        <option value="2560">Haute (2560 px)</option>
+      </select>
+    </label>
+    <div class="acts"><button value="ok" class="primary">Enregistrer</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgSend">
+  <div style="display:flex;flex-direction:column;gap:14px">
+    <h2 style="margin:0;font-size:18px">Envoyer au chef</h2>
+    <p class="hint" id="sendInfo"></p>
+    <ol class="steps">
+      <li><b>Choisis ta boîte mail</b> (Gmail, Outlook, Mail…). Le mail s'ouvre tout prêt : photos jointes, objet et texte déjà écrits.
+        <button type="button" class="primary big" id="btnShare">📧 Choisir ma boîte mail</button></li>
+      <li><b>Dans « À », colle l'adresse du chef.</b> Elle est déjà copiée : appui long, puis « Coller ».
+        <span class="copy"><input type="text" id="sendTo" readonly aria-label="Adresse du chef"><button type="button" id="btnCopy">Copier</button></span></li>
+      <li><b>Appuie sur Envoyer</b> dans ta boîte mail.</li>
+    </ol>
+    <input type="hidden" id="sendSubj">
+    <p class="hint" id="sendHow"></p>
+    <div class="acts">
+      <button type="button" class="ghost" id="btnCancel">Annuler</button>
+      <button type="button" class="ghost" id="btnDl">⬇ Enregistrer le fichier</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dlgDone">
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <h2 style="margin:0;font-size:18px">Le mail est parti ?</h2>
+    <p class="hint">Si oui, on vide les photos pour passer au logement suivant. L'adresse (rue, bâtiment) reste remplie.</p>
+    <div class="acts">
+      <button type="button" class="ghost" id="btnKeep">Non, garder</button>
+      <button type="button" class="primary" id="btnNext">Oui, logement suivant</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+/* Entreprise : changer ici le nom pour une autre société. */
+const ENTREPRISE = "Proxiserve";
+/* Valeurs par défaut (modifiables dans ⚙ Réglages sur chaque téléphone). */
+const DEFAUT_MAIL = "yakimoto1404@gmail.com";
+const DEFAUT_TECH = "Yan DAUCÉ";
+const PIECES = ["Entrée","Séjour","Cuisine","Chambre 1","Chambre 2","Salle de bain","WC","Couloir","Balcon","Cave",
+  "Chaudière","Chauffe-eau","Radiateurs","Robinetterie","VMC","Compteur eau froide","Compteur eau chaude","Compteur gaz","Façade","Autre"];
+const state = { piece:"Entrée", photos:[] }; // photo: {id, piece, blob, url, t}
+
+/* ---------- stockage local (réglages + brouillon + photos) ---------- */
+const LS = {
+  get(k, d){ try{ const v = localStorage.getItem("edl."+k); return v==null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem("edl."+k, JSON.stringify(v)); }catch(e){} }
+};
+let dbp = null;
+function db(){
+  if(dbp) return dbp;
+  dbp = new Promise((res) => {
+    try{
+      const r = indexedDB.open("edl-photos", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("photos", {keyPath:"id"});
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => res(null);
+    }catch(e){ res(null); }
+  });
+  return dbp;
+}
+async function idb(mode, fn){
+  const d = await db(); if(!d) return null;
+  return new Promise((res) => {
+    try{
+      const tx = d.transaction("photos", mode); const st = tx.objectStore("photos");
+      const out = fn(st); tx.oncomplete = () => res(out && out.result); tx.onerror = () => res(null);
+    }catch(e){ res(null); }
+  });
+}
+
+/* ---------- formulaire ---------- */
+const FIELDS = ["numRue","rue","bat","log","etage","ville"];
+function form(){ const o={}; FIELDS.forEach(f => o[f] = $("#"+f).value.trim()); return o; }
+function saveDraft(){ LS.set("draft", Object.assign(form(), {piece:state.piece, autre:$("#autreNom").value})); renderPreview(); }
+
+function clean(s){ return (s||"").normalize("NFC").replace(/[\\/:*?"<>|#%]+/g,"-").replace(/\s+/g," ").trim(); }
+function slug(s){ return clean(s).normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,""); }
+function today(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function frDate(){ return new Date().toLocaleDateString("fr-FR"); }
+function pieceName(){ return state.piece==="Autre" ? (clean($("#autreNom").value) || "Autre") : state.piece; }
+
+function names(){
+  const f = form();
+  const street = clean([f.numRue, f.rue].filter(Boolean).join(" ")) || "Rue inconnue";
+  const bat = clean(f.bat) || "-";
+  const log = clean(f.log) || "-";
+  const root = street + (f.ville ? " (" + clean(f.ville) + ")" : "");
+  const folder = "EDL " + street + (f.ville ? " " + clean(f.ville) : "") + " - Bat " + bat + " - Log " + log + " - " + today();
+  const short = "Bat" + slug(bat) + "_Log" + slug(log);
+  const zip = "EDL_" + slug(street) + "_" + short + "_" + today() + ".zip";
+  const subject = "EDL photos – " + (LS.get("tech",DEFAUT_TECH) || "Technicien");
+  return {f, street, bat, log, folder, short, zip, subject};
+}
+
+/* nom de chaque photo : Log24_Cuisine_01.jpg, numéroté par pièce */
+function photoFiles(){
+  const n = names(); const per = {}; const order = [];
+  state.photos.forEach(p => { if(!order.includes(p.piece)) order.push(p.piece); });
+  const sorted = order.flatMap(pc => state.photos.filter(p => p.piece===pc));
+  return sorted.map(p => {
+    per[p.piece] = (per[p.piece]||0) + 1;
+    const name = slug(p.piece) + "_" + String(per[p.piece]).padStart(2,"0") + ".jpg";
+    return {p, name};
+  });
+}
+
+function renderPreview(){
+  const n = names(); const files = photoFiles();
+  let txt = n.zip + "\n  " + n.folder + "/\n    Rapport.pdf\n";
+  if(files.length){ files.slice(0,4).forEach(x => txt += "    " + x.name + "\n"); if(files.length>4) txt += "    … (" + (files.length-4) + " autres photos)\n"; }
+  else txt += "    Cuisine_01.jpg\n    …\n";
+  $("#preview").textContent = txt.trimEnd();
+}
+
+/* ---------- pièces ---------- */
+function renderPieces(){
+  const box = $("#pieces"); box.textContent = "";
+  PIECES.forEach(p => {
+    const b = document.createElement("button"); b.type="button"; b.textContent = p;
+    if(p===state.piece) b.classList.add("on");
+    b.onclick = () => { state.piece = p; $("#autreRow").hidden = p!=="Autre"; renderPieces(); saveDraft(); };
+    box.appendChild(b);
+  });
+  $("#autreRow").hidden = state.piece!=="Autre";
+}
+
+/* ---------- photos ---------- */
+function loadImage(file){
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file); const img = new Image();
+    img.onload = () => res({img, url}); img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("image illisible")); };
+    img.src = url;
+  });
+}
+async function process(file, piece){
+  const max = +LS.get("quality", 1920);
+  const {img, url} = await loadImage(file);
+  let w = img.naturalWidth, h = img.naturalHeight; const k = Math.min(1, max/Math.max(w,h));
+  w = Math.round(w*k); h = Math.round(h*k);
+  const c = document.createElement("canvas"); c.width=w; c.height=h;
+  const g = c.getContext("2d"); g.drawImage(img,0,0,w,h); URL.revokeObjectURL(url);
+  if(LS.get("stamp", true)){
+    const n = names(); const d = new Date();
+    const l1 = ENTREPRISE + " · " + d.toLocaleDateString("fr-FR") + " " + d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}) + " · EDL";
+    const l2 = n.street + " · Bât " + n.bat + " · Log " + n.log + " · " + piece;
+    const lines = [l1, l2];
+    const fs = Math.max(14, Math.round(Math.max(w,h)/60)); g.font = "600 " + fs + "px sans-serif";
+    const lh = fs*1.3, padd = fs*.5;
+    const bw = Math.min(w, Math.max(...lines.map(s => g.measureText(s).width)) + padd*2);
+    const bh = lines.length*lh + padd*1.2;
+    g.fillStyle = "rgba(0,0,0,.55)"; g.fillRect(0, h-bh, bw, bh);
+    g.fillStyle = "#fff"; g.textBaseline = "top";
+    lines.forEach((s,i) => g.fillText(s, padd, h-bh+padd*.6+i*lh, w-padd*2));
+  }
+  const blob = await new Promise(r => c.toBlob(r, "image/jpeg", .82));
+  return blob;
+}
+async function addFiles(list){
+  const files = [...list].filter(f => f.type.startsWith("image/") || /\.(jpe?g|png|heic|webp)$/i.test(f.name));
+  if(!files.length) return;
+  const piece = pieceName();
+  toast(files.length>1 ? "Traitement de " + files.length + " photos…" : "Photo en cours…");
+  let ok = 0;
+  for(const f of files){
+    try{
+      const blob = await process(f, piece);
+      const p = {id: Date.now().toString(36)+Math.random().toString(36).slice(2,6), piece, blob, t: Date.now()};
+      p.url = URL.createObjectURL(blob); state.photos.push(p); ok++;
+      idb("readwrite", st => st.put({id:p.id, piece, blob, t:p.t}));
+    }catch(e){ toast("Une photo n'a pas pu être lue (format non pris en charge)."); }
+  }
+  renderList(); if(ok) toast(ok + (ok>1 ? " photos ajoutées" : " photo ajoutée") + " · " + piece);
+}
+function removePhoto(id){
+  const i = state.photos.findIndex(p => p.id===id); if(i<0) return;
+  URL.revokeObjectURL(state.photos[i].url); state.photos.splice(i,1);
+  idb("readwrite", st => st.delete(id)); renderList();
+}
+function fmt(b){ return b>1048576 ? (b/1048576).toFixed(1).replace(".",",")+" Mo" : Math.max(1,Math.round(b/1024))+" Ko"; }
+function totalSize(){ return state.photos.reduce((s,p) => s+p.blob.size, 0); }
+function renderList(){
+  const box = $("#list"); box.textContent = "";
+  if(!state.photos.length){
+    const e = document.createElement("div"); e.className="empty"; e.textContent = "Aucune photo pour ce logement.";
+    box.appendChild(e);
+  } else {
+    const files = photoFiles(); const groups = {};
+    files.forEach(x => (groups[x.p.piece] = groups[x.p.piece] || []).push(x));
+    const wrap = document.createElement("div"); wrap.style.cssText = "display:flex;flex-direction:column;gap:14px";
+    Object.keys(groups).forEach(piece => {
+      const gdiv = document.createElement("div"); gdiv.className = "piece-group";
+      const h = document.createElement("h3"); h.textContent = piece;
+      const sm = document.createElement("small"); sm.textContent = groups[piece].length + " photo" + (groups[piece].length>1?"s":"");
+      h.appendChild(sm); gdiv.appendChild(h);
+      const grid = document.createElement("div"); grid.className = "grid";
+      groups[piece].forEach((x,i) => {
+        const d = document.createElement("div"); d.className = "ph";
+        const im = document.createElement("img"); im.src = x.p.url; im.alt = piece + " " + (i+1); im.loading = "lazy";
+        const n = document.createElement("span"); n.className = "n"; n.textContent = String(i+1).padStart(2,"0");
+        const del = document.createElement("button"); del.type="button"; del.className = "del"; del.textContent = "✕"; del.setAttribute("aria-label","Supprimer cette photo");
+        del.onclick = () => removePhoto(x.p.id);
+        d.append(im, n, del);
+        grid.appendChild(d);
+      });
+      gdiv.appendChild(grid); wrap.appendChild(gdiv);
+    });
+    box.appendChild(wrap);
+  }
+  const c = state.photos.length;
+  $("#count").textContent = c + (c>1 ? " photos" : " photo");
+  const s = totalSize();
+  $("#size").textContent = c ? fmt(s) + (s>20*1048576 ? " · trop lourd pour un mail" : "") : "Prends au moins une photo";
+  $("#btnSend").disabled = !c;
+  renderPreview();
+}
+
+/* ---------- rapport PDF (A4, fiche + 4 photos par page) ---------- */
+/* photo allégée pour le PDF (les photos pleine qualité sont à côté dans le dossier) */
+async function lighter(blob){
+  const {img, url} = await loadImage(blob);
+  const k = Math.min(1, 1280/Math.max(img.naturalWidth, img.naturalHeight));
+  const c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth*k); c.height = Math.round(img.naturalHeight*k);
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+  const b = await new Promise(r => c.toBlob(r, "image/jpeg", .72));
+  return {blob: b, w: c.width, h: c.height};
+}
+async function buildPdf(){
+  const n = names(); const files = photoFiles(); const tech = LS.get("tech",DEFAUT_TECH);
+  const {jsPDF} = window.jspdf;
+  const doc = new jsPDF({unit:"mm", format:"a4", compress:true});
+  const W = 210, H = 297, M = 12, INK = [20,33,61], MUTED = [91,100,120], LINE = [217,221,229];
+  const adr = n.street + (n.f.ville ? ", " + n.f.ville : "");
+  const where = n.street + " · Bât " + n.bat + " · Log " + n.log;
+  const total = 1 + Math.ceil(files.length/4);
+  const now = new Date();
+  const hm = d => d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}).replace(":"," h ");
+  function head(){
+    doc.setFont("helvetica","bold"); doc.setFontSize(11); doc.setTextColor(...INK); doc.text(ENTREPRISE.toUpperCase(), M, M+5);
+    doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.setTextColor(...MUTED); doc.text("Rapport photos – EDL", W-M, M+5, {align:"right"});
+    doc.setDrawColor(...INK); doc.setLineWidth(.6); doc.line(M, M+8, W-M, M+8);
+  }
+  function foot(i){
+    doc.setDrawColor(...LINE); doc.setLineWidth(.2); doc.line(M, H-M-4, W-M, H-M-4);
+    doc.setFont("helvetica","normal"); doc.setFontSize(8); doc.setTextColor(...MUTED);
+    doc.text(where, M, H-M); doc.text("Page " + i + " / " + total, W-M, H-M, {align:"right"});
+  }
+  /* page 1 : fiche */
+  head();
+  let y = M + 22;
+  doc.setFont("helvetica","bold"); doc.setFontSize(20); doc.setTextColor(...INK); doc.text("Rapport photos – État des lieux", M, y);
+  y += 7; doc.setFont("helvetica","normal"); doc.setFontSize(11); doc.setTextColor(...MUTED); doc.text("Contrôle du logement avant location", M, y);
+  function block(title, rows){
+    y += 13; doc.setFont("helvetica","bold"); doc.setFontSize(9); doc.setTextColor(...MUTED); doc.text(title.toUpperCase(), M, y);
+    y += 2; doc.setDrawColor(...LINE); doc.setLineWidth(.2); doc.line(M, y, W-M, y);
+    rows.forEach(([k,v]) => { y += 7; doc.setFont("helvetica","normal"); doc.setFontSize(11); doc.setTextColor(...MUTED); doc.text(k, M, y);
+      doc.setFont("helvetica","bold"); doc.setTextColor(...INK); doc.text(String(v), M+40, y); });
+  }
+  const logRows = [["Adresse", adr], ["Bâtiment", n.bat], ["Logement", n.log]];
+  if(n.f.etage) logRows.push(["Étage", n.f.etage]);
+  block("Logement", logRows);
+  block("Visite", [["Date", now.toLocaleDateString("fr-FR") + " à " + hm(now)], ["Technicien", tech || "-"], ["Photos", files.length]]);
+  /* sommaire par pièce */
+  const pcs = []; files.forEach((x,i) => { let e = pcs.find(z => z.p===x.p.piece); if(!e){ e = {p:x.p.piece, n:0, page:2+Math.floor(i/4)}; pcs.push(e); } e.n++; });
+  y += 13; doc.setFont("helvetica","bold"); doc.setFontSize(9); doc.setTextColor(...MUTED);
+  doc.text("PHOTOS PAR PIÈCE", M, y); doc.text("PAGE", W-M-30, y, {align:"right"}); doc.text("PHOTOS", W-M, y, {align:"right"});
+  y += 2; doc.line(M, y, W-M, y);
+  pcs.forEach(e => {
+    if(y > H-M-30) return;
+    y += 7; doc.setFont("helvetica","normal"); doc.setFontSize(11); doc.setTextColor(...INK);
+    doc.text(e.p, M, y); doc.text(String(e.page), W-M-30, y, {align:"right"}); doc.text(String(e.n), W-M, y, {align:"right"});
+  });
+  doc.setFontSize(8.5); doc.setTextColor(...MUTED);
+  doc.text("Les photos en pleine qualité sont dans le même dossier que ce rapport.", M, H-M-10, {maxWidth: W-2*M});
+  foot(1);
+  /* pages photos : grille 2 x 2 */
+  const gap = 6, top = M + 13, bottom = H - M - 8, capH = 6;
+  const cw = (W - 2*M - gap)/2, ch = (bottom - top - gap)/2, ih = ch - capH;
+  for(let i=0; i<files.length; i++){
+    if(i % 4 === 0){ doc.addPage(); head(); foot(2 + i/4); }
+    const x = files[i], k = i % 4, cx = M + (k%2)*(cw+gap), cy = top + Math.floor(k/2)*(ch+gap);
+    const small = await lighter(x.p.blob); const w = small.w, h = small.h;
+    const sc = Math.min(cw/w, ih/h), dw = w*sc, dh = h*sc;
+    const data = new Uint8Array(await small.blob.arrayBuffer());
+    doc.setFillColor(238,241,245); doc.rect(cx, cy, cw, ih, "F");
+    doc.addImage(data, "JPEG", cx + (cw-dw)/2, cy + (ih-dh)/2, dw, dh, x.p.id, "NONE");
+    const num = x.name.match(/_(\d+)\.jpg$/)[1];
+    doc.setFont("helvetica","bold"); doc.setFontSize(10); doc.setTextColor(...INK);
+    doc.text(x.p.piece + " " + num, cx, cy + ih + 4.5);
+    doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.setTextColor(...MUTED);
+    doc.text(hm(new Date(x.p.t)), cx + cw, cy + ih + 4.5, {align:"right"});
+  }
+  return doc.output("blob");
+}
+async function buildFiles(){
+  const n = names(); const files = photoFiles();
+  if(!window.JSZip){ return files.map(x => new File([x.p.blob], x.name, {type:"image/jpeg"})); }
+  const z = new JSZip(); const dir = z.folder(n.folder);
+  if(window.jspdf) dir.file("Rapport.pdf", await buildPdf());
+  files.forEach(x => dir.file(x.name, x.p.blob, {binary:true}));
+  const blob = await z.generateAsync({type:"blob", compression:"STORE"});
+  return [new File([blob], n.zip, {type:"application/zip"})];
+}
+function body(){
+  const n = names(); const tech = LS.get("tech",DEFAUT_TECH);
+  return "Bonjour,\n\nCi-joint les photos de l'EDL :\n" +
+    n.street + (n.f.ville ? ", " + n.f.ville : "") + "\nBâtiment " + n.bat + " – Logement " + n.log +
+    (n.f.etage ? " – Étage " + n.f.etage : "") + "\n" + state.photos.length + (state.photos.length>1 ? " photos" : " photo") + ".\n\n" +
+    "Le fichier ZIP contient un dossier avec le rapport PDF et toutes les photos : l'ouvrir, puis faire glisser le dossier à l'endroit voulu.\n\n" +
+    (tech ? tech + "\n" : "") + "Technicien " + ENTREPRISE;
+}
+
+/* ---------- envoi ---------- */
+let built = null;
+async function openSend(){
+  const f = form();
+  if(!f.rue || !f.bat || !f.log){ toast("Remplis la rue, le bâtiment et le logement avant d'envoyer."); $(!f.rue ? "#rue" : !f.bat ? "#bat" : "#log").focus(); return; }
+  const chef = LS.get("chef",DEFAUT_MAIL);
+  if(!chef){ toast("Ajoute d'abord l'adresse mail du chef."); openSettings(); return; }
+  toast("Préparation du fichier…");
+  built = await buildFiles();
+  const size = built.reduce((s,f) => s+f.size, 0);
+  $("#sendTo").value = chef; $("#sendSubj").value = names().subject;
+  const info = $("#sendInfo"); info.textContent = (built.length===1 ? built[0].name : built.length + " photos") + " · " + fmt(size);
+  if(size > 20*1048576){ const w = document.createElement("span"); w.className="warn"; w.textContent = " · Trop lourd pour la plupart des messageries (25 Mo max). Choisis « Légère » dans les réglages ou envoie en deux fois."; info.appendChild(w); }
+  const canShare = !!(navigator.canShare && navigator.canShare({files: built}));
+  $("#btnShare").textContent = canShare ? "📧 Choisir ma boîte mail" : "📧 Enregistrer puis ouvrir le mail";
+  $("#sendHow").textContent = canShare ? "" : "Ce navigateur ne sait pas joindre le fichier tout seul : il sera enregistré dans Téléchargements, puis le mail s'ouvrira. Joins-le avec le trombone 📎.";
+  $("#sendHow").hidden = canShare;
+  $("#dlgSend").showModal();
+}
+async function copyMail(){
+  const v = $("#sendTo").value;
+  try{ await navigator.clipboard.writeText(v); toast("Adresse copiée : " + v); return true; }
+  catch(e){ const i = $("#sendTo"); i.focus(); i.select(); return false; }
+}
+async function share(){
+  const n = names();
+  copyMail();
+  if(navigator.canShare && navigator.canShare({files: built})){
+    try{
+      await navigator.share({files: built, title: n.subject, text: body()});
+      $("#dlgSend").close(); $("#dlgDone").showModal();
+    }catch(e){ if(e.name!=="AbortError") toast("Le partage a échoué : " + e.message); }
+    return;
+  }
+  await download();
+  const href = "mailto:" + encodeURIComponent($("#sendTo").value) + "?subject=" + encodeURIComponent(n.subject) + "&body=" + encodeURIComponent(body());
+  const a = document.createElement("a"); a.href = href; a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove();
+  $("#dlgSend").close(); $("#dlgDone").showModal();
+}
+async function download(){
+  const host = window.claude && window.claude.use ? await window.claude.use("downloads").catch(() => null) : null;
+  for(const f of built){
+    if(host){
+      try{ await host.save({filename: f.name, data: f}); continue; }catch(e){ toast("Enregistrement refusé."); return; }
+    }
+    const url = URL.createObjectURL(f); const a = document.createElement("a"); a.href = url; a.download = f.name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+  toast(built.length===1 ? "Fichier enregistré dans Téléchargements" : "Photos enregistrées");
+}
+async function nextLogement(){
+  state.photos.forEach(p => URL.revokeObjectURL(p.url)); state.photos = [];
+  await idb("readwrite", st => st.clear());
+  $("#log").value = ""; $("#etage").value = ""; state.piece = "Entrée";
+  renderPieces(); renderList(); saveDraft(); $("#dlgDone").close(); $("#log").focus();
+  toast("Prêt pour le logement suivant");
+}
+
+/* ---------- réglages ---------- */
+function openSettings(){
+  $("#chefMail").value = LS.get("chef",DEFAUT_MAIL); $("#tech").value = LS.get("tech",DEFAUT_TECH);
+  $("#stamp").checked = LS.get("stamp", true);
+  $("#quality").value = String(LS.get("quality", 1920));
+  $("#dlgSettings").showModal();
+}
+$("#dlgSettings").addEventListener("close", () => {
+  LS.set("chef", $("#chefMail").value.trim()); LS.set("tech", $("#tech").value.trim());
+  LS.set("stamp", $("#stamp").checked); LS.set("quality", +$("#quality").value);
+});
+
+let tt; function toast(m){ const t = $("#toast"); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 3200); }
+
+/* ---------- démarrage ---------- */
+FIELDS.concat(["autreNom"]).forEach(f => $("#"+f).addEventListener("input", () => { saveDraft(); if(f!=="autreNom") renderList(); }));
+$("#btnCam").onclick = () => $("#fileCam").click();
+$("#btnGal").onclick = () => $("#fileGal").click();
+$("#fileCam").onchange = e => { addFiles(e.target.files); e.target.value = ""; };
+$("#fileGal").onchange = e => { addFiles(e.target.files); e.target.value = ""; };
+$("#btnSettings").onclick = openSettings;
+$("#btnSend").onclick = openSend;
+$("#btnShare").onclick = share;
+$("#btnDl").onclick = download;
+$("#btnCopy").onclick = copyMail;
+$("#btnCancel").onclick = () => $("#dlgSend").close();
+$("#btnKeep").onclick = () => $("#dlgDone").close();
+$("#btnNext").onclick = nextLogement;
+
+(async function start(){
+  $("#brand").textContent = ENTREPRISE;
+  const d = LS.get("draft", null);
+  if(d){ FIELDS.forEach(f => { if(d[f]!=null) $("#"+f).value = d[f]; }); $("#autreNom").value = d.autre||"";
+    if(d.piece) state.piece = d.piece; }
+  renderPieces();
+  const saved = await idb("readonly", st => st.getAll());
+  if(saved && saved.length){
+    saved.sort((a,b) => a.t-b.t).forEach(p => state.photos.push(Object.assign(p, {url: URL.createObjectURL(p.blob)})));
+  }
+  renderList();
+  if(!LS.get("chef",DEFAUT_MAIL)) setTimeout(() => toast("Commence par ⚙ Réglages : l'adresse mail du chef."), 600);
+  if("serviceWorker" in navigator && location.protocol==="https:"){ navigator.serviceWorker.register("sw.js").catch(() => {}); }
+})();
+</script>
+<!--APP-END-->
+</body>
+</html>
