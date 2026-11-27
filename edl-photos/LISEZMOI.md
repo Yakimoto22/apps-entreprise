@@ -42,7 +42,7 @@ l'appli s'ouvre alors comme une vraie appli.
 - Pièces et équipements du métier ajoutés : chaudière, chauffe-eau, radiateurs, robinetterie,
   VMC, compteurs eau froide / eau chaude / gaz.
 - Pour une autre société : changer `const ENTREPRISE = "Proxiserve";` dans `index.html`.
-- Logo et couleurs officielles : pas encore mis (à fournir : fichier du logo et codes couleur).
+- Logo (`logo.png`, `icon.png`) et couleurs Proxiserve (rouge #de4539, gris) dans l’appli et le rapport PDF.
 
 ## Réglages par défaut
 - Destinataire : yakimoto1404@gmail.com · Technicien : Yan DAUCÉ · Objet : « EDL photos – Yan DAUCÉ ».

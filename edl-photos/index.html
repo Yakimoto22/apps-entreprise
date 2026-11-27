@@ -3,29 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#14213d">
+<meta name="theme-color" content="#de4539">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" href="icon.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
 <!--APP-START-->
 <title>EDL Photos Proxiserve</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
 <style>
-/* Layout : une colonne de « fiches » de chantier, barre d'envoi fixée en bas. */
+/* Layout : une colonne de « fiches » de chantier, barre d'envoi fixée en bas. Couleurs Proxiserve : rouge du logo, gris du texte. */
 :root{
-  --bg:#eef1f5; --card:#ffffff; --ink:#14213d; --muted:#5b6478; --line:#d5dbe5;
-  --accent:#f2b705; --accent-ink:#1b1400; --ok:#1f8a4c; --danger:#c0392b; --chip:#e3e8f0;
+  --bg:#f3f3f4; --card:#ffffff; --ink:#2b2b2e; --muted:#6c6b70; --line:#dcdcdf;
+  --accent:#de4539; --accent-ink:#ffffff; --ok:#1f8a4c; --danger:#b3261e; --chip:#ececee;
   --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0d1220; --card:#171e30; --ink:#e7ecf5; --muted:#99a3b8; --line:#2a3550;
-  --accent:#f5c230; --accent-ink:#1b1400; --ok:#3fbf75; --danger:#ef6b5c; --chip:#222c44; color-scheme:dark}}
+  --bg:#151517; --card:#1f1f22; --ink:#f1f1f2; --muted:#a3a2a8; --line:#333336;
+  --accent:#ec5446; --accent-ink:#ffffff; --ok:#3fbf75; --danger:#ff7b70; --chip:#2a2a2e; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#0d1220; --card:#171e30; --ink:#e7ecf5; --muted:#99a3b8; --line:#2a3550;
-  --accent:#f5c230; --accent-ink:#1b1400; --ok:#3fbf75; --danger:#ef6b5c; --chip:#222c44; color-scheme:dark}
+  --bg:#151517; --card:#1f1f22; --ink:#f1f1f2; --muted:#a3a2a8; --line:#333336;
+  --accent:#ec5446; --accent-ink:#ffffff; --ok:#3fbf75; --danger:#ff7b70; --chip:#2a2a2e; color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0}
@@ -35,8 +35,9 @@ body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--sans);
 main{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:14px;padding-block:14px}
 header.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 header.top h1{font-size:20px;margin:0;letter-spacing:-.01em;text-wrap:balance}
-header.top h1 .brand{display:block;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
-header.top h1 span{display:inline-block;background:var(--accent);color:var(--accent-ink);padding:0 6px;border-radius:4px;margin-right:6px}
+header.top h1{display:flex;align-items:center;gap:10px}
+header.top h1 .logo{height:34px;width:auto;background:#fff;border-radius:6px;padding:3px 5px;display:block}
+header.top h1 .app{font-size:15px;font-weight:600;color:var(--muted);border-left:1px solid var(--line);padding-left:10px;white-space:nowrap}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:12px}
 .card h2{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -73,7 +74,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .tray .chips button{padding:6px 10px;font-size:13px}
 .drop-on{outline:3px solid var(--accent)!important;outline-offset:2px;background:var(--accent)!important;color:var(--accent-ink)!important}
 .piece-group.drop-on{background:transparent!important;border-radius:10px}
-dialog.edit{width:100%;max-width:100%;height:100%;max-height:100%;margin:0;border:0;border-radius:0;padding:0;background:#0b0f19;color:#fff}
+dialog.edit{width:100%;max-width:100%;height:100%;max-height:100%;margin:0;border:0;border-radius:0;padding:0;background:#111113;color:#fff}
 .edit-in{height:100%;display:flex;flex-direction:column;
   padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));gap:8px}
 .edit-top{display:flex;align-items:center;gap:8px}
@@ -82,10 +83,10 @@ dialog.edit{width:100%;max-width:100%;height:100%;max-height:100%;margin:0;borde
 .edit canvas{max-width:100%;max-height:100%;touch-action:none;border-radius:6px;background:#222}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
 .sw{width:34px;height:34px;border-radius:50%;padding:0;border:3px solid transparent}
-.sw.on{border-color:#fff;box-shadow:0 0 0 2px #0b0f19 inset}
-.tools .t{padding:8px 10px;font-size:14px;background:#1c2335;color:#fff;border-color:#2c3550}
-.tools .t.on{background:#fff;color:#0b0f19}
-.edit input[type=text]{background:#1c2335;color:#fff;border-color:#2c3550}
+.sw.on{border-color:#fff;box-shadow:0 0 0 2px #111113 inset}
+.tools .t{padding:8px 10px;font-size:14px;background:#26262a;color:#fff;border-color:#3a3a3f}
+.tools .t.on{background:#fff;color:#111113}
+.edit input[type=text]{background:#26262a;color:#fff;border-color:#3a3a3f}
 .edit-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .edit-acts button{padding:13px 10px}
 .ph .del{position:absolute;top:4px;right:4px;width:30px;height:30px;padding:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;border:0;font-size:16px;line-height:1}
@@ -122,7 +123,7 @@ button.done{background:var(--ok);color:#fff;border-color:transparent}
 </head><body><!--BODY-->
 <main>
   <header class="top">
-    <h1><small class="brand" id="brand"></small><span>EDL</span>Photos</h1>
+    <h1><img class="logo" src="logo.png" alt="Proxiserve" width="140" height="34"><span class="app">EDL Photos</span></h1>
     <button class="ghost" id="btnSettings" type="button" aria-label="Réglages">⚙ Réglages</button>
   </header>
 
@@ -583,20 +584,32 @@ async function lighter(blob){
   const b = await new Promise(r => c.toBlob(r, "image/jpeg", .72));
   return {blob: b, w: c.width, h: c.height};
 }
+let logoCache;
+async function logoData(){
+  if(logoCache !== undefined) return logoCache;
+  try{
+    const r = await fetch("logo.png"); if(!r.ok) throw 0;
+    const b = await r.blob(); const {img, url} = await loadImage(b); URL.revokeObjectURL(url);
+    logoCache = {data: new Uint8Array(await b.arrayBuffer()), r: img.naturalWidth/img.naturalHeight};
+  }catch(e){ logoCache = null; }
+  return logoCache;
+}
 async function buildPdf(){
   const n = names(); const files = photoFiles(); const tech = LS.get("tech",DEFAUT_TECH);
   const {jsPDF} = window.jspdf;
   const doc = new jsPDF({unit:"mm", format:"a4", compress:true});
-  const W = 210, H = 297, M = 12, INK = [20,33,61], MUTED = [91,100,120], LINE = [217,221,229];
+  const W = 210, H = 297, M = 12, INK = [43,43,46], MUTED = [108,107,112], LINE = [220,220,223], RED = [222,69,57];
+  const logo = await logoData();
   const adr = n.street + (n.f.ville ? ", " + n.f.ville : "");
   const where = n.street + " · Bât " + n.bat + " · Log " + n.log;
   const total = 1 + Math.ceil(files.length/4);
   const now = new Date();
   const hm = d => d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}).replace(":"," h ");
   function head(){
-    doc.setFont("helvetica","bold"); doc.setFontSize(11); doc.setTextColor(...INK); doc.text(ENTREPRISE.toUpperCase(), M, M+5);
+    if(logo) doc.addImage(logo.data, "PNG", M, M, 7*logo.r, 7, "logo", "FAST");
+    else { doc.setFont("helvetica","bold"); doc.setFontSize(11); doc.setTextColor(...RED); doc.text(ENTREPRISE, M, M+5); }
     doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.setTextColor(...MUTED); doc.text("Rapport photos – EDL", W-M, M+5, {align:"right"});
-    doc.setDrawColor(...INK); doc.setLineWidth(.6); doc.line(M, M+8, W-M, M+8);
+    doc.setDrawColor(...RED); doc.setLineWidth(.6); doc.line(M, M+9, W-M, M+9);
   }
   function foot(i){
     doc.setDrawColor(...LINE); doc.setLineWidth(.2); doc.line(M, H-M-4, W-M, H-M-4);
@@ -765,7 +778,6 @@ $("#btnKeep").onclick = () => $("#dlgDone").close();
 $("#btnNext").onclick = nextLogement;
 
 (async function start(){
-  $("#brand").textContent = ENTREPRISE;
   const d = LS.get("draft", null);
   if(d){ FIELDS.forEach(f => { if(d[f]!=null) $("#"+f).value = d[f]; }); $("#autreNom").value = d.autre||"";
     if(d.piece) state.piece = d.piece; }
