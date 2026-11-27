@@ -128,11 +128,6 @@ button.big{display:block;width:100%;margin-top:8px;padding:15px 12px;font-size:1
     <div id="list"></div>
   </section>
 
-  <section class="card" aria-labelledby="hEnv">
-    <h2 id="hEnv">Ce que reçoit le chef</h2>
-    <p class="hint">Un fichier ZIP avec un dossier prêt à ranger : le rapport PDF (fiche du logement, photos 4 par page) et toutes les photos en pleine qualité.</p>
-    <div class="path" id="preview"></div>
-  </section>
 </main>
 
 <div class="bar"><div class="bar-in">
@@ -235,7 +230,7 @@ async function idb(mode, fn){
 /* ---------- formulaire ---------- */
 const FIELDS = ["numRue","rue","bat","log","etage","ville"];
 function form(){ const o={}; FIELDS.forEach(f => o[f] = $("#"+f).value.trim()); return o; }
-function saveDraft(){ LS.set("draft", Object.assign(form(), {piece:state.piece, autre:$("#autreNom").value})); renderPreview(); }
+function saveDraft(){ LS.set("draft", Object.assign(form(), {piece:state.piece, autre:$("#autreNom").value})); }
 
 function clean(s){ return (s||"").normalize("NFC").replace(/[\\/:*?"<>|#%]+/g,"-").replace(/\s+/g," ").trim(); }
 function slug(s){ return clean(s).normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,""); }
@@ -268,13 +263,6 @@ function photoFiles(){
   });
 }
 
-function renderPreview(){
-  const n = names(); const files = photoFiles();
-  let txt = n.zip + "\n  " + n.folder + "/\n    Rapport.pdf\n";
-  if(files.length){ files.slice(0,4).forEach(x => txt += "    " + x.name + "\n"); if(files.length>4) txt += "    … (" + (files.length-4) + " autres photos)\n"; }
-  else txt += "    Cuisine_01.jpg\n    …\n";
-  $("#preview").textContent = txt.trimEnd();
-}
 
 /* ---------- pièces ---------- */
 function renderPieces(){
@@ -375,7 +363,7 @@ function renderList(){
   const s = totalSize();
   $("#size").textContent = c ? fmt(s) + (s>20*1048576 ? " · trop lourd pour un mail" : "") : "Prends au moins une photo";
   $("#btnSend").disabled = !c;
-  renderPreview();
+ 
 }
 
 /* ---------- rapport PDF (A4, fiche + 4 photos par page) ---------- */
