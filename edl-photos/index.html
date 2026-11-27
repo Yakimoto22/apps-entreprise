@@ -113,6 +113,9 @@ dialog .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .steps li::marker{font-weight:700;color:var(--ink)}
 button.big{display:block;width:100%;margin-top:8px;padding:15px 12px;font-size:17px}
 .copy input{flex:1}
+details.alt{border-top:1px solid var(--line);padding-top:10px}
+details.alt summary{cursor:pointer;font-size:14px;color:var(--muted);font-weight:600}
+button.done{background:var(--ok);color:#fff;border-color:transparent}
 @media (max-width:380px){.row{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -184,18 +187,23 @@ button.big{display:block;width:100%;margin-top:8px;padding:15px 12px;font-size:1
     <h2 style="margin:0;font-size:18px">Envoyer au chef</h2>
     <p class="hint" id="sendInfo"></p>
     <ol class="steps">
-      <li><b>Choisis ta boîte mail</b> (Gmail, Outlook, Mail…). Le mail s'ouvre tout prêt : photos jointes, objet et texte déjà écrits.
-        <button type="button" class="primary big" id="btnShare">📧 Choisir ma boîte mail</button></li>
-      <li><b>Dans « À », colle l'adresse du chef.</b> Elle est déjà copiée : appui long, puis « Coller ».
-        <span class="copy"><input type="text" id="sendTo" readonly aria-label="Adresse du chef"><button type="button" id="btnCopy">Copier</button></span></li>
-      <li><b>Appuie sur Envoyer</b> dans ta boîte mail.</li>
+      <li><b>Enregistre le ZIP</b> sur le téléphone.
+        <button type="button" class="big" id="btnDl">⬇ Enregistrer le ZIP</button></li>
+      <li><b>Ouvre le mail.</b> Destinataire, objet et texte sont déjà remplis.
+        <button type="button" class="primary big" id="btnMail">✉️ Ouvrir le mail pré-rempli</button></li>
+      <li><b>Joins le ZIP</b> : appuie sur le trombone 📎 et choisis le fichier <span id="zipName" style="font-family:var(--mono);font-size:13px;word-break:break-all"></span> dans Téléchargements (ou Fichiers sur iPhone).</li>
+      <li><b>Appuie sur Envoyer.</b></li>
     </ol>
+    <details class="alt">
+      <summary>Autre méthode : pièce jointe automatique, adresse à coller</summary>
+      <div style="display:flex;flex-direction:column;gap:8px;padding-top:8px">
+        <p class="hint">Le ZIP est joint tout seul, mais ta boîte mail ne remplit ni le destinataire ni, souvent, l'objet. L'adresse est copiée : appui long dans « À », puis « Coller ».</p>
+        <button type="button" id="btnShare">📎 Envoyer le ZIP vers ma boîte mail</button>
+        <span class="copy"><input type="text" id="sendTo" readonly aria-label="Adresse du chef"><button type="button" id="btnCopy">Copier</button></span>
+      </div>
+    </details>
     <input type="hidden" id="sendSubj">
-    <p class="hint" id="sendHow"></p>
-    <div class="acts">
-      <button type="button" class="ghost" id="btnCancel">Annuler</button>
-      <button type="button" class="ghost" id="btnDl">⬇ Enregistrer le fichier</button>
-    </div>
+    <div class="acts"><button type="button" class="ghost" id="btnCancel">Fermer</button></div>
   </div>
 </dialog>
 
@@ -673,16 +681,23 @@ async function openSend(){
   $("#sendTo").value = chef; $("#sendSubj").value = names().subject;
   const info = $("#sendInfo"); info.textContent = (built.length===1 ? built[0].name : built.length + " photos") + " · " + fmt(size);
   if(size > 20*1048576){ const w = document.createElement("span"); w.className="warn"; w.textContent = " · Trop lourd pour la plupart des messageries (25 Mo max). Choisis « Légère » dans les réglages ou envoie en deux fois."; info.appendChild(w); }
+  $("#zipName").textContent = built.length===1 ? built[0].name : "";
   const canShare = !!(navigator.canShare && navigator.canShare({files: built}));
-  $("#btnShare").textContent = canShare ? "📧 Choisir ma boîte mail" : "📧 Enregistrer puis ouvrir le mail";
-  $("#sendHow").textContent = canShare ? "" : "Ce navigateur ne sait pas joindre le fichier tout seul : il sera enregistré dans Téléchargements, puis le mail s'ouvrira. Joins-le avec le trombone 📎.";
-  $("#sendHow").hidden = canShare;
+  $("#btnShare").hidden = !canShare;
+  const dl = $("#btnDl"); dl.classList.remove("done"); dl.textContent = "⬇ Enregistrer le ZIP";
   $("#dlgSend").showModal();
 }
 async function copyMail(){
   const v = $("#sendTo").value;
   try{ await navigator.clipboard.writeText(v); toast("Adresse copiée : " + v); return true; }
   catch(e){ const i = $("#sendTo"); i.focus(); i.select(); return false; }
+}
+function openMail(){
+  const n = names();
+  const to = $("#sendTo").value.split(",").map(x => encodeURIComponent(x.trim()).replace(/%40/g,"@")).join(",");
+  const href = "mailto:" + to + "?subject=" + encodeURIComponent(n.subject) + "&body=" + encodeURIComponent(body());
+  window.location.href = href;
+  setTimeout(() => { $("#dlgSend").close(); $("#dlgDone").showModal(); }, 800);
 }
 async function share(){
   const n = names();
@@ -708,7 +723,8 @@ async function download(){
     const url = URL.createObjectURL(f); const a = document.createElement("a"); a.href = url; a.download = f.name;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
   }
-  toast(built.length===1 ? "Fichier enregistré dans Téléchargements" : "Photos enregistrées");
+  toast(built.length===1 ? "ZIP enregistré dans Téléchargements" : "Photos enregistrées");
+  const dl = $("#btnDl"); dl.classList.add("done"); dl.textContent = "✓ ZIP enregistré";
 }
 async function nextLogement(){
   state.photos.forEach(p => URL.revokeObjectURL(p.url)); state.photos = [];
@@ -741,6 +757,7 @@ $("#fileGal").onchange = e => { addFiles(e.target.files); e.target.value = ""; }
 $("#btnSettings").onclick = openSettings;
 $("#btnSend").onclick = openSend;
 $("#btnShare").onclick = share;
+$("#btnMail").onclick = openMail;
 $("#btnDl").onclick = download;
 $("#btnCopy").onclick = copyMail;
 $("#btnCancel").onclick = () => $("#dlgSend").close();
