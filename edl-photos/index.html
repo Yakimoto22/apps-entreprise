@@ -60,7 +60,34 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .piece-group h3 small{color:var(--muted);font-weight:500}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 .ph{position:relative;border-radius:8px;overflow:hidden;background:var(--chip);aspect-ratio:1;max-width:100%}
-.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph{cursor:pointer;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
+.ph .ttl{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.62);color:#fff;font-size:11px;padding:2px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph .ink{position:absolute;bottom:4px;right:4px;font-size:13px;line-height:1}
+.ph.lift{opacity:.35}
+.ghost-ph{position:fixed;z-index:20;width:84px;height:84px;border-radius:10px;overflow:hidden;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.35);transform:translate(-50%,-125%) rotate(-4deg);border:2px solid var(--accent)}
+.ghost-ph img{width:100%;height:100%;object-fit:cover}
+.tray{position:fixed;left:0;right:0;top:0;z-index:15;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.15);
+  padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 10px max(12px,env(safe-area-inset-left,0px))}
+.tray p{margin:0 0 6px;font-size:13px;font-weight:600}
+.tray .chips button{padding:6px 10px;font-size:13px}
+.drop-on{outline:3px solid var(--accent)!important;outline-offset:2px;background:var(--accent)!important;color:var(--accent-ink)!important}
+.piece-group.drop-on{background:transparent!important;border-radius:10px}
+dialog.edit{width:100%;max-width:100%;height:100%;max-height:100%;margin:0;border:0;border-radius:0;padding:0;background:#0b0f19;color:#fff}
+.edit-in{height:100%;display:flex;flex-direction:column;
+  padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));gap:8px}
+.edit-top{display:flex;align-items:center;gap:8px}
+.edit-top b{flex:1;font-size:16px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.edit .stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.edit canvas{max-width:100%;max-height:100%;touch-action:none;border-radius:6px;background:#222}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+.sw{width:34px;height:34px;border-radius:50%;padding:0;border:3px solid transparent}
+.sw.on{border-color:#fff;box-shadow:0 0 0 2px #0b0f19 inset}
+.tools .t{padding:8px 10px;font-size:14px;background:#1c2335;color:#fff;border-color:#2c3550}
+.tools .t.on{background:#fff;color:#0b0f19}
+.edit input[type=text]{background:#1c2335;color:#fff;border-color:#2c3550}
+.edit-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.edit-acts button{padding:13px 10px}
 .ph .del{position:absolute;top:4px;right:4px;width:30px;height:30px;padding:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;border:0;font-size:16px;line-height:1}
 .ph .n{position:absolute;top:4px;left:4px;background:var(--accent);color:var(--accent-ink);font:500 11px var(--mono);padding:1px 5px;border-radius:4px}
 .empty{color:var(--muted);text-align:center;padding:18px 8px;border:1px dashed var(--line);border-radius:10px}
@@ -114,7 +141,7 @@ button.big{display:block;width:100%;margin-top:8px;padding:15px 12px;font-size:1
 
   <section class="card" aria-labelledby="hPh">
     <h2 id="hPh">Photos</h2>
-    <p class="hint">Choisis la pièce, puis prends les photos.</p>
+    <p class="hint">Choisis la pièce, puis prends les photos. Touche une photo pour écrire dessus, lui donner un titre ou la refaire. Appui long pour la glisser dans une autre pièce.</p>
     <div class="chips" id="pieces"></div>
     <div class="row" id="autreRow" hidden>
       <label>Nom de la pièce<input type="text" id="autreNom" placeholder="Chambre 3, garage…"></label>
@@ -183,6 +210,30 @@ button.big{display:block;width:100%;margin-top:8px;padding:15px 12px;font-size:1
   </div>
 </dialog>
 
+<dialog id="dlgEdit" class="edit">
+  <div class="edit-in">
+    <div class="edit-top">
+      <b id="editTitle">Photo</b>
+      <button type="button" class="t ghost" id="btnEditClose" style="color:#fff">Fermer</button>
+    </div>
+    <div class="stage" id="stage"><canvas id="cv"></canvas></div>
+    <div class="tools" role="toolbar" aria-label="Crayon">
+      <button type="button" class="t on" id="tPen" aria-pressed="true">✏️ Crayon</button>
+      <span id="swatches" style="display:flex;gap:6px"></span>
+      <button type="button" class="t" id="tSize">Trait moyen</button>
+      <button type="button" class="t" id="tUndo">↶ Annuler</button>
+      <button type="button" class="t" id="tClear">Tout effacer</button>
+    </div>
+    <input type="text" id="editName" placeholder="Titre de la photo (option) : fuite sous l'évier…" maxlength="80" autocomplete="off" aria-label="Titre de la photo">
+    <div class="edit-acts">
+      <button type="button" id="btnRedo">📷 Refaire la photo</button>
+      <button type="button" class="primary" id="btnEditSave">Enregistrer</button>
+    </div>
+  </div>
+</dialog>
+<input type="file" id="fileRedo" accept="image/*" capture="environment" hidden>
+<div class="tray" id="tray" hidden><p>Lâche la photo sur une pièce</p><div class="chips" id="trayChips"></div></div>
+
 <div class="toast" id="toast" hidden></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -197,7 +248,7 @@ const DEFAUT_MAIL = "yakimoto1404@gmail.com";
 const DEFAUT_TECH = "Yan DAUCÉ";
 const PIECES = ["Entrée","Séjour","Cuisine","Chambre 1","Chambre 2","Salle de bain","WC","Couloir","Balcon","Cave",
   "Chaudière","Chauffe-eau","Radiateurs","Robinetterie","VMC","Compteur eau froide","Compteur eau chaude","Compteur gaz","Façade","Autre"];
-const state = { piece:"Entrée", photos:[] }; // photo: {id, piece, blob, url, t}
+const state = { piece:"Entrée", photos:[] }; // photo: {id, piece, base, ink, title, t, o, blob, url}
 
 /* ---------- stockage local (réglages + brouillon + photos) ---------- */
 const LS = {
@@ -258,8 +309,9 @@ function photoFiles(){
   const sorted = order.flatMap(pc => state.photos.filter(p => p.piece===pc));
   return sorted.map(p => {
     per[p.piece] = (per[p.piece]||0) + 1;
-    const name = slug(p.piece) + "_" + String(per[p.piece]).padStart(2,"0") + ".jpg";
-    return {p, name};
+    const num = String(per[p.piece]).padStart(2,"0");
+    const name = slug(p.piece) + "_" + num + (p.title ? "_" + slug(p.title).slice(0,40) : "") + ".jpg";
+    return {p, name, num};
   });
 }
 
@@ -284,29 +336,54 @@ function loadImage(file){
     img.src = url;
   });
 }
-async function process(file, piece){
+async function process(file){
   const max = +LS.get("quality", 1920);
   const {img, url} = await loadImage(file);
   let w = img.naturalWidth, h = img.naturalHeight; const k = Math.min(1, max/Math.max(w,h));
   w = Math.round(w*k); h = Math.round(h*k);
   const c = document.createElement("canvas"); c.width=w; c.height=h;
-  const g = c.getContext("2d"); g.drawImage(img,0,0,w,h); URL.revokeObjectURL(url);
-  if(LS.get("stamp", true)){
-    const n = names(); const d = new Date();
+  c.getContext("2d").drawImage(img,0,0,w,h); URL.revokeObjectURL(url);
+  return await new Promise(r => c.toBlob(r, "image/jpeg", .88));
+}
+/* dessine les traits du crayon (coordonnées 0..1, épaisseur en part de la largeur) */
+function drawInk(g, ink, w, h){
+  g.lineCap = "round"; g.lineJoin = "round";
+  ink.forEach(st => {
+    g.strokeStyle = st.c; g.lineWidth = st.s * w;
+    g.beginPath();
+    st.p.forEach((pt,i) => i ? g.lineTo(pt[0]*w, pt[1]*h) : g.moveTo(pt[0]*w, pt[1]*h));
+    if(st.p.length===1) g.lineTo(st.p[0][0]*w+.01, st.p[0][1]*h);
+    g.stroke();
+  });
+}
+/* image finale = photo + crayon + bandeau (date, adresse, pièce, titre) */
+async function compose(p){
+  const {img, url} = await loadImage(p.base);
+  const w = img.naturalWidth, h = img.naturalHeight;
+  const c = document.createElement("canvas"); c.width=w; c.height=h;
+  const g = c.getContext("2d"); g.drawImage(img,0,0); URL.revokeObjectURL(url);
+  drawInk(g, p.ink||[], w, h);
+  if(LS.get("stamp", true) && !p.stamped){
+    const n = names(); const d = new Date(p.t);
     const l1 = ENTREPRISE + " · " + d.toLocaleDateString("fr-FR") + " " + d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}) + " · EDL";
-    const l2 = n.street + " · Bât " + n.bat + " · Log " + n.log + " · " + piece;
-    const lines = [l1, l2];
+    const l2 = n.street + " · Bât " + n.bat + " · Log " + n.log + " · " + p.piece;
+    const lines = p.title ? [l1, l2, p.title] : [l1, l2];
     const fs = Math.max(14, Math.round(Math.max(w,h)/60)); g.font = "600 " + fs + "px sans-serif";
     const lh = fs*1.3, padd = fs*.5;
-    const bw = Math.min(w, Math.max(...lines.map(s => g.measureText(s).width)) + padd*2);
+    const bw = Math.min(w, Math.max(...lines.map(t => g.measureText(t).width)) + padd*2);
     const bh = lines.length*lh + padd*1.2;
     g.fillStyle = "rgba(0,0,0,.55)"; g.fillRect(0, h-bh, bw, bh);
     g.fillStyle = "#fff"; g.textBaseline = "top";
-    lines.forEach((s,i) => g.fillText(s, padd, h-bh+padd*.6+i*lh, w-padd*2));
+    lines.forEach((t,i) => g.fillText(t, padd, h-bh+padd*.6+i*lh, w-padd*2));
   }
-  const blob = await new Promise(r => c.toBlob(r, "image/jpeg", .82));
-  return blob;
+  p.blob = await new Promise(r => c.toBlob(r, "image/jpeg", .82));
+  if(p.url) URL.revokeObjectURL(p.url);
+  p.url = URL.createObjectURL(p.blob);
 }
+function savePhoto(p){ idb("readwrite", st => st.put({id:p.id, piece:p.piece, base:p.base, ink:p.ink, title:p.title, t:p.t, o:p.o, stamped:p.stamped, blob:p.blob})); }
+let seq = Date.now();
+function nextO(){ return ++seq; }
+function sortPhotos(){ state.photos.sort((a,b) => (a.o||a.t) - (b.o||b.t)); }
 async function addFiles(list){
   const files = [...list].filter(f => f.type.startsWith("image/") || /\.(jpe?g|png|heic|webp)$/i.test(f.name));
   if(!files.length) return;
@@ -315,10 +392,9 @@ async function addFiles(list){
   let ok = 0;
   for(const f of files){
     try{
-      const blob = await process(f, piece);
-      const p = {id: Date.now().toString(36)+Math.random().toString(36).slice(2,6), piece, blob, t: Date.now()};
-      p.url = URL.createObjectURL(blob); state.photos.push(p); ok++;
-      idb("readwrite", st => st.put({id:p.id, piece, blob, t:p.t}));
+      const base = await process(f);
+      const p = {id: Date.now().toString(36)+Math.random().toString(36).slice(2,6), piece, base, ink:[], title:"", t: Date.now(), o: nextO()};
+      await compose(p); state.photos.push(p); savePhoto(p); ok++;
     }catch(e){ toast("Une photo n'a pas pu être lue (format non pris en charge)."); }
   }
   renderList(); if(ok) toast(ok + (ok>1 ? " photos ajoutées" : " photo ajoutée") + " · " + piece);
@@ -340,18 +416,24 @@ function renderList(){
     files.forEach(x => (groups[x.p.piece] = groups[x.p.piece] || []).push(x));
     const wrap = document.createElement("div"); wrap.style.cssText = "display:flex;flex-direction:column;gap:14px";
     Object.keys(groups).forEach(piece => {
-      const gdiv = document.createElement("div"); gdiv.className = "piece-group";
+      const gdiv = document.createElement("div"); gdiv.className = "piece-group"; gdiv.dataset.drop = piece;
       const h = document.createElement("h3"); h.textContent = piece;
       const sm = document.createElement("small"); sm.textContent = groups[piece].length + " photo" + (groups[piece].length>1?"s":"");
       h.appendChild(sm); gdiv.appendChild(h);
       const grid = document.createElement("div"); grid.className = "grid";
       groups[piece].forEach((x,i) => {
-        const d = document.createElement("div"); d.className = "ph";
+        const d = document.createElement("div"); d.className = "ph"; d.tabIndex = 0; d.setAttribute("role","button");
+        d.setAttribute("aria-label", piece + " " + (i+1) + (x.p.title ? ", " + x.p.title : "") + " : toucher pour modifier");
         const im = document.createElement("img"); im.src = x.p.url; im.alt = piece + " " + (i+1); im.loading = "lazy";
         const n = document.createElement("span"); n.className = "n"; n.textContent = String(i+1).padStart(2,"0");
         const del = document.createElement("button"); del.type="button"; del.className = "del"; del.textContent = "✕"; del.setAttribute("aria-label","Supprimer cette photo");
-        del.onclick = () => removePhoto(x.p.id);
+        del.onclick = e => { e.stopPropagation(); removePhoto(x.p.id); };
+        del.addEventListener("pointerdown", e => e.stopPropagation());
         d.append(im, n, del);
+        if(x.p.title){ const t = document.createElement("span"); t.className = "ttl"; t.textContent = x.p.title; d.appendChild(t); }
+        d.addEventListener("pointerdown", e => pressStart(e, x.p, d));
+        d.addEventListener("contextmenu", e => e.preventDefault());
+        d.addEventListener("keydown", e => { if(e.key==="Enter" || e.key===" "){ e.preventDefault(); openEditor(x.p); } });
         grid.appendChild(d);
       });
       gdiv.appendChild(grid); wrap.appendChild(gdiv);
@@ -365,6 +447,123 @@ function renderList(){
   $("#btnSend").disabled = !c;
  
 }
+
+/* ---------- glisser une photo vers une autre pièce (appui long) ---------- */
+let press = null, drag = null;
+function pressStart(e, p, el){
+  if(e.button > 0 || drag) return;
+  press = {p, el, x:e.clientX, y:e.clientY, id:e.pointerId,
+    timer: setTimeout(() => startDrag(e.clientX, e.clientY), e.pointerType==="mouse" ? 350 : 420)};
+}
+function allPieces(){
+  const extra = state.photos.map(p => p.piece).filter(pc => !PIECES.includes(pc));
+  return PIECES.filter(pc => pc!=="Autre").concat([...new Set(extra)]);
+}
+function startDrag(x, y){
+  if(!press) return;
+  const {p, el} = press; press.timer = null;
+  drag = {p, el, x, y, target:null};
+  el.classList.add("lift");
+  const g = document.createElement("div"); g.className = "ghost-ph";
+  const im = document.createElement("img"); im.src = p.url; im.alt = ""; g.appendChild(im);
+  document.body.appendChild(g); drag.ghost = g;
+  const tc = $("#trayChips"); tc.textContent = "";
+  allPieces().forEach(pc => { const b = document.createElement("button"); b.type = "button"; b.textContent = pc; b.dataset.drop = pc;
+    if(pc===p.piece) b.disabled = true; tc.appendChild(b); });
+  $("#tray").hidden = false;
+  if(navigator.vibrate) try{ navigator.vibrate(15); }catch(_){}
+  moveDrag(x, y); autoScroll();
+}
+function moveDrag(x, y){
+  drag.x = x; drag.y = y;
+  drag.ghost.style.left = x + "px"; drag.ghost.style.top = y + "px";
+  const under = document.elementFromPoint(x, y);
+  let t = under && under.closest("[data-drop]");
+  if(t && (t.disabled || t.dataset.drop===drag.p.piece)) t = null;
+  if(t !== drag.target){ drag.target && drag.target.classList.remove("drop-on"); t && t.classList.add("drop-on"); drag.target = t; }
+}
+function autoScroll(){
+  if(!drag) return;
+  const trayH = $("#tray").offsetHeight, edge = 70;
+  if(drag.y < trayH + edge && drag.y > trayH) window.scrollBy(0, -10);
+  else if(drag.y > innerHeight - edge - 70) window.scrollBy(0, 10);
+  requestAnimationFrame(autoScroll);
+}
+async function endDrag(cancel){
+  const d = drag; drag = null;
+  d.ghost.remove(); d.el.classList.remove("lift"); $("#tray").hidden = true;
+  d.target && d.target.classList.remove("drop-on");
+  if(cancel || !d.target) return;
+  const to = d.target.dataset.drop, p = d.p;
+  p.piece = to; p.o = nextO(); sortPhotos();
+  await compose(p); savePhoto(p); renderList();
+  toast("Photo déplacée dans « " + to + " »");
+}
+document.addEventListener("pointermove", e => {
+  if(drag){ e.preventDefault(); moveDrag(e.clientX, e.clientY); return; }
+  if(press && e.pointerId===press.id && Math.hypot(e.clientX-press.x, e.clientY-press.y) > 10){ clearTimeout(press.timer); press = null; }
+}, {passive:false});
+document.addEventListener("touchmove", e => { if(drag) e.preventDefault(); }, {passive:false});
+document.addEventListener("pointerup", e => {
+  if(drag){ endDrag(false); press = null; return; }
+  if(press && e.pointerId===press.id){ clearTimeout(press.timer); const p = press.p; press = null; openEditor(p); }
+});
+document.addEventListener("pointercancel", () => { if(press){ clearTimeout(press.timer); press = null; } if(drag) endDrag(true); });
+document.addEventListener("dragstart", e => { if(e.target.closest && e.target.closest(".ph")) e.preventDefault(); });
+
+/* ---------- modifier une photo : crayon, titre, refaire ---------- */
+const COLORS = [["#ef4444","Rouge"],["#22c55e","Vert"],["#facc15","Jaune"],["#3b82f6","Bleu"],["#ffffff","Blanc"]];
+const SIZES = [[.006,"Trait fin"],[.011,"Trait moyen"],[.02,"Trait épais"]];
+const ed = {p:null, base:null, img:null, ink:[], color:COLORS[0][0], size:1, drawing:null, newBase:false, t:0};
+function renderSwatches(){
+  const box = $("#swatches"); box.textContent = "";
+  COLORS.forEach(([c,label]) => { const b = document.createElement("button"); b.type = "button"; b.className = "sw" + (c===ed.color ? " on" : "");
+    b.style.background = c; b.setAttribute("aria-label", label); b.onclick = () => { ed.color = c; renderSwatches(); }; box.appendChild(b); });
+  $("#tSize").textContent = SIZES[ed.size][1];
+}
+async function loadEditorImage(blob){
+  const {img, url} = await loadImage(blob); ed.img = img; ed.imgUrl && URL.revokeObjectURL(ed.imgUrl); ed.imgUrl = url;
+  const cv = $("#cv"); cv.width = img.naturalWidth; cv.height = img.naturalHeight; fitCanvas(); redraw();
+}
+function fitCanvas(){
+  const cv = $("#cv"), st = $("#stage"); if(!ed.img) return;
+  const k = Math.min(st.clientWidth / cv.width, st.clientHeight / cv.height);
+  cv.style.width = Math.floor(cv.width*k) + "px"; cv.style.height = Math.floor(cv.height*k) + "px";
+}
+function redraw(){
+  const cv = $("#cv"), g = cv.getContext("2d");
+  g.clearRect(0,0,cv.width,cv.height); g.drawImage(ed.img, 0, 0);
+  drawInk(g, ed.ink.concat(ed.drawing ? [ed.drawing] : []), cv.width, cv.height);
+}
+async function openEditor(p){
+  ed.p = p; ed.base = p.base; ed.ink = (p.ink||[]).map(s => ({c:s.c, s:s.s, p:s.p.slice()})); ed.newBase = false; ed.t = p.t;
+  $("#editTitle").textContent = p.piece; $("#editName").value = p.title || "";
+  renderSwatches(); $("#dlgEdit").showModal();
+  await loadEditorImage(p.base);
+}
+function pt(e){ const r = $("#cv").getBoundingClientRect(); return [Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)), Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))]; }
+$("#cv").addEventListener("pointerdown", e => { e.preventDefault(); $("#cv").setPointerCapture(e.pointerId); ed.drawing = {c:ed.color, s:SIZES[ed.size][0], p:[pt(e)]}; redraw(); });
+$("#cv").addEventListener("pointermove", e => { if(!ed.drawing) return; e.preventDefault();
+  const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; evs.forEach(v => ed.drawing.p.push(pt(v))); redraw(); });
+function endStroke(){ if(ed.drawing){ ed.ink.push(ed.drawing); ed.drawing = null; redraw(); } }
+$("#cv").addEventListener("pointerup", endStroke); $("#cv").addEventListener("pointercancel", endStroke);
+$("#tSize").onclick = () => { ed.size = (ed.size+1) % SIZES.length; renderSwatches(); };
+$("#tUndo").onclick = () => { ed.ink.pop(); redraw(); };
+$("#tClear").onclick = () => { ed.ink = []; redraw(); };
+$("#tPen").onclick = () => {};
+$("#btnRedo").onclick = () => $("#fileRedo").click();
+$("#fileRedo").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; if(!f) return;
+  try{ ed.base = await process(f); ed.newBase = true; ed.t = Date.now(); ed.ink = []; await loadEditorImage(ed.base); toast("Nouvelle photo prise. Appuie sur Enregistrer pour la garder."); }
+  catch(_){ toast("La photo n'a pas pu être lue."); }
+};
+$("#btnEditClose").onclick = () => $("#dlgEdit").close();
+$("#btnEditSave").onclick = async () => {
+  const p = ed.p; p.ink = ed.ink; p.title = $("#editName").value.trim();
+  if(ed.newBase){ p.base = ed.base; p.t = ed.t; p.stamped = false; }
+  await compose(p); savePhoto(p); $("#dlgEdit").close(); renderList(); toast("Photo enregistrée");
+};
+window.addEventListener("resize", fitCanvas);
 
 /* ---------- rapport PDF (A4, fiche + 4 photos par page) ---------- */
 /* photo allégée pour le PDF (les photos pleine qualité sont à côté dans le dossier) */
@@ -435,9 +634,9 @@ async function buildPdf(){
     const data = new Uint8Array(await small.blob.arrayBuffer());
     doc.setFillColor(238,241,245); doc.rect(cx, cy, cw, ih, "F");
     doc.addImage(data, "JPEG", cx + (cw-dw)/2, cy + (ih-dh)/2, dw, dh, x.p.id, "NONE");
-    const num = x.name.match(/_(\d+)\.jpg$/)[1];
+    const num = x.num;
     doc.setFont("helvetica","bold"); doc.setFontSize(10); doc.setTextColor(...INK);
-    doc.text(x.p.piece + " " + num, cx, cy + ih + 4.5);
+    doc.text(x.p.piece + " " + num + (x.p.title ? " – " + x.p.title : ""), cx, cy + ih + 4.5, {maxWidth: cw - 14});
     doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.setTextColor(...MUTED);
     doc.text(hm(new Date(x.p.t)), cx + cw, cy + ih + 4.5, {align:"right"});
   }
@@ -556,7 +755,11 @@ $("#btnNext").onclick = nextLogement;
   renderPieces();
   const saved = await idb("readonly", st => st.getAll());
   if(saved && saved.length){
-    saved.sort((a,b) => a.t-b.t).forEach(p => state.photos.push(Object.assign(p, {url: URL.createObjectURL(p.blob)})));
+    saved.forEach(p => {
+      if(!p.base){ p.base = p.blob; p.stamped = true; p.ink = []; p.title = ""; }  /* photos d'avant cette version */
+      p.url = URL.createObjectURL(p.blob); state.photos.push(p);
+    });
+    sortPhotos(); seq = Math.max(seq, ...state.photos.map(p => p.o||0));
   }
   renderList();
   if(!LS.get("chef",DEFAUT_MAIL)) setTimeout(() => toast("Commence par ⚙ Réglages : l'adresse mail du chef."), 600);
