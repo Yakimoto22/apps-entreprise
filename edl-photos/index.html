@@ -704,13 +704,21 @@ async function buildFiles(){
   const blob = await z.generateAsync({type:"blob", compression:"STORE"});
   return [new File([blob], n.zip, {type:"application/zip"})];
 }
+/* Texte du mail. Gmail sur iPhone supprime les retours à la ligne quand le ZIP est partagé :
+   les pictogrammes gardent le texte lisible même mis bout à bout. */
 function body(){
-  const n = names(); const tech = LS.get("tech",DEFAUT_TECH);
-  return "Bonjour,\n\nCi-joint les photos de l'EDL :\n" +
-    n.street + (n.f.ville ? ", " + n.f.ville : "") + "\nBâtiment " + n.bat + " – Logement " + n.log +
-    (n.f.etage ? " – Étage " + n.f.etage : "") + "\n" + state.photos.length + (state.photos.length>1 ? " photos" : " photo") + ".\n\n" +
-    "Le fichier ZIP contient un dossier avec le rapport PDF et toutes les photos : l'ouvrir, puis faire glisser le dossier à l'endroit voulu.\n\n" +
-    (tech ? tech + "\n" : "") + "Technicien " + ENTREPRISE;
+  const n = names(); const tech = LS.get("tech",DEFAUT_TECH); const c = state.photos.length;
+  const lines = [
+    "Bonjour,",
+    "",
+    "EDL du " + frDate() + " :",
+    "📍 " + n.street + (n.f.ville ? ", " + n.f.ville : ""),
+    "🏢 Bâtiment " + n.bat + " – Logement " + n.log + (n.f.etage ? " – Étage " + n.f.etage : ""),
+    "📷 " + c + (c>1 ? " photos" : " photo") + " (rapport PDF et photos dans le ZIP joint)",
+    "",
+    "👷 " + (tech ? tech + " – " : "") + "Technicien " + ENTREPRISE
+  ];
+  return lines.join("\r\n");
 }
 
 /* ---------- envoi ---------- */
