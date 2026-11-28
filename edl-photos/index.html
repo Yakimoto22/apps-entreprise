@@ -207,20 +207,21 @@ button.done{background:var(--ok);color:#fff;border-color:transparent}
     </div>
     <div id="webSend" style="display:flex;flex-direction:column;gap:14px">
     <ol class="steps">
-      <li><b>Enregistre le ZIP</b> sur le téléphone.
-        <button type="button" class="big" id="btnDl">⬇ Enregistrer le ZIP</button></li>
-      <li><b>Ouvre le mail.</b> Destinataire, objet et texte sont déjà remplis.
-        <button type="button" class="primary big" id="btnMail">✉️ Ouvrir le mail pré-rempli</button></li>
-      <li><b>Joins le ZIP</b> : appuie sur le trombone 📎 et choisis le fichier <span id="zipName" style="font-family:var(--mono);font-size:13px;word-break:break-all"></span> dans Téléchargements (ou Fichiers sur iPhone).</li>
+      <li><b>Choisis ta boîte mail</b> (Mail, Gmail, Outlook…). Le mail s'ouvre avec le ZIP déjà joint et le texte écrit.
+        <button type="button" class="primary big" id="btnShare">📧 Choisir ma boîte mail</button></li>
+      <li><b>Dans « À », colle l'adresse du chef.</b> Elle est déjà copiée : appui long, puis « Coller ».
+        <span class="copy"><input type="text" id="sendTo" readonly aria-label="Adresse du chef"><button type="button" id="btnCopy">Copier</button></span></li>
       <li><b>Appuie sur Envoyer.</b></li>
     </ol>
     <details class="alt">
-      <summary>Autre méthode : pièce jointe automatique, adresse à coller</summary>
-      <div style="display:flex;flex-direction:column;gap:8px;padding-top:8px">
-        <p class="hint">Le ZIP est joint tout seul, mais ta boîte mail ne remplit ni le destinataire ni, souvent, l'objet. L'adresse est copiée : appui long dans « À », puis « Coller ».</p>
-        <button type="button" id="btnShare">📎 Envoyer le ZIP vers ma boîte mail</button>
-        <span class="copy"><input type="text" id="sendTo" readonly aria-label="Adresse du chef"><button type="button" id="btnCopy">Copier</button></span>
-      </div>
+      <summary>Autre méthode : destinataire et objet remplis, ZIP à joindre soi-même</summary>
+      <ol class="steps" style="padding-top:10px">
+        <li><b>Enregistre le ZIP</b> sur le téléphone.
+          <button type="button" class="big" id="btnDl">⬇ Enregistrer le ZIP</button></li>
+        <li><b>Ouvre le mail pré-rempli.</b>
+          <button type="button" class="big" id="btnMail">✉️ Ouvrir le mail pré-rempli</button></li>
+        <li><b>Joins le ZIP</b> avec le trombone 📎 : le fichier <span id="zipName" style="font-family:var(--mono);font-size:13px;word-break:break-all"></span> (Fichiers → Téléchargements sur iPhone).</li>
+      </ol>
     </details>
     </div>
     <input type="hidden" id="sendSubj">
@@ -713,7 +714,7 @@ function body(){
 }
 
 /* ---------- envoi ---------- */
-let built = null;
+let built = null, mail = null;  /* contenu du mail figé à l'ouverture de l'écran d'envoi */
 async function openSend(){
   const f = form();
   if(!f.rue || !f.bat || !f.log){ toast("Remplis la rue, le bâtiment et le logement avant d'envoyer."); $(!f.rue ? "#rue" : !f.bat ? "#bat" : "#log").focus(); return; }
@@ -722,13 +723,14 @@ async function openSend(){
   toast("Préparation du fichier…");
   built = await buildFiles();
   const size = built.reduce((s,f) => s+f.size, 0);
-  $("#sendTo").value = chef; $("#sendSubj").value = names().subject;
+  mail = {subject: names().subject, body: body()};
+  $("#sendTo").value = chef; $("#sendSubj").value = mail.subject;
   const info = $("#sendInfo"); info.textContent = (built.length===1 ? built[0].name : built.length + " photos") + " · " + fmt(size);
   if(size > 20*1048576){ const w = document.createElement("span"); w.className="warn"; w.textContent = " · Trop lourd pour la plupart des messageries (25 Mo max). Choisis « Légère » dans les réglages ou envoie en deux fois."; info.appendChild(w); }
   $("#nativeSend").hidden = !NATIVE; $("#webSend").hidden = NATIVE;
   $("#zipName").textContent = built.length===1 ? built[0].name : "";
   const canShare = !!(navigator.canShare && navigator.canShare({files: built}));
-  $("#btnShare").hidden = !canShare;
+  $("#btnShare").textContent = canShare ? "📧 Choisir ma boîte mail" : "📧 Enregistrer puis ouvrir le mail";
   const dl = $("#btnDl"); dl.classList.remove("done"); dl.textContent = "⬇ Enregistrer le ZIP";
   $("#dlgSend").showModal();
 }
@@ -744,33 +746,28 @@ async function sendNative(){
   const btn = $("#btnNative"); btn.disabled = true; btn.textContent = "Préparation…";
   try{
     const att = built.map(f => f).length ? await Promise.all(built.map(async f => "base64:" + f.name + "//" + await toB64(f))) : [];
-    const n = names();
-    em.open({to: $("#sendTo").value.split(",").map(x => x.trim()).filter(Boolean), subject: n.subject, body: body(),
+    em.open({to: $("#sendTo").value.split(",").map(x => x.trim()).filter(Boolean), subject: mail.subject, body: mail.body,
       attachments: att, chooserHeader: "Choisir ta boîte mail"}, () => { $("#dlgSend").close(); $("#dlgDone").showModal(); });
   }catch(e){ toast("Le mail n'a pas pu être préparé : " + e.message); }
   finally{ btn.disabled = false; btn.textContent = "✉️ Choisir ma boîte mail"; }
 }
 function openMail(){
-  const n = names();
   const to = $("#sendTo").value.split(",").map(x => encodeURIComponent(x.trim()).replace(/%40/g,"@")).join(",");
-  const href = "mailto:" + to + "?subject=" + encodeURIComponent(n.subject) + "&body=" + encodeURIComponent(body());
+  const href = "mailto:" + to + "?subject=" + encodeURIComponent(mail.subject) + "&body=" + encodeURIComponent(mail.body);
   window.location.href = href;
   setTimeout(() => { $("#dlgSend").close(); $("#dlgDone").showModal(); }, 800);
 }
 async function share(){
-  const n = names();
   copyMail();
   if(navigator.canShare && navigator.canShare({files: built})){
     try{
-      await navigator.share({files: built, title: n.subject, text: body()});
+      await navigator.share({files: built, title: mail.subject, text: mail.body});
       $("#dlgSend").close(); $("#dlgDone").showModal();
     }catch(e){ if(e.name!=="AbortError") toast("Le partage a échoué : " + e.message); }
     return;
   }
   await download();
-  const href = "mailto:" + encodeURIComponent($("#sendTo").value) + "?subject=" + encodeURIComponent(n.subject) + "&body=" + encodeURIComponent(body());
-  const a = document.createElement("a"); a.href = href; a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove();
-  $("#dlgSend").close(); $("#dlgDone").showModal();
+  openMail();
 }
 async function download(){
   const host = window.claude && window.claude.use ? await window.claude.use("downloads").catch(() => null) : null;
