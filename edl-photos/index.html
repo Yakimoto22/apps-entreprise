@@ -169,7 +169,7 @@ button.done{background:var(--ok);color:#fff;border-color:transparent}
 <dialog id="dlgSettings">
   <form method="dialog" style="display:flex;flex-direction:column;gap:12px">
     <h2 style="margin:0;font-size:18px">Réglages</h2>
-    <label>Adresse mail du chef (celui qui reçoit les photos)<input type="email" id="chefMail" placeholder="chef@entreprise.fr" autocomplete="off"></label>
+    <label>Adresse mail du chef<input type="email" id="chefMail" placeholder="chef@entreprise.fr" autocomplete="off"></label>
     <label>Ton nom (technicien)<input type="text" id="tech" placeholder="Karim D." autocomplete="name"></label>
     <label class="switch"><input type="checkbox" id="stamp" checked> Inscrire date, heure et logement sur chaque photo</label>
     <label>Taille des photos
@@ -180,6 +180,18 @@ button.done{background:var(--ok);color:#fff;border-color:transparent}
       </select>
     </label>
     <div class="acts"><button value="ok" class="primary">Enregistrer</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgChef">
+  <form id="formChef" style="display:flex;flex-direction:column;gap:12px">
+    <h2 style="margin:0;font-size:18px">Adresse mail du chef</h2>
+    <p class="hint">Elle sera enregistrée pour les prochains envois. Tu pourras la changer dans ⚙ Réglages.</p>
+    <input type="email" id="chefFirst" placeholder="chef@entreprise.fr" autocomplete="off" required aria-label="Adresse mail du chef">
+    <div class="acts">
+      <button type="button" class="ghost" id="btnChefCancel">Annuler</button>
+      <button type="submit" class="primary">Continuer</button>
+    </div>
   </form>
 </dialog>
 
@@ -261,7 +273,7 @@ const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && windo
 /* Entreprise : changer ici le nom pour une autre société. */
 const ENTREPRISE = "Proxiserve";
 /* Valeurs par défaut (modifiables dans ⚙ Réglages sur chaque téléphone). */
-const DEFAUT_MAIL = "yakimoto1404@gmail.com";
+const DEFAUT_MAIL = "";  /* vide : l'adresse du chef est demandée au premier envoi */
 const DEFAUT_TECH = "Yan DAUCÉ";
 const PIECES = ["Entrée","Séjour","Cuisine","Chambre 1","Chambre 2","Salle de bain","WC","Couloir","Balcon","Cave",
   "Chaudière","Chauffe-eau","Radiateurs","Robinetterie","VMC","Compteur eau froide","Compteur eau chaude","Compteur gaz","Façade","Autre"];
@@ -695,7 +707,7 @@ async function openSend(){
   const f = form();
   if(!f.rue || !f.bat || !f.log){ toast("Remplis la rue, le bâtiment et le logement avant d'envoyer."); $(!f.rue ? "#rue" : !f.bat ? "#bat" : "#log").focus(); return; }
   const chef = LS.get("chef",DEFAUT_MAIL);
-  if(!chef){ toast("Ajoute d'abord l'adresse mail du chef."); openSettings(); return; }
+  if(!chef){ $("#chefFirst").value = ""; $("#dlgChef").showModal(); return; }
   toast("Préparation du fichier…");
   built = await buildFiles();
   const size = built.reduce((s,f) => s+f.size, 0);
@@ -793,6 +805,13 @@ $("#btnSettings").onclick = openSettings;
 $("#btnSend").onclick = openSend;
 $("#btnShare").onclick = share;
 $("#btnMail").onclick = openMail;
+$("#formChef").addEventListener("submit", e => {
+  e.preventDefault();
+  const v = $("#chefFirst").value.trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){ toast("Cette adresse mail ne semble pas valide."); $("#chefFirst").focus(); return; }
+  LS.set("chef", v); $("#dlgChef").close(); openSend();
+});
+$("#btnChefCancel").onclick = () => $("#dlgChef").close();
 $("#btnNative").onclick = sendNative;
 $("#btnDl").onclick = download;
 $("#btnCopy").onclick = copyMail;
@@ -814,7 +833,6 @@ $("#btnNext").onclick = nextLogement;
     sortPhotos(); seq = Math.max(seq, ...state.photos.map(p => p.o||0));
   }
   renderList();
-  if(!LS.get("chef",DEFAUT_MAIL)) setTimeout(() => toast("Commence par ⚙ Réglages : l'adresse mail du chef."), 600);
   if(!NATIVE && "serviceWorker" in navigator && location.protocol==="https:"){ navigator.serviceWorker.register("sw.js").catch(() => {}); }
 })();
 </script>
