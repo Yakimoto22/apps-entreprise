@@ -704,19 +704,18 @@ async function buildFiles(){
   const blob = await z.generateAsync({type:"blob", compression:"STORE"});
   return [new File([blob], n.zip, {type:"application/zip"})];
 }
-/* Texte du mail. Gmail sur iPhone supprime les retours à la ligne quand le ZIP est partagé :
-   les pictogrammes gardent le texte lisible même mis bout à bout. */
+/* Texte du mail, une information par ligne. */
 function body(){
   const n = names(); const tech = LS.get("tech",DEFAUT_TECH); const c = state.photos.length;
   const lines = [
     "Bonjour,",
     "",
     "EDL du " + frDate() + " :",
-    "📍 " + n.street + (n.f.ville ? ", " + n.f.ville : ""),
-    "🏢 Bâtiment " + n.bat + " – Logement " + n.log + (n.f.etage ? " – Étage " + n.f.etage : ""),
-    "📷 " + c + (c>1 ? " photos" : " photo") + " (rapport PDF et photos dans le ZIP joint)",
+    n.street + (n.f.ville ? ", " + n.f.ville : ""),
+    "Bâtiment " + n.bat + " – Logement " + n.log + (n.f.etage ? " – Étage " + n.f.etage : ""),
+    c + (c>1 ? " photos" : " photo") + " (rapport PDF et photos dans le ZIP joint)",
     "",
-    "👷 " + (tech ? tech + " – " : "") + "Technicien " + ENTREPRISE
+    (tech ? tech + " – " : "") + "Technicien " + ENTREPRISE
   ];
   return lines.join("\r\n");
 }
