@@ -425,7 +425,7 @@ const ENTREPRISE = "Proxiserve";
 const DEFAUT_MAIL = "";  /* vide : l'adresse du chef est demandée au premier envoi */
 const DEFAUT_TECH = "Yan DAUCÉ";
 const PIECES = ["Entrée","Séjour","Cuisine","Chambre 1","Chambre 2","Salle de bain","WC","Couloir","Balcon","Cave","Façade","Autre",
-  "Ampoules","Prises","Douilles","Régulateurs","Poignée de porte","Joints","Flexible douche","Douchette",
+  "Ampoules","Prises","Douilles","Mousseurs","Poignée de porte","Joints","Flexible douche","Douchette",
   "Chaudière","Chauffe-eau","Radiateurs","Robinetterie","VMC","Compteur gaz"];
 const state = { piece:"Entrée", photos:[] }; // photo: {id, piece, base, ink, title, t, o, blob, url}
 
@@ -499,10 +499,10 @@ function photoFiles(){
 
 
 /* ---------- pièces ---------- */
-const EQUIPEMENTS = ["Ampoules","Prises","Douilles","Régulateurs","Poignée de porte","Joints","Flexible douche","Douchette",
+const EQUIPEMENTS = ["Ampoules","Prises","Douilles","Mousseurs","Poignée de porte","Joints","Flexible douche","Douchette",
   "Chaudière","Chauffe-eau","Radiateurs","Robinetterie","VMC","Compteur gaz"];
 /* Recherche : sans accents ni majuscules, avec quelques mots du terrain. */
-const MOTS = {"Ampoules":"lumiere lampe eclairage","Prises":"electrique courant","Douilles":"lampe luminaire","Régulateurs":"thermostat",
+const MOTS = {"Ampoules":"lumiere lampe eclairage","Prises":"electrique courant","Douilles":"lampe luminaire","Mousseurs":"regulateur aerateur brise jet",
   "Poignée de porte":"porte clenche","Joints":"silicone","Flexible douche":"tuyau","Douchette":"pommeau","Robinetterie":"robinet mitigeur evier lavabo",
   "Salle de bain":"sdb salle d eau douche baignoire","WC":"toilettes","Séjour":"salon","Chauffe-eau":"ballon cumulus","VMC":"ventilation aeration",
   "Radiateurs":"chauffage","Chaudière":"chauffage gaz","Compteur gaz":"gaz","Balcon":"terrasse loggia","Cave":"cellier","Façade":"exterieur"};
@@ -1161,7 +1161,7 @@ async function fillFromPosition(){
    écrit par edl-photos-app/scripts/prepare-www.mjs) l'ouvre à la place de celle livrée dans l'APK. Hors réseau, la dernière
    version gardée continue de marcher. Les photos ne bougent pas (même stockage).
    On ne recharge jamais pendant une modification ou un envoi : les photos et le formulaire sont gardés sur le téléphone. */
-const APP_VERSION = "edl-photos-v24";  /* à changer en même temps que CACHE dans sw.js */
+const APP_VERSION = "edl-photos-v25";  /* à changer en même temps que CACHE dans sw.js */
 const LIVE_URL = "https://yakimoto22.github.io/apps-entreprise/edl-photos/";
 const vnum = v => parseInt(String(v).replace(/\D+/g, ""), 10) || 0;
 let updating = false;
