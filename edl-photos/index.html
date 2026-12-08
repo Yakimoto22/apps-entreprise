@@ -163,6 +163,18 @@ dialog.sheet{margin:auto auto 0;width:100%;max-width:640px;max-height:88vh;min-h
   padding:16px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .sheet-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
 .sheet-top h2{margin:0;font-size:18px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.jobs-btn{min-height:40px;padding:0 12px;font-size:14px;font-weight:600;background:transparent}
+.jobs-btn .ic{width:18px;height:18px;color:var(--accent)}
+.jobs-btn .nb{font:600 12px var(--mono);background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:1px 7px}
+.jobs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.jobs li{display:flex;align-items:stretch;gap:6px}
+.jobs .job{flex:1;min-width:0;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;text-align:left;padding:10px 14px;background:var(--bg);font-weight:500}
+.jobs .job b{font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.jobs .job small{font-size:14px;color:var(--muted)}
+.jobs .job.on{background:var(--bg);color:var(--ink);border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.jobs .job .tag{font-size:12px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.05em}
+.jobs .del{width:48px;padding:0;background:transparent;color:var(--muted)}
 .addel{margin-top:16px;background:transparent;border-style:dashed}
 .addel .ic{color:var(--accent)}
 .addform{margin-top:16px;border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:12px}
@@ -211,7 +223,7 @@ dialog.sheet h3{margin:14px 0 8px;font-size:13px;font-weight:600;color:var(--mut
 .hist .acts{margin-top:4px}
 .hist .acts button{min-height:44px;font-size:15px}
 /* Écran d'envoi : étapes numérotées, adresse en entier */
-#dlgSend,#dlgChef,#dlgDone,#dlgSettings,#dlgMissing{padding:22px 20px}
+#dlgSend,#dlgChef,#dlgDone,#dlgSettings,#dlgMissing,#dlgTech{padding:22px 20px}
 fieldset.must{border:1px solid var(--line);border-radius:10px;padding:12px 14px 14px;margin:4px 0 0;display:flex;flex-direction:column;gap:10px;min-width:0}
 fieldset.must legend{font-size:15px;font-weight:600;color:var(--ink);padding:0 6px}
 .must-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
@@ -225,6 +237,9 @@ fieldset.must legend{font-size:15px;font-weight:600;color:var(--ink);padding:0 6
 .step-t{margin:0;font-size:17px;font-weight:600;line-height:1.35}
 .step-d{margin:0;font-size:15px;color:var(--muted);line-height:1.5}
 .step .big{margin-top:8px}
+.partbtns{display:flex;flex-direction:column;gap:8px}
+.partbtns .big{margin-top:8px}
+.split-note{margin:0;padding:12px 14px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:15px;line-height:1.5}
 .addr-box{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .addr-box input{font-size:17px;min-height:52px}
 .addr-box button{width:100%}
@@ -236,7 +251,7 @@ details.alt summary{font-size:15px;line-height:1.5;padding:4px 0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head><body><!--BODY-->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4z"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4z"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-rotate" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></symbol></svg>
 <main>
   <header class="top">
     <h1><img class="logo" src="logo.png" alt="Proxiserve" width="140" height="34"><span class="app">EDL Photos</span></h1>
@@ -244,7 +259,8 @@ details.alt summary{font-size:15px;line-height:1.5;padding:4px 0}
   </header>
 
   <section class="card" aria-labelledby="hLog">
-    <h2 id="hLog">Logement</h2>
+    <div class="card-head"><h2 id="hLog">Logement</h2>
+      <button type="button" class="jobs-btn" id="btnJobs"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg><span id="jobsLabel">Autre logement</span></button></div>
     <div class="logview" id="logView" hidden>
       <svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg>
       <div class="lv-txt"><div class="lv-addr" id="lvAddr"></div><div class="lv-meta" id="lvMeta"></div></div>
@@ -291,6 +307,14 @@ details.alt summary{font-size:15px;line-height:1.5;padding:4px 0}
   <button type="button" class="dark" id="btnSend"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg>Envoyer</button>
 </div></div>
 
+<dialog id="dlgJobs" class="sheet" aria-labelledby="hJobs">
+  <div class="sheet-top"><h2 id="hJobs">Logements en cours</h2>
+    <button type="button" class="ghost icon" id="btnJobsClose" aria-label="Fermer"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <p class="hint" style="margin:4px 0 12px">Chaque logement garde ses photos. Touche un logement pour le reprendre là où tu l'as laissé.</p>
+  <ul class="jobs" id="jobList"></ul>
+  <button type="button" class="big addel" id="btnNewJob"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Nouveau logement</button>
+</dialog>
+
 <dialog id="dlgPieces" class="sheet" aria-labelledby="hPieces">
   <div class="sheet-head"><div class="sheet-top"><h2 id="hPieces">Choisir la pièce</h2>
     <button type="button" class="ghost icon" id="btnPiecesClose" aria-label="Fermer"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
@@ -333,6 +357,15 @@ details.alt summary{font-size:15px;line-height:1.5;padding:4px 0}
   </form>
 </dialog>
 
+<dialog id="dlgTech">
+  <form id="formTech" style="display:flex;flex-direction:column;gap:12px">
+    <h2 style="margin:0;font-size:18px">Bienvenue</h2>
+    <p class="hint">Ton nom apparaît dans les mails envoyés au chef. Tu pourras le changer dans Réglages.</p>
+    <label>Ton nom (prénom et nom)<input type="text" id="techFirst" placeholder="Prénom Nom" autocomplete="name" required></label>
+    <div class="acts"><button type="submit" class="primary">Continuer</button></div>
+  </form>
+</dialog>
+
 <dialog id="dlgChef">
   <form id="formChef" style="display:flex;flex-direction:column;gap:12px">
     <h2 style="margin:0;font-size:18px">Adresse mail du chef</h2>
@@ -349,15 +382,16 @@ details.alt summary{font-size:15px;line-height:1.5;padding:4px 0}
   <div style="display:flex;flex-direction:column;gap:18px">
     <h2 style="margin:0;font-size:18px">Envoyer au chef</h2>
     <p class="hint" id="sendInfo"></p>
+    <p class="split-note" id="splitNote" hidden></p>
     <div id="nativeSend" hidden style="display:flex;flex-direction:column;gap:10px">
       <p style="margin:0">Choisis ta boîte mail : le destinataire, l'objet, le texte et le ZIP sont déjà remplis. Il ne reste qu'à appuyer sur <b>Envoyer</b>.</p>
-      <button type="button" class="primary big" id="btnNative"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg>Choisir ma boîte mail</button>
+      <div class="partbtns" id="nativeBtns"></div>
     </div>
     <div id="webSend" style="display:flex;flex-direction:column;gap:22px">
     <div class="step"><span class="num">1</span><div class="step-b">
       <p class="step-t">Choisis ta boîte mail</p>
       <p class="step-d">Mail, Gmail, Outlook… Le ZIP et le texte sont déjà dans le mail.</p>
-      <button type="button" class="primary big" id="btnShare"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg>Choisir ma boîte mail</button>
+      <div class="partbtns" id="shareBtns"></div>
     </div></div>
     <div class="step"><span class="num">2</span><div class="step-b">
       <p class="step-t">Colle l'adresse du chef dans « À »</p>
@@ -371,9 +405,9 @@ details.alt summary{font-size:15px;line-height:1.5;padding:4px 0}
       <summary>Autre méthode : destinataire et objet remplis, ZIP à joindre soi-même</summary>
       <ol class="steps" style="padding-top:10px">
         <li><b>Enregistre le ZIP</b> sur le téléphone.
-          <button type="button" class="big" id="btnDl"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Enregistrer le ZIP</button></li>
+          <div class="partbtns" id="dlBtns"></div></li>
         <li><b>Ouvre le mail pré-rempli.</b>
-          <button type="button" class="big" id="btnMail"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg>Ouvrir le mail pré-rempli</button></li>
+          <div class="partbtns" id="mailBtns"></div></li>
         <li><b>Joins le ZIP</b> avec le trombone (pièce jointe) : le fichier <span id="zipName" style="font-family:var(--mono);font-size:13px;word-break:break-all"></span> (Fichiers → Téléchargements sur iPhone).</li>
       </ol>
     </details>
@@ -419,6 +453,7 @@ details.alt summary{font-size:15px;line-height:1.5;padding:4px 0}
       <span id="swatches" style="display:flex;gap:6px"></span>
       <button type="button" class="t" id="tSize">Trait moyen</button>
       <button type="button" class="t" id="tUndo"><svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg>Annuler</button>
+      <button type="button" class="t" id="tRot"><svg class="ic" aria-hidden="true"><use href="#i-rotate"/></svg>Tourner</button>
       <button type="button" class="t" id="tClear"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>Tout effacer</button>
     </div>
     <input type="text" id="editName" placeholder="Titre de la photo (option) : fuite sous l'évier…" maxlength="80" autocomplete="off" aria-label="Titre de la photo">
@@ -445,11 +480,11 @@ const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && windo
 const ENTREPRISE = "Proxiserve";
 /* Valeurs par défaut (modifiables dans Réglages sur chaque téléphone). */
 const DEFAUT_MAIL = "";  /* vide : l'adresse du chef est demandée au premier envoi */
-const DEFAUT_TECH = "Yan DAUCÉ";
+const DEFAUT_TECH = "";  /* vide : le nom est demandé au premier lancement */
 const PIECES = ["Entrée","Séjour","Cuisine","Chambre 1","Chambre 2","Salle de bain","WC","Couloir","Balcon","Cave","Façade","Autre",
   "Ampoules","Prises","Douilles","Mousseurs","Poignée de porte","Joints","Flexible douche","Douchette",
   "Chaudière","Chauffe-eau","Radiateurs","Robinetterie","VMC","Compteur gaz"];
-const state = { piece:"Entrée", photos:[] }; // photo: {id, piece, base, ink, title, t, o, blob, url}
+const state = { piece:"Entrée", photos:[], job:null }; // photo: {id, piece, base, ink, title, t, o, blob, url}
 
 /* ---------- stockage local (réglages + brouillon + photos) ---------- */
 const LS = {
@@ -486,7 +521,94 @@ async function idb(mode, fn, store){
 /* ---------- formulaire ---------- */
 const FIELDS = ["numRue","rue","log","etage","ville"];
 function form(){ const o={}; FIELDS.forEach(f => o[f] = $("#"+f).value.trim()); return o; }
-function saveDraft(){ LS.set("draft", Object.assign(form(), {piece:state.piece, autre:$("#autreNom").value})); }
+/* ---------- logements en cours : chacun garde son adresse, sa pièce et ses photos ---------- */
+function jobs(){ return LS.get("jobs", []); }
+function newId(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function saveDraft(){
+  const list = jobs(); let j = list.find(x => x.id===state.job);
+  if(!j){ j = {id: state.job}; list.push(j); }
+  Object.assign(j, {f: form(), piece: state.piece, autre: $("#autreNom").value, t: Date.now()});
+  LS.set("jobs", list); LS.set("job", state.job); renderJobsBtn();
+}
+function fillForm(j){
+  FIELDS.forEach(f => $("#"+f).value = (j.f && j.f[f]) || "");
+  $("#autreNom").value = j.autre || ""; state.piece = j.piece || "Entrée";
+}
+async function loadPhotos(){
+  state.photos.forEach(p => URL.revokeObjectURL(p.url)); state.photos = [];
+  const saved = await idb("readonly", st => st.getAll()) || [];
+  saved.filter(p => p.job===state.job).forEach(p => {
+    if(!p.base){ p.base = p.blob; p.stamped = true; p.ink = []; p.title = ""; }  /* photos d'avant l'éditeur */
+    p.url = URL.createObjectURL(p.blob); state.photos.push(p);
+  });
+  sortPhotos(); seq = Math.max(seq, ...state.photos.map(p => p.o||0));
+}
+function showJob(){
+  renderPieces(); renderList(); renderJobsBtn();
+  const f = form(); showLog(!(f.rue && f.log));
+}
+/* Un logement quitté sans photo ni numéro ne sert à rien : on l'oublie. */
+function dropIfEmpty(){
+  if(state.photos.length || form().log) return;
+  LS.set("jobs", jobs().filter(x => x.id!==state.job));
+}
+async function switchJob(id){
+  if(id===state.job){ $("#dlgJobs").close(); return; }
+  saveDraft(); dropIfEmpty();
+  state.job = id; LS.set("job", id); fillForm(jobs().find(x => x.id===id) || {});
+  await loadPhotos(); showJob(); $("#dlgJobs").close();
+  toast("Logement repris : " + jobTitle(jobs().find(x => x.id===id)));
+}
+async function newJob(){
+  saveDraft(); const f = form(); dropIfEmpty();
+  const id = newId(), list = jobs();
+  list.push({id, f:{numRue:f.numRue, rue:f.rue, ville:f.ville, log:"", etage:""}, piece:"Entrée", autre:"", t:Date.now()});
+  LS.set("jobs", list); state.job = id; LS.set("job", id); fillForm(list[list.length-1]);
+  await loadPhotos(); showJob(); $("#dlgJobs").close(); showLog(true); $("#log").focus();
+  toast("Nouveau logement. La rue est gardée, change-la si besoin.");
+}
+async function deleteJobPhotos(id){
+  const ids = (await idb("readonly", st => st.getAll()) || []).filter(p => p.job===id).map(p => p.id);
+  if(ids.length) await idb("readwrite", st => { ids.forEach(k => st.delete(k)); });
+}
+function jobTitle(j){ const f = (j && j.f) || {}; const st = clean([f.numRue, f.rue].filter(Boolean).join(" ")) || "Adresse à remplir";
+  return st + (f.log ? " – Log " + clean(f.log) : ""); }
+function renderJobsBtn(){
+  const n = jobs().length;
+  $("#jobsLabel").innerHTML = "";
+  if(n > 1){ $("#jobsLabel").append("En cours "); const b = document.createElement("span"); b.className = "nb"; b.textContent = n; $("#jobsLabel").append(b); }
+  else $("#jobsLabel").textContent = "Autre logement";
+}
+async function openJobs(){
+  saveDraft();
+  const counts = {}; (await idb("readonly", st => st.getAll()) || []).forEach(p => counts[p.job] = (counts[p.job]||0) + 1);
+  const ul = $("#jobList"); ul.textContent = "";
+  jobs().sort((a,b) => b.t - a.t).forEach(j => {
+    const li = document.createElement("li");
+    const b = document.createElement("button"); b.type = "button"; b.className = "job" + (j.id===state.job ? " on" : "");
+    if(j.id===state.job){ const t = document.createElement("span"); t.className = "tag"; t.textContent = "Affiché"; b.appendChild(t); }
+    const ti = document.createElement("b"); ti.textContent = jobTitle(j);
+    const c = counts[j.id]||0, sm = document.createElement("small");
+    sm.textContent = (c ? c + (c>1 ? " photos" : " photo") : "Aucune photo") + " · modifié " + when(j.t);
+    b.append(ti, sm); b.onclick = () => switchJob(j.id);
+    const del = document.createElement("button"); del.type = "button"; del.className = "del"; del.innerHTML = ic("trash");
+    del.setAttribute("aria-label", "Supprimer " + jobTitle(j));
+    del.onclick = async () => {
+      if(!confirm("Supprimer ce logement" + (c ? " et ses " + c + (c>1 ? " photos" : " photo") : "") + " ?\n" + jobTitle(j))) return;
+      await deleteJobPhotos(j.id);
+      LS.set("jobs", jobs().filter(x => x.id!==j.id));
+      if(j.id===state.job){
+        const rest = jobs().sort((a,b) => b.t - a.t);
+        if(rest.length){ state.job = rest[0].id; fillForm(rest[0]); }
+        else { state.job = newId(); fillForm({}); saveDraft(); }
+        LS.set("job", state.job); await loadPhotos(); showJob();
+      }
+      renderJobsBtn(); openJobs();
+    };
+    li.append(b, del); ul.appendChild(li);
+  });
+  if(!$("#dlgJobs").open) $("#dlgJobs").showModal();
+}
 
 function clean(s){ return (s||"").normalize("NFC").replace(/[\\/:*?"<>|#%]+/g,"-").replace(/\s+/g," ").trim(); }
 function slug(s){ return clean(s).normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,""); }
@@ -643,7 +765,7 @@ async function compose(p){
   if(p.url) URL.revokeObjectURL(p.url);
   p.url = URL.createObjectURL(p.blob);
 }
-function savePhoto(p){ idb("readwrite", st => st.put({id:p.id, piece:p.piece, base:p.base, ink:p.ink, title:p.title, t:p.t, o:p.o, stamped:p.stamped, blob:p.blob})); }
+function savePhoto(p){ p.job = p.job || state.job; idb("readwrite", st => st.put({id:p.id, job:p.job, piece:p.piece, base:p.base, ink:p.ink, title:p.title, t:p.t, o:p.o, stamped:p.stamped, blob:p.blob})); }
 let seq = Date.now();
 function nextO(){ return ++seq; }
 function sortPhotos(){ state.photos.sort((a,b) => (a.o||a.t) - (b.o||b.t)); }
@@ -824,6 +946,22 @@ $("#cv").addEventListener("pointerup", endStroke); $("#cv").addEventListener("po
 $("#tSize").onclick = () => { ed.size = (ed.size+1) % SIZES.length; renderSwatches(); };
 $("#tUndo").onclick = () => { ed.ink.pop(); redraw(); };
 $("#tClear").onclick = () => { ed.ink = []; redraw(); };
+/* Tourner d'un quart de tour vers la droite : la photo et les traits déjà dessinés */
+async function rotateBlob(blob){
+  const {img, url} = await loadImage(blob); const w = img.naturalWidth, h = img.naturalHeight;
+  const c = document.createElement("canvas"); c.width = h; c.height = w;
+  const g = c.getContext("2d"); g.translate(h, 0); g.rotate(Math.PI/2); g.drawImage(img, 0, 0); URL.revokeObjectURL(url);
+  return await new Promise(r => c.toBlob(r, "image/jpeg", .92));
+}
+$("#tRot").onclick = async () => {
+  if(!ed.img || ed.rotating) return; ed.rotating = true;
+  try{
+    const w = ed.img.naturalWidth, h = ed.img.naturalHeight;
+    ed.base = await rotateBlob(ed.base);
+    ed.ink = ed.ink.map(st => ({c:st.c, s:st.s*w/h, p:st.p.map(([x,y]) => [1-y, x])}));
+    await loadEditorImage(ed.base);
+  } finally { ed.rotating = false; }
+};
 $("#tPen").onclick = () => {};
 $("#btnRedo").onclick = () => $("#fileRedo").click();
 $("#fileRedo").onchange = async e => {
@@ -834,7 +972,8 @@ $("#fileRedo").onchange = async e => {
 $("#btnEditClose").onclick = () => $("#dlgEdit").close();
 $("#btnEditSave").onclick = async () => {
   const p = ed.p; p.ink = ed.ink; p.title = $("#editName").value.trim();
-  if(ed.newBase){ p.base = ed.base; p.t = ed.t; p.stamped = false; }
+  if(ed.base !== p.base) p.base = ed.base;  /* photo refaite ou tournée */
+  if(ed.newBase){ p.t = ed.t; p.stamped = false; }
   await compose(p); savePhoto(p); $("#dlgEdit").close(); renderList(); toast("Photo enregistrée");
 };
 window.addEventListener("resize", fitCanvas);
@@ -928,25 +1067,44 @@ async function buildPdf(){
   }
   return doc.output("blob");
 }
-async function buildFiles(){
-  const n = names(); const files = photoFiles();
-  if(!window.JSZip){ return files.map(x => new File([x.p.blob], x.name, {type:"image/jpeg"})); }
-  const z = new JSZip(); const dir = z.folder(n.folder);
-  if(window.jspdf) dir.file("Rapport.pdf", await buildPdf());
-  files.forEach(x => dir.file(x.name, x.p.blob, {binary:true}));
-  const blob = await z.generateAsync({type:"blob", compression:"STORE"});
-  return [new File([blob], n.zip, {type:"application/zip"})];
+/* Les messageries refusent souvent plus de 25 Mo : au-delà de 18 Mo, l'envoi est découpé en plusieurs mails.
+   Chaque ZIP contient le même dossier : décompressés au même endroit, ils se rassemblent. Le rapport PDF est dans le premier. */
+let PART_MAX = 18*1048576;
+async function buildParts(){
+  const n = names(); const files = photoFiles(), total = files.length;
+  if(!window.JSZip) return [{files: files.map(x => new File([x.p.blob], x.name, {type:"image/jpeg"})), subject: n.subject, body: body(total, 0, 1, false), count: total}];
+  const pdf = window.jspdf ? await buildPdf() : null;
+  const groups = [[]]; let size = pdf ? pdf.size : 0;
+  files.forEach(x => {
+    const k = x.p.blob.size;
+    if(groups[groups.length-1].length && size + k > PART_MAX){ groups.push([]); size = 0; }
+    groups[groups.length-1].push(x); size += k;
+  });
+  const N = groups.length, out = [];
+  for(let i = 0; i < N; i++){
+    const z = new JSZip(); const dir = z.folder(n.folder);
+    if(i===0 && pdf) dir.file("Rapport.pdf", pdf);
+    groups[i].forEach(x => dir.file(x.name, x.p.blob, {binary:true}));
+    const blob = await z.generateAsync({type:"blob", compression:"STORE"});
+    const name = N>1 ? n.zip.replace(/\.zip$/, "_partie" + (i+1) + "sur" + N + ".zip") : n.zip;
+    out.push({files: [new File([blob], name, {type:"application/zip"})], count: groups[i].length,
+      subject: n.subject + (N>1 ? " (" + (i+1) + "/" + N + ")" : ""), body: body(groups[i].length, i, N, i===0 && !!pdf)});
+  }
+  return out;
 }
 /* Texte du mail, une information par ligne. */
-function body(){
+function body(k, i, N, pdf){
   const n = names(); const tech = LS.get("tech",DEFAUT_TECH); const c = state.photos.length;
+  const what = N>1 ? ["Envoi trop lourd pour un seul mail : mail " + (i+1) + " sur " + N,
+                      k + (k>1 ? " photos" : " photo") + (pdf ? " et le rapport PDF" : "") + " dans le ZIP joint, " + c + " photos en tout"]
+                   : [c + (c>1 ? " photos" : " photo") + " (rapport PDF et photos dans le ZIP joint)"];
   const lines = [
     "Bonjour,",
     "",
     "EDL du " + frDate() + " :",
     n.street + (n.f.ville ? ", " + n.f.ville : ""),
     "Logement " + n.log + (n.f.etage ? " – Étage " + n.f.etage : ""),
-    c + (c>1 ? " photos" : " photo") + " (rapport PDF et photos dans le ZIP joint)",
+    ...what,
     "",
     (tech ? tech + " – " : "") + "Technicien " + ENTREPRISE
   ];
@@ -954,7 +1112,8 @@ function body(){
 }
 
 /* ---------- envoi ---------- */
-let built = null, mail = null;  /* contenu du mail figé à l'ouverture de l'écran d'envoi */
+let parts = null;  /* mails à envoyer : [{files, subject, body, count}], figés à l'ouverture de l'écran d'envoi */
+let sentParts = new Set();
 let sending = null;  /* logement en cours d'envoi (pour l'historique) */
 let resend = null;   /* envoi de l'historique en train d'être renvoyé */
 /* Pièces à ne pas oublier (Réglages) : rappel avant l'envoi, sans bloquer. */
@@ -971,30 +1130,52 @@ function showMissing(list){
 async function openSend(skipMissing){
   const f = form();
   if(!validateLog()) return;
+  if(!LS.get("tech","")){ askTech(() => openSend(skipMissing)); return; }
   if(skipMissing!==true){ const miss = missingPieces(); if(miss.length){ showMissing(miss); return; } }
   const chef = LS.get("chef",DEFAUT_MAIL);
   if(!chef){ $("#chefFirst").value = ""; $("#dlgChef").showModal(); return; }
   toast("Préparation du fichier…");
-  built = await buildFiles();
+  parts = await buildParts();
   const n = names();
-  mail = {subject: n.subject, body: body()};
   resend = null;
   sending = {id: n.zip, street: n.street + (n.f.ville ? ", " + clean(n.f.ville) : ""), log: n.log, etage: clean(n.f.etage),
     count: state.photos.length};
   showSend(chef);
 }
-/* Écran d'envoi, pour un nouvel envoi comme pour un renvoi depuis l'historique. */
+/* Écran d'envoi, pour un nouvel envoi comme pour un renvoi depuis l'historique. Un bouton par mail. */
+const allFiles = () => parts.flatMap(pt => pt.files);
+function partLabel(i){ return parts.length>1 ? " " + (i+1) + "/" + parts.length : ""; }
+function mkBtn(box, id, cls, icon, text, fn){
+  const b = document.createElement("button"); b.type = "button"; b.id = id; b.className = cls; b.innerHTML = ic(icon); b.append(text);
+  b.onclick = fn; box.appendChild(b); return b;
+}
 function showSend(chef){
-  const size = built.reduce((s,f) => s+f.size, 0);
-  $("#sendTo").value = chef; $("#sendSubj").value = mail.subject;
-  const info = $("#sendInfo"); info.textContent = (built.length===1 ? built[0].name : built.length + " photos") + " · " + fmt(size);
-  if(size > 20*1048576){ const w = document.createElement("span"); w.className="warn"; w.textContent = " · Trop lourd pour la plupart des messageries (25 Mo max). Choisis « Légère » dans les réglages ou envoie en deux fois."; info.appendChild(w); }
+  sentParts = new Set();
+  const size = allFiles().reduce((s,f) => s+f.size, 0), N = parts.length;
+  $("#sendTo").value = chef; $("#sendSubj").value = parts[0].subject;
+  $("#sendInfo").textContent = (N===1 ? (parts[0].files.length===1 ? parts[0].files[0].name : parts[0].files.length + " photos") : N + " mails") + " · " + fmt(size);
+  $("#splitNote").hidden = N===1;
+  $("#splitNote").textContent = "Trop lourd pour un seul mail (25 Mo au plus) : l'envoi est découpé en " + N + " mails. Envoie-les l'un après l'autre, le rapport PDF est dans le premier.";
   $("#nativeSend").hidden = !NATIVE; $("#webSend").hidden = NATIVE;
-  $("#zipName").textContent = built.length===1 ? built[0].name : "";
-  const canShare = !!(navigator.canShare && navigator.canShare({files: built}));
-  $("#btnShare").innerHTML = ic("mail") + (canShare ? "Choisir ma boîte mail" : "Enregistrer puis ouvrir le mail");
-  const dl = $("#btnDl"); dl.classList.remove("done"); dl.innerHTML = ic("download") + "Enregistrer le ZIP";
+  $("#zipName").textContent = allFiles().map(f => f.name).join(", ");
+  ["#nativeBtns","#shareBtns","#dlBtns","#mailBtns"].forEach(k => $(k).textContent = "");
+  parts.forEach((pt, i) => {
+    const sfx = i ? String(i) : "", canShare = !!(navigator.canShare && navigator.canShare({files: pt.files}));
+    const sz = N>1 ? " · " + fmt(pt.files.reduce((s,f) => s+f.size, 0)) : "";
+    mkBtn($("#nativeBtns"), "btnNative"+sfx, "primary big", "mail", (N>1 ? "Mail" + partLabel(i) : "Choisir ma boîte mail") + sz, () => sendNative(i));
+    mkBtn($("#shareBtns"), "btnShare"+sfx, "primary big", "mail", (N>1 ? "Mail" + partLabel(i) : canShare ? "Choisir ma boîte mail" : "Enregistrer puis ouvrir le mail") + sz, () => share(i));
+    mkBtn($("#dlBtns"), "btnDl"+sfx, "big", "download", "Enregistrer le ZIP" + partLabel(i), () => download(i));
+    mkBtn($("#mailBtns"), "btnMail"+sfx, "big", "mail", "Ouvrir le mail pré-rempli" + partLabel(i), () => openMail(i));
+  });
   $("#dlgSend").showModal();
+}
+/* Un mail est prêt (boîte mail ouverte). Quand tous le sont, on passe à « Le mail est parti ? ». */
+function partDone(i){
+  sentParts.add(i);
+  ["btnShare","btnNative","btnMail"].forEach(k => { const b = document.getElementById(k + (i ? i : "")); if(b){ b.classList.add("done"); b.classList.remove("primary"); b.innerHTML = ic("check") + "Mail" + partLabel(i) + " préparé"; } });
+  if(sentParts.size >= parts.length){ afterSend(); return; }
+  const next = parts.findIndex((_, k) => !sentParts.has(k));
+  toast("Mail" + partLabel(i) + " préparé. Envoie maintenant le mail" + partLabel(next) + ".");
 }
 async function copyMail(){
   const v = $("#sendTo").value;
@@ -1002,56 +1183,60 @@ async function copyMail(){
   catch(e){ const i = $("#sendTo"); i.focus(); i.select(); return false; }
 }
 function toB64(blob){ return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(blob); }); }
-async function sendNative(){
+async function sendNative(i){
   const em = window.cordova && window.cordova.plugins && window.cordova.plugins.email;
   if(!em){ toast("L'envoi par mail n'est pas disponible sur ce téléphone."); return; }
-  const btn = $("#btnNative"); btn.disabled = true; btn.textContent = "Préparation…";
+  const pt = parts[i], btn = document.getElementById("btnNative" + (i ? i : "")), was = btn.innerHTML;
+  btn.disabled = true; btn.textContent = "Préparation…";
   try{
-    const att = built.map(f => f).length ? await Promise.all(built.map(async f => "base64:" + f.name + "//" + await toB64(f))) : [];
-    em.open({to: $("#sendTo").value.split(",").map(x => x.trim()).filter(Boolean), subject: mail.subject, body: mail.body,
-      attachments: att, chooserHeader: "Choisir ta boîte mail"}, afterSend);
+    const att = await Promise.all(pt.files.map(async f => "base64:" + f.name + "//" + await toB64(f)));
+    em.open({to: $("#sendTo").value.split(",").map(x => x.trim()).filter(Boolean), subject: pt.subject, body: pt.body,
+      attachments: att, chooserHeader: "Choisir ta boîte mail"}, () => partDone(i));
   }catch(e){ toast("Le mail n'a pas pu être préparé : " + e.message); }
-  finally{ btn.disabled = false; btn.innerHTML = ic("mail") + "Choisir ma boîte mail"; }
+  finally{ btn.disabled = false; if(!sentParts.has(i)) btn.innerHTML = was; }
 }
-function openMail(){
+function openMail(i){
+  const pt = parts[i];
   const to = $("#sendTo").value.split(",").map(x => encodeURIComponent(x.trim()).replace(/%40/g,"@")).join(",");
-  const href = "mailto:" + to + "?subject=" + encodeURIComponent(mail.subject) + "&body=" + encodeURIComponent(mail.body);
-  window.location.href = href;
-  setTimeout(afterSend, 800);
+  window.location.href = "mailto:" + to + "?subject=" + encodeURIComponent(pt.subject) + "&body=" + encodeURIComponent(pt.body);
+  setTimeout(() => partDone(i), 800);
 }
-async function share(){
+async function share(i){
   copyMail();
-  if(navigator.canShare && navigator.canShare({files: built})){
+  const pt = parts[i];
+  if(navigator.canShare && navigator.canShare({files: pt.files})){
     try{
       /* Gmail sur iPhone fusionne les retours à la ligne classiques en espaces ; le séparateur de ligne Unicode (U+2028) passe. */
-      await navigator.share({files: built, title: mail.subject, text: mail.body.replace(/\r\n/g, "\u2028")});
-      afterSend();
+      await navigator.share({files: pt.files, title: pt.subject, text: pt.body.replace(/\r\n/g, "\u2028")});
+      partDone(i);
     }catch(e){ if(e.name!=="AbortError") toast("Le partage a échoué : " + e.message); }
     return;
   }
-  await download();
-  openMail();
+  await download(i);
+  openMail(i);
 }
-async function download(){
+async function download(i){
   const host = window.claude && window.claude.use ? await window.claude.use("downloads").catch(() => null) : null;
-  for(const f of built){
+  const files = parts[i].files;
+  for(const f of files){
     if(host){
       try{ await host.save({filename: f.name, data: f}); continue; }catch(e){ toast("Enregistrement refusé."); return; }
     }
     const url = URL.createObjectURL(f); const a = document.createElement("a"); a.href = url; a.download = f.name;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
   }
-  toast(built.length===1 ? "ZIP enregistré dans Téléchargements" : "Photos enregistrées");
-  const dl = $("#btnDl"); dl.classList.add("done"); dl.innerHTML = ic("check") + "ZIP enregistré";
+  toast(files.length===1 ? "ZIP enregistré dans Téléchargements" : "Photos enregistrées");
+  const dl = document.getElementById("btnDl" + (i ? i : "")); dl.classList.add("done"); dl.innerHTML = ic("check") + "ZIP" + partLabel(i) + " enregistré";
 }
 async function nextLogement(){
   if(resend){ await markSent(resend.id); resend = null; $("#dlgDone").close(); toast("Renvoi noté"); return; }
   if(sending){ await markSent(sending.id); sending = null; }
   state.photos.forEach(p => URL.revokeObjectURL(p.url)); state.photos = [];
-  await idb("readwrite", st => st.clear());
+  await deleteJobPhotos(state.job);
   $("#log").value = ""; $("#etage").value = ""; state.piece = "Entrée";
   renderPieces(); renderList(); saveDraft(); $("#dlgDone").close(); showLog(true); $("#log").focus();
-  toast("Prêt pour le logement suivant");
+  const others = jobs().length - 1;
+  toast("Prêt pour le logement suivant" + (others>0 ? " · " + others + (others>1 ? " autres logements en cours" : " autre logement en cours") : ""));
 }
 
 /* ---------- historique des envois (7 jours) ---------- */
@@ -1061,8 +1246,8 @@ async function afterSend(){
   $("#dlgSend").close();
   if(!resend && sending){
     const old = await idb("readonly", st => st.get(sending.id), "history");
-    const e = Object.assign({}, sending, {t: Date.now(), sent: !!(old && old.sent), subject: mail.subject, body: mail.body,
-      files: built.map(f => ({name: f.name, type: f.type, blob: f}))});
+    const e = Object.assign({}, sending, {t: Date.now(), sent: !!(old && old.sent),
+      parts: parts.map(pt => ({subject: pt.subject, body: pt.body, count: pt.count, files: pt.files.map(f => ({name: f.name, type: f.type, blob: f}))}))});
     await idb("readwrite", st => st.put(e), "history");
     renderHistory();
   }
@@ -1095,11 +1280,11 @@ async function renderHistory(){
   $("#histCard").hidden = !all.length;
   all.forEach(e => {
     const li = document.createElement("li");
-    const size = e.files.reduce((s,f) => s + f.blob.size, 0);
+    const size = histFiles(e).reduce((s,f) => s + f.blob.size, 0), np = (e.parts || [1]).length;
     const addr = document.createElement("div"); addr.className = "addr"; addr.textContent = e.street;
     const meta = document.createElement("div"); meta.className = "meta";
     meta.textContent = (e.bat && e.bat!=="-" ? "Bâtiment " + e.bat + " – " : "") + "Logement " + e.log + (e.etage ? " – Étage " + e.etage : "") +
-      " · " + e.count + (e.count>1 ? " photos" : " photo") + " · " + fmt(size);
+      " · " + e.count + (e.count>1 ? " photos" : " photo") + " · " + fmt(size) + (np>1 ? " · " + np + " mails" : "");
     const st = document.createElement("div"); st.className = "st" + (e.sent ? "" : " no");
     st.textContent = e.sent ? "Envoyé le " + when(e.sentAt || e.t) : "Envoi non confirmé (mail ouvert le " + when(e.t) + ")";
     const acts = document.createElement("div"); acts.className = "acts";
@@ -1114,12 +1299,14 @@ async function renderHistory(){
     li.append(addr, meta, st, acts); ul.appendChild(li);
   });
 }
+function histFiles(e){ return e.parts ? e.parts.flatMap(pt => pt.files) : (e.files || []); }
 function resendEntry(e){
   const chef = LS.get("chef",DEFAUT_MAIL);
   if(!chef){ toast("Ajoute l'adresse mail du chef dans Réglages."); openSettings(); return; }
   resend = e; sending = null;
-  built = e.files.map(f => new File([f.blob], f.name, {type: f.type || "application/zip"}));
-  mail = {subject: e.subject, body: e.body};
+  const toFile = f => new File([f.blob], f.name, {type: f.type || "application/zip"});
+  parts = e.parts ? e.parts.map(pt => ({subject: pt.subject, body: pt.body, count: pt.count, files: pt.files.map(toFile)}))
+                  : [{subject: e.subject, body: e.body, count: e.count, files: e.files.map(toFile)}];  /* envois d'avant le découpage */
   showSend(chef);
 }
 
@@ -1199,7 +1386,7 @@ async function fillFromPosition(){
    écrit par edl-photos-app/scripts/prepare-www.mjs) l'ouvre à la place de celle livrée dans l'APK. Hors réseau, la dernière
    version gardée continue de marcher. Les photos ne bougent pas (même stockage).
    On ne recharge jamais pendant une modification ou un envoi : les photos et le formulaire sont gardés sur le téléphone. */
-const APP_VERSION = "edl-photos-v26";  /* à changer en même temps que CACHE dans sw.js */
+const APP_VERSION = "edl-photos-v27";  /* à changer en même temps que CACHE dans sw.js */
 const LIVE_URL = "https://yakimoto22.github.io/apps-entreprise/edl-photos/";
 const vnum = v => parseInt(String(v).replace(/\D+/g, ""), 10) || 0;
 let updating = false;
@@ -1248,6 +1435,9 @@ $("#btnGal").onclick = () => $("#fileGal").click();
 $("#fileCam").onchange = e => { addFiles(e.target.files); e.target.value = ""; };
 $("#fileGal").onchange = e => { addFiles(e.target.files); e.target.value = ""; };
 $("#btnSettings").onclick = openSettings;
+$("#btnJobs").onclick = openJobs;
+$("#btnJobsClose").onclick = () => $("#dlgJobs").close();
+$("#btnNewJob").onclick = newJob;
 $("#btnPiece").onclick = () => { $("#pieceSearch").value = ""; $("#addForm").hidden = true; renderPieces(); $("#dlgPieces").showModal(); $("#dlgPieces").scrollTop = 0; };
 $("#pieceSearch").addEventListener("input", renderPieces);
 $("#pieceSearch").addEventListener("keydown", e => {  /* Entrée : premier résultat */
@@ -1285,8 +1475,7 @@ $("#btnGeo").onclick = fillFromPosition;
 $("#btnLogEdit").onclick = () => { showLog(true); $("#log").focus(); };
 $("#btnSend").onclick = () => openSend();
 $("#btnMissingSend").onclick = () => { $("#dlgMissing").close(); openSend(true); };
-$("#btnShare").onclick = share;
-$("#btnMail").onclick = openMail;
+
 $("#formChef").addEventListener("submit", e => {
   e.preventDefault();
   const v = $("#chefFirst").value.trim();
@@ -1294,28 +1483,37 @@ $("#formChef").addEventListener("submit", e => {
   LS.set("chef", v); $("#dlgChef").close(); openSend(true);
 });
 $("#btnChefCancel").onclick = () => $("#dlgChef").close();
-$("#btnNative").onclick = sendNative;
-$("#btnDl").onclick = download;
+let afterTech = null;  /* envoi à reprendre une fois le nom donné */
+function askTech(then){ afterTech = then || null; $("#techFirst").value = ""; $("#dlgTech").showModal(); }
+$("#dlgTech").addEventListener("cancel", e => e.preventDefault());  /* le nom est obligatoire */
+$("#formTech").addEventListener("submit", e => {
+  e.preventDefault();
+  const v = clean($("#techFirst").value);
+  if(v.length < 2){ toast("Écris ton prénom et ton nom."); $("#techFirst").focus(); return; }
+  LS.set("tech", v); $("#dlgTech").close(); toast("Bonjour " + v.split(" ")[0] + " !");
+  if(afterTech){ const f = afterTech; afterTech = null; f(); }
+});
+
 $("#btnCopy").onclick = copyMail;
 $("#btnCancel").onclick = () => $("#dlgSend").close();
 $("#btnKeep").onclick = () => $("#dlgDone").close();
 $("#btnNext").onclick = nextLogement;
 
 (async function start(){
-  const d = LS.get("draft", null);
-  if(d){ FIELDS.forEach(f => { if(d[f]!=null) $("#"+f).value = d[f]; }); $("#autreNom").value = d.autre||"";
-    if(d.piece) state.piece = d.piece; }
-  renderPieces();
-  { const f = form(); showLog(!(f.rue && f.log)); }
-  const saved = await idb("readonly", st => st.getAll());
-  if(saved && saved.length){
-    saved.forEach(p => {
-      if(!p.base){ p.base = p.blob; p.stamped = true; p.ink = []; p.title = ""; }  /* photos d'avant cette version */
-      p.url = URL.createObjectURL(p.blob); state.photos.push(p);
-    });
-    sortPhotos(); seq = Math.max(seq, ...state.photos.map(p => p.o||0));
+  let list = jobs();
+  if(!list.length){  /* première fois avec plusieurs logements : le brouillon d'avant devient le premier logement */
+    const d = LS.get("draft", null) || {}, f = {};
+    FIELDS.forEach(k => f[k] = d[k] || "");
+    list = [{id: newId(), f, piece: d.piece || "Entrée", autre: d.autre || "", t: Date.now()}]; LS.set("jobs", list);
   }
-  renderList();
+  state.job = LS.get("job", null);
+  if(!list.some(x => x.id===state.job)) state.job = list.sort((a,b) => b.t - a.t)[0].id;
+  LS.set("job", state.job);
+  const orphans = (await idb("readonly", st => st.getAll()) || []).filter(p => !p.job);  /* photos d'avant : au logement affiché */
+  if(orphans.length) await idb("readwrite", st => { orphans.forEach(p => { p.job = state.job; st.put(p); }); });
+  fillForm(list.find(x => x.id===state.job));
+  await loadPhotos(); showJob();
+  if(!LS.get("tech","")) askTech();
   await purgeHistory(); renderHistory();
   if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   if(NATIVE){ try{  /* cette version a bien démarré ; si c'est la version de secours après un échec, on écarte la version téléchargée */
