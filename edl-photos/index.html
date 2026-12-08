@@ -153,6 +153,8 @@ header.top{padding-top:4px}
 #btnLogEdit{min-height:40px;padding:0 12px;font-size:15px;background:transparent}
 #btnLogEdit .ic{width:18px;height:18px}
 #logForm{display:flex;flex-direction:column;gap:14px}
+#btnGeo{width:100%;background:transparent;border-style:dashed}
+#btnGeo .ic{color:var(--accent)}
 /* Choix de la pièce */
 .picker{width:100%;justify-content:flex-start;gap:12px;min-height:58px;background:var(--bg);border:1px solid var(--line);padding:0 14px;border-radius:10px}
 .picker .pk-l{color:var(--muted);font-weight:500;font-size:14px}
@@ -226,6 +228,7 @@ details.alt summary{font-size:15px;line-height:1.5;padding:4px 0}
       <button type="button" id="btnLogEdit"><svg class="ic" aria-hidden="true"><use href="#i-pencil"/></svg>Modifier</button>
     </div>
     <div id="logForm">
+    <button type="button" id="btnGeo"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span>Remplir avec ma position</span></button>
     <div class="row3">
       <label>N°<input type="text" id="numRue" inputmode="numeric" placeholder="12" autocomplete="off"></label>
       <label>Rue<input type="text" id="rue" placeholder="rue Victor Hugo" autocomplete="off"></label>
@@ -1036,12 +1039,61 @@ $("#dlgSettings").addEventListener("close", () => {
   LS.set("stamp", $("#stamp").checked); LS.set("quality", +$("#quality").value);
 });
 
-let tt; function toast(m){ const t = $("#toast"); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 3200); }
+let tt; function toast(m){ const t = $("#toast"); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, Math.max(3200, m.length*55)); }
+
+/* ---------- adresse d'après la position du téléphone ----------
+   Le GPS donne des coordonnées ; la Base Adresse Nationale (service public, gratuit) donne l'adresse la plus proche.
+   Seules les coordonnées sont envoyées, rien d'autre. Le bâtiment et le logement restent à remplir. */
+const GEO_URLS = ["https://data.geopf.fr/geocodage/reverse?index=address&limit=1&", "https://api-adresse.data.gouv.fr/reverse/?limit=1&"];
+function position(){
+  return new Promise((res, rej) => {
+    if(!navigator.geolocation){ rej(new Error("absent")); return; }
+    navigator.geolocation.getCurrentPosition(res, rej, {enableHighAccuracy:true, timeout:20000, maximumAge:30000});
+  });
+}
+async function reverse(lat, lon){
+  for(const u of GEO_URLS){
+    try{
+      const r = await fetch(u + "lat=" + lat.toFixed(6) + "&lon=" + lon.toFixed(6));
+      if(!r.ok) continue;
+      const j = await r.json(); const f = j.features && j.features[0];
+      if(f) return f.properties;
+      return null;
+    }catch(e){}
+  }
+  throw new Error("réseau");
+}
+async function fillFromPosition(){
+  const btn = $("#btnGeo"), lab = btn.querySelector("span");
+  btn.disabled = true; lab.textContent = "Recherche de ta position…";
+  try{
+    let pos;
+    try{ pos = await position(); }
+    catch(e){
+      toast(e && e.code===1 ? "Position refusée. Autorise la localisation pour Safari (Réglages > Confidentialité > Service de localisation)."
+        : "Position introuvable. Réessaie près d'une fenêtre ou dehors.");
+      return;
+    }
+    lab.textContent = "Recherche de l'adresse…";
+    let a;
+    try{ a = await reverse(pos.coords.latitude, pos.coords.longitude); }
+    catch(e){ toast("Pas de réseau pour trouver l'adresse. Remplis-la à la main."); return; }
+    if(!a){ toast("Aucune adresse trouvée ici. Remplis-la à la main."); return; }
+    $("#numRue").value = a.housenumber || "";
+    $("#rue").value = a.street || a.name || "";
+    $("#ville").value = a.city || "";
+    saveDraft(); renderList();
+    toast("Adresse remplie : " + (a.label || [a.housenumber, a.street || a.name, a.city].filter(Boolean).join(" ")) + ". Vérifie le numéro.");
+    $(!$("#bat").value ? "#bat" : "#log").focus();
+  } finally {
+    btn.disabled = false; lab.textContent = "Remplir avec ma position";
+  }
+}
 
 /* ---------- mise à jour automatique ----------
    À chaque ouverture (ou retour dans l'appli), on regarde si une nouvelle version est en ligne.
    Si oui, on recharge, sauf pendant une modification ou un envoi : les photos et le formulaire sont gardés sur le téléphone. */
-const APP_VERSION = "edl-photos-v18";  /* à changer en même temps que CACHE dans sw.js */
+const APP_VERSION = "edl-photos-v19";  /* à changer en même temps que CACHE dans sw.js */
 let updating = false;
 async function checkUpdate(){
   if(updating) return;
@@ -1069,6 +1121,7 @@ $("#btnSettings").onclick = openSettings;
 $("#btnPiece").onclick = () => { renderPieces(); $("#dlgPieces").showModal(); };
 $("#btnPiecesClose").onclick = () => $("#dlgPieces").close();
 $("#btnLogOk").onclick = validateLog;
+$("#btnGeo").onclick = fillFromPosition;
 $("#btnLogEdit").onclick = () => { showLog(true); $("#log").focus(); };
 $("#btnSend").onclick = openSend;
 $("#btnShare").onclick = share;

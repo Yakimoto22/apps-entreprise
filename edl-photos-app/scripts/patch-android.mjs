@@ -1,4 +1,4 @@
-// Réglages Android après « npx cap add android » : appareil photo, applis de mail visibles, icône Proxiserve.
+// Réglages Android après « npx cap add android » : appareil photo, position (bouton Ma position), applis de mail visibles, icône Proxiserve.
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync, cpSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,6 +10,9 @@ let m = readFileSync(manifestPath, "utf8");
 const perms = `
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <queries>
         <intent><action android:name="android.intent.action.SENDTO" /><data android:scheme="mailto" /></intent>
         <intent><action android:name="android.intent.action.SEND" /><data android:mimeType="*/*" /></intent>
