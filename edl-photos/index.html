@@ -194,7 +194,13 @@ dialog.sheet h3{margin:14px 0 8px;font-size:13px;font-weight:600;color:var(--mut
 .hist .acts{margin-top:4px}
 .hist .acts button{min-height:44px;font-size:15px}
 /* Écran d'envoi : étapes numérotées, adresse en entier */
-#dlgSend,#dlgChef,#dlgDone,#dlgSettings{padding:22px 20px}
+#dlgSend,#dlgChef,#dlgDone,#dlgSettings,#dlgMissing{padding:22px 20px}
+fieldset.must{border:1px solid var(--line);border-radius:10px;padding:12px 14px 14px;margin:4px 0 0;display:flex;flex-direction:column;gap:10px;min-width:0}
+fieldset.must legend{font-size:15px;font-weight:600;color:var(--ink);padding:0 6px}
+.must-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+.must-grid label{flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-size:15px;min-height:40px}
+.must-grid input{width:20px;height:20px;flex:none;accent-color:var(--accent)}
+#missingList .pk{background:var(--chip)}
 #dlgSend .hint{font-size:14px;overflow-wrap:anywhere}
 .step{display:flex;gap:14px;align-items:flex-start}
 .step .num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--card);font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;margin-top:-2px}
@@ -288,6 +294,11 @@ details.alt summary{font-size:15px;line-height:1.5;padding:4px 0}
         <option value="2560">Haute (2560 px)</option>
       </select>
     </label>
+    <fieldset class="must">
+      <legend>Pièces à ne pas oublier</legend>
+      <p class="hint">Avant l'envoi, l'appli te prévient s'il manque une photo de l'une d'elles.</p>
+      <div class="must-grid" id="mustList"></div>
+    </fieldset>
     <div class="acts"><button value="ok" class="primary">Enregistrer</button></div>
   </form>
 </dialog>
@@ -342,10 +353,23 @@ details.alt summary{font-size:15px;line-height:1.5;padding:4px 0}
   </div>
 </dialog>
 
+<dialog id="dlgMissing">
+  <div style="display:flex;flex-direction:column;gap:14px">
+    <h2 style="margin:0;font-size:18px">Il manque des photos</h2>
+    <p class="hint" style="margin:0">Aucune photo pour ces pièces. Touche une pièce pour la photographier.</p>
+    <div class="pgrid" id="missingList"></div>
+    <p class="hint" style="margin:0">Pas de ça dans ce logement ? Envoie quand même. La liste se change dans Réglages.</p>
+    <div class="acts">
+      <button type="button" class="ghost" id="btnMissingSend">Envoyer quand même</button>
+      <button type="button" class="primary" id="btnMissingShoot">Prendre les photos</button>
+    </div>
+  </div>
+</dialog>
+
 <dialog id="dlgDone">
   <div style="display:flex;flex-direction:column;gap:12px">
     <h2 style="margin:0;font-size:18px">Le mail est parti ?</h2>
-    <p class="hint" id="doneHint">Si oui, on vide les photos pour passer au logement suivant. L'adresse (rue, bâtiment) reste remplie. L'envoi reste dans « Derniers envois » pendant 7 jours.</p>
+    <p class="hint" id="doneHint">Si oui, on vide les photos pour passer au logement suivant. La rue et la ville restent remplies. L'envoi reste dans « Derniers envois » pendant 7 jours.</p>
     <div class="acts">
       <button type="button" class="ghost" id="btnKeep">Non, garder</button>
       <button type="button" class="primary" id="btnNext">Oui, logement suivant</button>
@@ -486,7 +510,7 @@ function renderPieces(){
   $("#pieceCur").textContent = state.piece;
   $("#autreRow").hidden = state.piece!=="Autre";
 }
-/* Logement : formulaire tant qu'il manque la rue, le bâtiment ou le logement, puis résumé sur une ligne. */
+/* Logement : formulaire tant qu'il manque la rue ou le logement, puis résumé sur une ligne. */
 function showLog(edit){
   $("#logForm").hidden = !edit; $("#logView").hidden = edit;
   if(!edit){
@@ -869,9 +893,21 @@ function body(){
 let built = null, mail = null;  /* contenu du mail figé à l'ouverture de l'écran d'envoi */
 let sending = null;  /* logement en cours d'envoi (pour l'historique) */
 let resend = null;   /* envoi de l'historique en train d'être renvoyé */
-async function openSend(){
+/* Pièces à ne pas oublier (Réglages) : rappel avant l'envoi, sans bloquer. */
+const MUST_DEFAUT = ["Cuisine","Salle de bain","WC","Compteur eau froide"];
+function mustPieces(){ return LS.get("must", MUST_DEFAUT).filter(p => PIECES.includes(p)); }
+function missingPieces(){ const done = new Set(state.photos.map(p => p.piece)); return mustPieces().filter(p => !done.has(p)); }
+function choosePiece(p){ state.piece = p; renderPieces(); saveDraft(); $("#dlgMissing").close(); toast("Pièce : " + p + ". Prends la photo."); }
+function showMissing(list){
+  const box = $("#missingList"); box.textContent = "";
+  list.forEach(p => { const b = document.createElement("button"); b.type = "button"; b.className = "pk"; b.textContent = p; b.onclick = () => choosePiece(p); box.appendChild(b); });
+  $("#btnMissingShoot").onclick = () => choosePiece(list[0]);
+  $("#dlgMissing").showModal();
+}
+async function openSend(skipMissing){
   const f = form();
   if(!validateLog()) return;
+  if(skipMissing!==true){ const miss = missingPieces(); if(miss.length){ showMissing(miss); return; } }
   const chef = LS.get("chef",DEFAUT_MAIL);
   if(!chef){ $("#chefFirst").value = ""; $("#dlgChef").showModal(); return; }
   toast("Préparation du fichier…");
@@ -967,7 +1003,7 @@ async function afterSend(){
     renderHistory();
   }
   $("#doneHint").textContent = resend ? "Si oui, l'envoi est marqué comme parti dans « Derniers envois »."
-    : "Si oui, on vide les photos pour passer au logement suivant. L'adresse (rue, bâtiment) reste remplie. L'envoi reste dans « Derniers envois » pendant 7 jours.";
+    : "Si oui, on vide les photos pour passer au logement suivant. La rue et la ville restent remplies. L'envoi reste dans « Derniers envois » pendant 7 jours.";
   $("#btnNext").textContent = resend ? "Oui, c'est parti" : "Oui, logement suivant";
   $("#btnKeep").textContent = resend ? "Non" : "Non, garder";
   $("#dlgDone").showModal();
@@ -1028,18 +1064,24 @@ function openSettings(){
   $("#chefMail").value = LS.get("chef",DEFAUT_MAIL); $("#tech").value = LS.get("tech",DEFAUT_TECH);
   $("#stamp").checked = LS.get("stamp", true);
   $("#quality").value = String(LS.get("quality", 1920));
+  const must = new Set(mustPieces()), box = $("#mustList"); box.textContent = "";
+  PIECES.filter(p => p!=="Autre").forEach(p => {
+    const l = document.createElement("label"); const c = document.createElement("input"); c.type = "checkbox"; c.value = p; c.checked = must.has(p);
+    l.append(c, document.createTextNode(p)); box.appendChild(l);
+  });
   $("#dlgSettings").showModal();
 }
 $("#dlgSettings").addEventListener("close", () => {
   LS.set("chef", $("#chefMail").value.trim()); LS.set("tech", $("#tech").value.trim());
   LS.set("stamp", $("#stamp").checked); LS.set("quality", +$("#quality").value);
+  LS.set("must", [...document.querySelectorAll("#mustList input:checked")].map(c => c.value));
 });
 
 let tt; function toast(m){ const t = $("#toast"); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, Math.max(3200, m.length*55)); }
 
 /* ---------- adresse d'après la position du téléphone ----------
    Le GPS donne des coordonnées ; la Base Adresse Nationale (service public, gratuit) donne l'adresse la plus proche.
-   Seules les coordonnées sont envoyées, rien d'autre. Le bâtiment et le logement restent à remplir. */
+   Seules les coordonnées sont envoyées, rien d'autre. Le logement reste à remplir. */
 const GEO_URLS = ["https://data.geopf.fr/geocodage/reverse?index=address&limit=1&", "https://api-adresse.data.gouv.fr/reverse/?limit=1&"];
 function position(){
   return new Promise((res, rej) => {
@@ -1093,7 +1135,7 @@ async function fillFromPosition(){
    écrit par edl-photos-app/scripts/prepare-www.mjs) l'ouvre à la place de celle livrée dans l'APK. Hors réseau, la dernière
    version gardée continue de marcher. Les photos ne bougent pas (même stockage).
    On ne recharge jamais pendant une modification ou un envoi : les photos et le formulaire sont gardés sur le téléphone. */
-const APP_VERSION = "edl-photos-v21";  /* à changer en même temps que CACHE dans sw.js */
+const APP_VERSION = "edl-photos-v22";  /* à changer en même temps que CACHE dans sw.js */
 const LIVE_URL = "https://yakimoto22.github.io/apps-entreprise/edl-photos/";
 const vnum = v => parseInt(String(v).replace(/\D+/g, ""), 10) || 0;
 let updating = false;
@@ -1147,14 +1189,15 @@ $("#btnPiecesClose").onclick = () => $("#dlgPieces").close();
 $("#btnLogOk").onclick = validateLog;
 $("#btnGeo").onclick = fillFromPosition;
 $("#btnLogEdit").onclick = () => { showLog(true); $("#log").focus(); };
-$("#btnSend").onclick = openSend;
+$("#btnSend").onclick = () => openSend();
+$("#btnMissingSend").onclick = () => { $("#dlgMissing").close(); openSend(true); };
 $("#btnShare").onclick = share;
 $("#btnMail").onclick = openMail;
 $("#formChef").addEventListener("submit", e => {
   e.preventDefault();
   const v = $("#chefFirst").value.trim();
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){ toast("Cette adresse mail ne semble pas valide."); $("#chefFirst").focus(); return; }
-  LS.set("chef", v); $("#dlgChef").close(); openSend();
+  LS.set("chef", v); $("#dlgChef").close(); openSend(true);
 });
 $("#btnChefCancel").onclick = () => $("#dlgChef").close();
 $("#btnNative").onclick = sendNative;
