@@ -159,10 +159,14 @@ header.top{padding-top:4px}
 .picker{width:100%;justify-content:flex-start;gap:12px;min-height:58px;background:var(--bg);border:1px solid var(--line);padding:0 14px;border-radius:10px}
 .picker .pk-l{color:var(--muted);font-weight:500;font-size:14px}
 .picker .pk-v{flex:1;text-align:left;font-size:18px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-dialog.sheet{margin:auto auto 0;width:100%;max-width:640px;max-height:88vh;border-radius:16px 16px 0 0;border-bottom:0;
+dialog.sheet{margin:auto auto 0;width:100%;max-width:640px;max-height:88vh;min-height:min(88vh,640px);border-radius:16px 16px 0 0;border-bottom:0;
   padding:16px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .sheet-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
 .sheet-top h2{margin:0;font-size:18px}
+.sheet-head{position:sticky;top:-16px;background:var(--card);z-index:1;padding-top:16px;margin-top:-16px}
+.search{position:relative;margin:8px 0 2px}
+.search .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.search input{width:100%;font:17px var(--sans);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:50px;padding:12px 13px 12px 42px;-webkit-appearance:none;appearance:none}
 dialog.sheet h3{margin:14px 0 8px;font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pk{justify-content:space-between;text-align:left;min-height:52px;font-weight:500;padding:0 12px;border-radius:10px}
@@ -219,7 +223,7 @@ details.alt summary{font-size:15px;line-height:1.5;padding:4px 0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head><body><!--BODY-->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4z"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4z"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></symbol></svg>
 <main>
   <header class="top">
     <h1><img class="logo" src="logo.png" alt="Proxiserve" width="140" height="34"><span class="app">EDL Photos</span></h1>
@@ -275,10 +279,14 @@ details.alt summary{font-size:15px;line-height:1.5;padding:4px 0}
 </div></div>
 
 <dialog id="dlgPieces" class="sheet" aria-labelledby="hPieces">
-  <div class="sheet-top"><h2 id="hPieces">Choisir la pièce</h2>
+  <div class="sheet-head"><div class="sheet-top"><h2 id="hPieces">Choisir la pièce</h2>
     <button type="button" class="ghost icon" id="btnPiecesClose" aria-label="Fermer"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
-  <h3>Pièces</h3><div class="pgrid" id="gPieces"></div>
-  <h3>Équipements</h3><div class="pgrid" id="gEquip"></div>
+  <div class="search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+    <input type="search" id="pieceSearch" placeholder="Rechercher…" autocomplete="off" enterkeyhint="done" aria-label="Rechercher une pièce ou un équipement"></div></div>
+  <h3 id="hgPieces">Pièces</h3><div class="pgrid" id="gPieces"></div>
+  <h3 id="hgEquip">Équipements</h3><div class="pgrid" id="gEquip"></div>
+  <p class="hint" id="noPiece" hidden style="margin:12px 0 0">Rien ne correspond. Tu peux l'ajouter comme nouvelle pièce :</p>
+  <button type="button" class="big" id="btnAddPiece" hidden style="margin-top:12px"></button>
 </dialog>
 
 <dialog id="dlgSettings">
@@ -493,6 +501,14 @@ function photoFiles(){
 /* ---------- pièces ---------- */
 const EQUIPEMENTS = ["Ampoules","Prises","Douilles","Régulateurs","Poignée de porte","Joints","Flexible douche","Douchette",
   "Chaudière","Chauffe-eau","Radiateurs","Robinetterie","VMC","Compteur gaz"];
+/* Recherche : sans accents ni majuscules, avec quelques mots du terrain. */
+const MOTS = {"Ampoules":"lumiere lampe eclairage","Prises":"electrique courant","Douilles":"lampe luminaire","Régulateurs":"thermostat",
+  "Poignée de porte":"porte clenche","Joints":"silicone","Flexible douche":"tuyau","Douchette":"pommeau","Robinetterie":"robinet mitigeur evier lavabo",
+  "Salle de bain":"sdb salle d eau douche baignoire","WC":"toilettes","Séjour":"salon","Chauffe-eau":"ballon cumulus","VMC":"ventilation aeration",
+  "Radiateurs":"chauffage","Chaudière":"chauffage gaz","Compteur gaz":"gaz","Balcon":"terrasse loggia","Cave":"cellier","Façade":"exterieur"};
+const norm = t => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+function pieceMatches(p, q){ if(!q) return true; const hay = " " + norm(p + " " + (MOTS[p]||"")) + " ";
+  return q.split(" ").every(w => hay.includes(" " + w) ); }
 function renderPieces(){
   const count = {};
   state.photos.forEach(ph => { const k = PIECES.includes(ph.piece) ? ph.piece : "Autre"; count[k] = (count[k]||0) + 1; });
@@ -507,9 +523,17 @@ function renderPieces(){
       box.appendChild(b);
     });
   };
-  fill($("#gPieces"), PIECES.filter(p => !EQUIPEMENTS.includes(p)));
-  fill($("#gEquip"), EQUIPEMENTS);
-  $("#pieceCur").textContent = state.piece;
+  const raw = $("#pieceSearch").value.trim(), q = norm(raw);
+  const rooms = PIECES.filter(p => !EQUIPEMENTS.includes(p) && (!q || p!=="Autre") && pieceMatches(p, q));
+  const equip = EQUIPEMENTS.filter(p => pieceMatches(p, q));
+  fill($("#gPieces"), rooms); fill($("#gEquip"), equip);
+  $("#hgPieces").hidden = !rooms.length; $("#hgEquip").hidden = !equip.length;
+  $("#noPiece").hidden = !!(rooms.length || equip.length);
+  /* Pièce absente de la liste : on la crée avec le texte tapé */
+  const add = $("#btnAddPiece"), exact = PIECES.some(p => norm(p)===q);
+  add.hidden = !q || exact || !!(rooms.length || equip.length);
+  if(!add.hidden){ add.innerHTML = ic("plus"); add.append("Ajouter « " + raw + " »"); }
+  $("#pieceCur").textContent = pieceName();
   $("#autreRow").hidden = state.piece!=="Autre";
 }
 /* Logement : formulaire tant qu'il manque la rue ou le logement, puis résumé sur une ligne. */
@@ -1137,7 +1161,7 @@ async function fillFromPosition(){
    écrit par edl-photos-app/scripts/prepare-www.mjs) l'ouvre à la place de celle livrée dans l'APK. Hors réseau, la dernière
    version gardée continue de marcher. Les photos ne bougent pas (même stockage).
    On ne recharge jamais pendant une modification ou un envoi : les photos et le formulaire sont gardés sur le téléphone. */
-const APP_VERSION = "edl-photos-v23";  /* à changer en même temps que CACHE dans sw.js */
+const APP_VERSION = "edl-photos-v24";  /* à changer en même temps que CACHE dans sw.js */
 const LIVE_URL = "https://yakimoto22.github.io/apps-entreprise/edl-photos/";
 const vnum = v => parseInt(String(v).replace(/\D+/g, ""), 10) || 0;
 let updating = false;
@@ -1180,13 +1204,23 @@ async function checkUpdate(){
 }
 
 /* ---------- démarrage ---------- */
-FIELDS.concat(["autreNom"]).forEach(f => $("#"+f).addEventListener("input", () => { saveDraft(); if(f!=="autreNom") renderList(); }));
+FIELDS.concat(["autreNom"]).forEach(f => $("#"+f).addEventListener("input", () => { saveDraft(); if(f!=="autreNom") renderList(); else $("#pieceCur").textContent = pieceName(); }));
 $("#btnCam").onclick = () => $("#fileCam").click();
 $("#btnGal").onclick = () => $("#fileGal").click();
 $("#fileCam").onchange = e => { addFiles(e.target.files); e.target.value = ""; };
 $("#fileGal").onchange = e => { addFiles(e.target.files); e.target.value = ""; };
 $("#btnSettings").onclick = openSettings;
-$("#btnPiece").onclick = () => { renderPieces(); $("#dlgPieces").showModal(); };
+$("#btnPiece").onclick = () => { $("#pieceSearch").value = ""; renderPieces(); $("#dlgPieces").showModal(); $("#dlgPieces").scrollTop = 0; };
+$("#pieceSearch").addEventListener("input", renderPieces);
+$("#pieceSearch").addEventListener("keydown", e => {  /* Entrée : premier résultat */
+  if(e.key!=="Enter") return; e.preventDefault();
+  const first = document.querySelector("#gPieces .pk, #gEquip .pk"); (first || ($("#btnAddPiece").hidden ? null : $("#btnAddPiece")))?.click();
+});
+$("#btnAddPiece").onclick = () => {
+  const raw = $("#pieceSearch").value.trim(); if(!raw) return;
+  state.piece = "Autre"; $("#autreNom").value = raw.charAt(0).toUpperCase() + raw.slice(1);
+  renderPieces(); saveDraft(); $("#dlgPieces").close(); toast("Pièce : " + pieceName());
+};
 $("#btnPiecesClose").onclick = () => $("#dlgPieces").close();
 $("#btnLogOk").onclick = validateLog;
 $("#btnGeo").onclick = fillFromPosition;
