@@ -1,5 +1,5 @@
 // Garde l'appli disponible sans réseau (cave, sous-sol…).
-const CACHE = "edl-photos-v15";
+const CACHE = "edl-photos-v16";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon.png", "icon-180.png", "logo.png",
   "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js",
   "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"];

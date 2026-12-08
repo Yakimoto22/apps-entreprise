@@ -54,8 +54,6 @@ button.ghost{background:transparent}
 button:disabled{opacity:.45;cursor:not-allowed}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{padding:7px 11px;font-size:14px;font-weight:500;border-radius:999px}
-.cam{display:grid;grid-template-columns:2fr 1fr;gap:8px}
-.cam button{padding:16px 10px;font-size:16px}
 .piece-group{display:flex;flex-direction:column;gap:8px}
 .piece-group h3{margin:0;font-size:14px;display:flex;justify-content:space-between}
 .piece-group h3 small{color:var(--muted);font-weight:500}
@@ -127,18 +125,91 @@ button.big{display:block;width:100%;margin-top:8px;padding:15px 12px;font-size:1
 details.alt{border-top:1px solid var(--line);padding-top:10px}
 details.alt summary{cursor:pointer;font-size:14px;color:var(--muted);font-weight:600}
 button.done{background:var(--ok);color:#fff;border-color:transparent}
+/* Interface aérée : textes plus grands, cibles de 48 px, icônes au trait. */
+body{font-size:16px;padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+main{gap:16px;padding-block:16px 24px}
+.card{padding:18px;gap:16px;border-radius:14px}
+.card h2{font-size:17px;text-transform:none;letter-spacing:0;color:var(--ink);font-weight:600;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.card h2 small{font-size:14px;font-weight:500;color:var(--muted)}
+label{font-size:14px;gap:6px}
+input[type=text],input[type=email],select{font-size:17px;padding:12px 13px;min-height:50px;border-radius:10px}
+.row,.row3{gap:12px}
+.row3{grid-template-columns:96px 1fr}
+.hint{font-size:14px}
+button{min-height:48px;font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button.big{display:flex;width:100%}
+button.dark{background:var(--ink);color:var(--card);border-color:transparent}
+button.icon{padding:0;width:52px}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.chips button,.tray .chips button{min-height:40px}
+.sw{min-height:0}
+header.top{padding-top:4px}
+/* Logement : formulaire, puis résumé sur une ligne une fois validé */
+.logview{display:flex;align-items:center;gap:12px}
+.logview .ic{width:22px;height:22px;color:var(--accent)}
+.lv-txt{flex:1;min-width:0}
+.lv-addr{font-size:17px;font-weight:600;overflow-wrap:anywhere}
+.lv-meta{font-size:15px;color:var(--muted);margin-top:2px}
+#btnLogEdit{min-height:40px;padding:0 12px;font-size:15px;background:transparent}
+#btnLogEdit .ic{width:18px;height:18px}
+#logForm{display:flex;flex-direction:column;gap:14px}
+/* Choix de la pièce */
+.picker{width:100%;justify-content:flex-start;gap:12px;min-height:58px;background:var(--bg);border:1px solid var(--line);padding:0 14px;border-radius:10px}
+.picker .pk-l{color:var(--muted);font-weight:500;font-size:14px}
+.picker .pk-v{flex:1;text-align:left;font-size:18px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+dialog.sheet{margin:auto auto 0;width:100%;max-width:640px;max-height:88vh;border-radius:16px 16px 0 0;border-bottom:0;
+  padding:16px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.sheet-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.sheet-top h2{margin:0;font-size:18px}
+dialog.sheet h3{margin:14px 0 8px;font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pk{justify-content:space-between;text-align:left;min-height:52px;font-weight:500;padding:0 12px;border-radius:10px}
+.pk.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.pk .cnt{font:600 13px var(--mono);background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:2px 8px;min-width:26px;text-align:center}
+/* Photos : 2 par ligne */
+.grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.ph{border-radius:10px}
+.ph .del{width:36px;height:36px;min-height:0;display:flex;align-items:center;justify-content:center}
+.ph .del .ic{width:18px;height:18px}
+.ph .n{font-size:12px;padding:2px 6px}
+.ph .ttl{font-size:13px;padding:4px 8px}
+.piece-group{gap:10px}
+.piece-group h3{font-size:16px}
+.piece-group h3 small{font-size:14px}
+/* Barre du bas : galerie, photo, envoi */
+.bar-in{display:grid;grid-template-columns:52px 1fr auto;gap:10px}
+.bar-in button{min-height:54px;font-size:16px}
+.bar-in #btnSend{padding:0 18px}
+.bar .sm{display:none}
+@media (max-width:420px){.bar .lg{display:none}.bar .sm{display:inline}}
+.toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+/* Historique */
+.hist li{padding:14px;gap:6px}
+.hist .addr{font-size:16px}
+.hist .meta{font-size:14px}
+.hist .st{font-size:14px;display:flex;align-items:center;gap:8px}
+.hist .st::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.hist .acts{margin-top:4px}
+.hist .acts button{min-height:44px;font-size:15px}
 @media (max-width:380px){.row{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head><body><!--BODY-->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4z"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></symbol></svg>
 <main>
   <header class="top">
     <h1><img class="logo" src="logo.png" alt="Proxiserve" width="140" height="34"><span class="app">EDL Photos</span></h1>
-    <button class="ghost" id="btnSettings" type="button" aria-label="Réglages">⚙ Réglages</button>
+    <button class="ghost" id="btnSettings" type="button" aria-label="Réglages"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg>Réglages</button>
   </header>
 
   <section class="card" aria-labelledby="hLog">
     <h2 id="hLog">Logement</h2>
+    <div class="logview" id="logView" hidden>
+      <svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg>
+      <div class="lv-txt"><div class="lv-addr" id="lvAddr"></div><div class="lv-meta" id="lvMeta"></div></div>
+      <button type="button" id="btnLogEdit"><svg class="ic" aria-hidden="true"><use href="#i-pencil"/></svg>Modifier</button>
+    </div>
+    <div id="logForm">
     <div class="row3">
       <label>N°<input type="text" id="numRue" inputmode="numeric" placeholder="12" autocomplete="off"></label>
       <label>Rue<input type="text" id="rue" placeholder="rue Victor Hugo" autocomplete="off"></label>
@@ -151,22 +222,20 @@ button.done{background:var(--ok);color:#fff;border-color:transparent}
       <label>Étage (option)<input type="text" id="etage" placeholder="3" autocomplete="off"></label>
       <label>Ville (option)<input type="text" id="ville" placeholder="Lyon" autocomplete="off"></label>
     </div>
+    <button type="button" class="primary" id="btnLogOk">Valider le logement</button>
+    </div>
   </section>
 
   <section class="card" aria-labelledby="hPh">
-    <h2 id="hPh">Photos</h2>
-    <p class="hint">Choisis la pièce, puis prends les photos. Touche une photo pour écrire dessus, lui donner un titre ou la refaire. Appui long pour la glisser dans une autre pièce.</p>
-    <div class="chips" id="pieces"></div>
+    <h2 id="hPh">Photos <small id="phCount"></small></h2>
+    <button type="button" class="picker" id="btnPiece" aria-haspopup="dialog"><span class="pk-l">Pièce</span><span class="pk-v" id="pieceCur">Entrée</span><svg class="ic" aria-hidden="true"><use href="#i-chevron"/></svg></button>
     <div class="row" id="autreRow" hidden>
       <label>Nom de la pièce<input type="text" id="autreNom" placeholder="Chambre 3, garage…"></label>
-    </div>
-    <div class="cam">
-      <button type="button" class="primary" id="btnCam">📷 Prendre une photo</button>
-      <button type="button" id="btnGal">🖼 Galerie</button>
     </div>
     <input type="file" id="fileCam" accept="image/*" capture="environment" hidden>
     <input type="file" id="fileGal" accept="image/*" multiple hidden>
     <div id="list"></div>
+    <p class="hint" id="phHint" hidden>Touche une photo pour l'annoter ou la refaire. Appui long pour la déplacer dans une autre pièce.</p>
   </section>
 
   <section class="card" aria-labelledby="hHist" id="histCard" hidden>
@@ -178,9 +247,17 @@ button.done{background:var(--ok);color:#fff;border-color:transparent}
 </main>
 
 <div class="bar"><div class="bar-in">
-  <div class="info"><b id="count">0 photo</b><br><span id="size">—</span></div>
-  <button type="button" class="primary" id="btnSend">✅ Valider et envoyer</button>
+  <button type="button" class="icon" id="btnGal" aria-label="Importer depuis la galerie"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg></button>
+  <button type="button" class="primary" id="btnCam"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg><span class="lg">Prendre une photo</span><span class="sm">Photo</span></button>
+  <button type="button" class="dark" id="btnSend"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg>Envoyer</button>
 </div></div>
+
+<dialog id="dlgPieces" class="sheet" aria-labelledby="hPieces">
+  <div class="sheet-top"><h2 id="hPieces">Choisir la pièce</h2>
+    <button type="button" class="ghost icon" id="btnPiecesClose" aria-label="Fermer"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <h3>Pièces</h3><div class="pgrid" id="gPieces"></div>
+  <h3>Équipements</h3><div class="pgrid" id="gEquip"></div>
+</dialog>
 
 <dialog id="dlgSettings">
   <form method="dialog" style="display:flex;flex-direction:column;gap:12px">
@@ -202,7 +279,7 @@ button.done{background:var(--ok);color:#fff;border-color:transparent}
 <dialog id="dlgChef">
   <form id="formChef" style="display:flex;flex-direction:column;gap:12px">
     <h2 style="margin:0;font-size:18px">Adresse mail du chef</h2>
-    <p class="hint">Elle sera enregistrée pour les prochains envois. Tu pourras la changer dans ⚙ Réglages.</p>
+    <p class="hint">Elle sera enregistrée pour les prochains envois. Tu pourras la changer dans Réglages.</p>
     <input type="email" id="chefFirst" placeholder="chef@entreprise.fr" autocomplete="off" required aria-label="Adresse mail du chef">
     <div class="acts">
       <button type="button" class="ghost" id="btnChefCancel">Annuler</button>
@@ -217,12 +294,12 @@ button.done{background:var(--ok);color:#fff;border-color:transparent}
     <p class="hint" id="sendInfo"></p>
     <div id="nativeSend" hidden style="display:flex;flex-direction:column;gap:10px">
       <p style="margin:0">Choisis ta boîte mail : le destinataire, l'objet, le texte et le ZIP sont déjà remplis. Il ne reste qu'à appuyer sur <b>Envoyer</b>.</p>
-      <button type="button" class="primary big" id="btnNative">✉️ Choisir ma boîte mail</button>
+      <button type="button" class="primary big" id="btnNative"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg>Choisir ma boîte mail</button>
     </div>
     <div id="webSend" style="display:flex;flex-direction:column;gap:14px">
     <ol class="steps">
       <li><b>Choisis ta boîte mail</b> (Mail, Gmail, Outlook…). Le mail s'ouvre avec le ZIP déjà joint et le texte écrit.
-        <button type="button" class="primary big" id="btnShare">📧 Choisir ma boîte mail</button></li>
+        <button type="button" class="primary big" id="btnShare"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg>Choisir ma boîte mail</button></li>
       <li><b>Dans « À », colle l'adresse du chef.</b> Elle est déjà copiée : appui long, puis « Coller ».
         <span class="copy"><input type="text" id="sendTo" readonly aria-label="Adresse du chef"><button type="button" id="btnCopy">Copier</button></span></li>
       <li><b>Appuie sur Envoyer.</b></li>
@@ -231,10 +308,10 @@ button.done{background:var(--ok);color:#fff;border-color:transparent}
       <summary>Autre méthode : destinataire et objet remplis, ZIP à joindre soi-même</summary>
       <ol class="steps" style="padding-top:10px">
         <li><b>Enregistre le ZIP</b> sur le téléphone.
-          <button type="button" class="big" id="btnDl">⬇ Enregistrer le ZIP</button></li>
+          <button type="button" class="big" id="btnDl"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Enregistrer le ZIP</button></li>
         <li><b>Ouvre le mail pré-rempli.</b>
-          <button type="button" class="big" id="btnMail">✉️ Ouvrir le mail pré-rempli</button></li>
-        <li><b>Joins le ZIP</b> avec le trombone 📎 : le fichier <span id="zipName" style="font-family:var(--mono);font-size:13px;word-break:break-all"></span> (Fichiers → Téléchargements sur iPhone).</li>
+          <button type="button" class="big" id="btnMail"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg>Ouvrir le mail pré-rempli</button></li>
+        <li><b>Joins le ZIP</b> avec le trombone (pièce jointe) : le fichier <span id="zipName" style="font-family:var(--mono);font-size:13px;word-break:break-all"></span> (Fichiers → Téléchargements sur iPhone).</li>
       </ol>
     </details>
     </div>
@@ -262,15 +339,15 @@ button.done{background:var(--ok);color:#fff;border-color:transparent}
     </div>
     <div class="stage" id="stage"><canvas id="cv"></canvas></div>
     <div class="tools" role="toolbar" aria-label="Crayon">
-      <button type="button" class="t on" id="tPen" aria-pressed="true">✏️ Crayon</button>
+      <button type="button" class="t on" id="tPen" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#i-pencil"/></svg>Crayon</button>
       <span id="swatches" style="display:flex;gap:6px"></span>
       <button type="button" class="t" id="tSize">Trait moyen</button>
-      <button type="button" class="t" id="tUndo">↶ Annuler</button>
-      <button type="button" class="t" id="tClear">Tout effacer</button>
+      <button type="button" class="t" id="tUndo"><svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg>Annuler</button>
+      <button type="button" class="t" id="tClear"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>Tout effacer</button>
     </div>
     <input type="text" id="editName" placeholder="Titre de la photo (option) : fuite sous l'évier…" maxlength="80" autocomplete="off" aria-label="Titre de la photo">
     <div class="edit-acts">
-      <button type="button" id="btnRedo">📷 Refaire la photo</button>
+      <button type="button" id="btnRedo"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>Refaire la photo</button>
       <button type="button" class="primary" id="btnEditSave">Enregistrer</button>
     </div>
   </div>
@@ -285,11 +362,12 @@ button.done{background:var(--ok);color:#fff;border-color:transparent}
 <script>
 "use strict";
 const $ = s => document.querySelector(s);
+const ic = n => '<svg class="ic" aria-hidden="true"><use href="#i-' + n + '"/></svg>';
 /* Dans l'application installée (Android / iPhone), le mail s'ouvre tout rempli, ZIP joint compris. */
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 /* Entreprise : changer ici le nom pour une autre société. */
 const ENTREPRISE = "Proxiserve";
-/* Valeurs par défaut (modifiables dans ⚙ Réglages sur chaque téléphone). */
+/* Valeurs par défaut (modifiables dans Réglages sur chaque téléphone). */
 const DEFAUT_MAIL = "";  /* vide : l'adresse du chef est demandée au premier envoi */
 const DEFAUT_TECH = "Yan DAUCÉ";
 const PIECES = ["Entrée","Séjour","Cuisine","Chambre 1","Chambre 2","Salle de bain","WC","Couloir","Balcon","Cave",
@@ -367,15 +445,42 @@ function photoFiles(){
 
 
 /* ---------- pièces ---------- */
+const EQUIPEMENTS = ["Chaudière","Chauffe-eau","Radiateurs","Robinetterie","VMC","Compteur eau froide","Compteur eau chaude","Compteur gaz"];
 function renderPieces(){
-  const box = $("#pieces"); box.textContent = "";
-  PIECES.forEach(p => {
-    const b = document.createElement("button"); b.type="button"; b.textContent = p;
-    if(p===state.piece) b.classList.add("on");
-    b.onclick = () => { state.piece = p; $("#autreRow").hidden = p!=="Autre"; renderPieces(); saveDraft(); };
-    box.appendChild(b);
-  });
+  const count = {};
+  state.photos.forEach(ph => { const k = PIECES.includes(ph.piece) ? ph.piece : "Autre"; count[k] = (count[k]||0) + 1; });
+  const fill = (box, list) => {
+    box.textContent = "";
+    list.forEach(p => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "pk" + (p===state.piece ? " on" : "");
+      const t = document.createElement("span"); t.textContent = p; b.appendChild(t);
+      if(count[p]){ const c = document.createElement("span"); c.className = "cnt"; c.textContent = count[p];
+        c.setAttribute("aria-label", count[p] + (count[p]>1 ? " photos" : " photo")); b.appendChild(c); }
+      b.onclick = () => { state.piece = p; renderPieces(); saveDraft(); $("#dlgPieces").close(); if(p==="Autre") $("#autreNom").focus(); };
+      box.appendChild(b);
+    });
+  };
+  fill($("#gPieces"), PIECES.filter(p => !EQUIPEMENTS.includes(p)));
+  fill($("#gEquip"), EQUIPEMENTS);
+  $("#pieceCur").textContent = state.piece;
   $("#autreRow").hidden = state.piece!=="Autre";
+}
+/* Logement : formulaire tant qu'il manque la rue, le bâtiment ou le logement, puis résumé sur une ligne. */
+function showLog(edit){
+  $("#logForm").hidden = !edit; $("#logView").hidden = edit;
+  if(!edit){
+    const n = names();
+    $("#lvAddr").textContent = n.street + (n.f.ville ? ", " + clean(n.f.ville) : "");
+    $("#lvMeta").textContent = "Bâtiment " + n.bat + " · Logement " + n.log + (n.f.etage ? " · Étage " + clean(n.f.etage) : "");
+  }
+}
+function validateLog(){
+  const f = form();
+  if(!f.rue || !f.bat || !f.log){
+    showLog(true); toast("Remplis la rue, le bâtiment et le logement.");
+    $(!f.rue ? "#rue" : !f.bat ? "#bat" : "#log").focus(); return false;
+  }
+  showLog(false); return true;
 }
 
 /* ---------- photos ---------- */
@@ -476,7 +581,7 @@ function renderList(){
         d.setAttribute("aria-label", piece + " " + (i+1) + (x.p.title ? ", " + x.p.title : "") + " : toucher pour modifier");
         const im = document.createElement("img"); im.src = x.p.url; im.alt = piece + " " + (i+1); im.loading = "lazy";
         const n = document.createElement("span"); n.className = "n"; n.textContent = String(i+1).padStart(2,"0");
-        const del = document.createElement("button"); del.type="button"; del.className = "del"; del.textContent = "✕"; del.setAttribute("aria-label","Supprimer cette photo");
+        const del = document.createElement("button"); del.type="button"; del.className = "del"; del.innerHTML = ic("x"); del.setAttribute("aria-label","Supprimer cette photo");
         del.onclick = e => { e.stopPropagation(); removePhoto(x.p.id); };
         del.addEventListener("pointerdown", e => e.stopPropagation());
         d.append(im, n, del);
@@ -491,10 +596,11 @@ function renderList(){
     box.appendChild(wrap);
   }
   const c = state.photos.length;
-  $("#count").textContent = c + (c>1 ? " photos" : " photo");
   const s = totalSize();
-  $("#size").textContent = c ? fmt(s) + (s>20*1048576 ? " · trop lourd pour un mail" : "") : "Prends au moins une photo";
+  $("#phCount").textContent = c ? c + (c>1 ? " photos" : " photo") + " · " + fmt(s) + (s>20*1048576 ? " · trop lourd pour un mail" : "") : "";
+  $("#phHint").hidden = !c;
   $("#btnSend").disabled = !c;
+  renderPieces();
  
 }
 
@@ -744,7 +850,7 @@ let sending = null;  /* logement en cours d'envoi (pour l'historique) */
 let resend = null;   /* envoi de l'historique en train d'être renvoyé */
 async function openSend(){
   const f = form();
-  if(!f.rue || !f.bat || !f.log){ toast("Remplis la rue, le bâtiment et le logement avant d'envoyer."); $(!f.rue ? "#rue" : !f.bat ? "#bat" : "#log").focus(); return; }
+  if(!validateLog()) return;
   const chef = LS.get("chef",DEFAUT_MAIL);
   if(!chef){ $("#chefFirst").value = ""; $("#dlgChef").showModal(); return; }
   toast("Préparation du fichier…");
@@ -765,8 +871,8 @@ function showSend(chef){
   $("#nativeSend").hidden = !NATIVE; $("#webSend").hidden = NATIVE;
   $("#zipName").textContent = built.length===1 ? built[0].name : "";
   const canShare = !!(navigator.canShare && navigator.canShare({files: built}));
-  $("#btnShare").textContent = canShare ? "📧 Choisir ma boîte mail" : "📧 Enregistrer puis ouvrir le mail";
-  const dl = $("#btnDl"); dl.classList.remove("done"); dl.textContent = "⬇ Enregistrer le ZIP";
+  $("#btnShare").innerHTML = ic("mail") + (canShare ? "Choisir ma boîte mail" : "Enregistrer puis ouvrir le mail");
+  const dl = $("#btnDl"); dl.classList.remove("done"); dl.innerHTML = ic("download") + "Enregistrer le ZIP";
   $("#dlgSend").showModal();
 }
 async function copyMail(){
@@ -784,7 +890,7 @@ async function sendNative(){
     em.open({to: $("#sendTo").value.split(",").map(x => x.trim()).filter(Boolean), subject: mail.subject, body: mail.body,
       attachments: att, chooserHeader: "Choisir ta boîte mail"}, afterSend);
   }catch(e){ toast("Le mail n'a pas pu être préparé : " + e.message); }
-  finally{ btn.disabled = false; btn.textContent = "✉️ Choisir ma boîte mail"; }
+  finally{ btn.disabled = false; btn.innerHTML = ic("mail") + "Choisir ma boîte mail"; }
 }
 function openMail(){
   const to = $("#sendTo").value.split(",").map(x => encodeURIComponent(x.trim()).replace(/%40/g,"@")).join(",");
@@ -814,7 +920,7 @@ async function download(){
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
   }
   toast(built.length===1 ? "ZIP enregistré dans Téléchargements" : "Photos enregistrées");
-  const dl = $("#btnDl"); dl.classList.add("done"); dl.textContent = "✓ ZIP enregistré";
+  const dl = $("#btnDl"); dl.classList.add("done"); dl.innerHTML = ic("check") + "ZIP enregistré";
 }
 async function nextLogement(){
   if(resend){ await markSent(resend.id); resend = null; $("#dlgDone").close(); toast("Renvoi noté"); return; }
@@ -822,7 +928,7 @@ async function nextLogement(){
   state.photos.forEach(p => URL.revokeObjectURL(p.url)); state.photos = [];
   await idb("readwrite", st => st.clear());
   $("#log").value = ""; $("#etage").value = ""; state.piece = "Entrée";
-  renderPieces(); renderList(); saveDraft(); $("#dlgDone").close(); $("#log").focus();
+  renderPieces(); renderList(); saveDraft(); $("#dlgDone").close(); showLog(true); $("#log").focus();
   toast("Prêt pour le logement suivant");
 }
 
@@ -875,7 +981,7 @@ async function renderHistory(){
     const st = document.createElement("div"); st.className = "st" + (e.sent ? "" : " no");
     st.textContent = e.sent ? "Envoyé le " + when(e.sentAt || e.t) : "Envoi non confirmé (mail ouvert le " + when(e.t) + ")";
     const acts = document.createElement("div"); acts.className = "acts";
-    const again = document.createElement("button"); again.type = "button"; again.className = "primary"; again.textContent = "Renvoyer";
+    const again = document.createElement("button"); again.type = "button"; again.innerHTML = ic("send") + "Renvoyer";
     again.onclick = () => resendEntry(e);
     const del = document.createElement("button"); del.type = "button"; del.className = "ghost"; del.textContent = "Supprimer";
     del.onclick = async () => {
@@ -888,7 +994,7 @@ async function renderHistory(){
 }
 function resendEntry(e){
   const chef = LS.get("chef",DEFAUT_MAIL);
-  if(!chef){ toast("Ajoute l'adresse mail du chef dans ⚙ Réglages."); openSettings(); return; }
+  if(!chef){ toast("Ajoute l'adresse mail du chef dans Réglages."); openSettings(); return; }
   resend = e; sending = null;
   built = e.files.map(f => new File([f.blob], f.name, {type: f.type || "application/zip"}));
   mail = {subject: e.subject, body: e.body};
@@ -916,6 +1022,10 @@ $("#btnGal").onclick = () => $("#fileGal").click();
 $("#fileCam").onchange = e => { addFiles(e.target.files); e.target.value = ""; };
 $("#fileGal").onchange = e => { addFiles(e.target.files); e.target.value = ""; };
 $("#btnSettings").onclick = openSettings;
+$("#btnPiece").onclick = () => { renderPieces(); $("#dlgPieces").showModal(); };
+$("#btnPiecesClose").onclick = () => $("#dlgPieces").close();
+$("#btnLogOk").onclick = validateLog;
+$("#btnLogEdit").onclick = () => { showLog(true); $("#log").focus(); };
 $("#btnSend").onclick = openSend;
 $("#btnShare").onclick = share;
 $("#btnMail").onclick = openMail;
@@ -938,6 +1048,7 @@ $("#btnNext").onclick = nextLogement;
   if(d){ FIELDS.forEach(f => { if(d[f]!=null) $("#"+f).value = d[f]; }); $("#autreNom").value = d.autre||"";
     if(d.piece) state.piece = d.piece; }
   renderPieces();
+  { const f = form(); showLog(!(f.rue && f.bat && f.log)); }
   const saved = await idb("readonly", st => st.getAll());
   if(saved && saved.length){
     saved.forEach(p => {
