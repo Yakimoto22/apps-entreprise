@@ -1092,22 +1092,50 @@ async function fillFromPosition(){
 
 /* ---------- mise à jour automatique ----------
    À chaque ouverture (ou retour dans l'appli), on regarde si une nouvelle version est en ligne.
-   Si oui, on recharge, sauf pendant une modification ou un envoi : les photos et le formulaire sont gardés sur le téléphone. */
-const APP_VERSION = "edl-photos-v19";  /* à changer en même temps que CACHE dans sw.js */
+   Page web (iPhone, PC) : on recharge, le navigateur prend la nouvelle version.
+   Appli Android : on télécharge la nouvelle version, on la garde sur le téléphone, et le lanceur (index.html de l'appli,
+   écrit par edl-photos-app/scripts/prepare-www.mjs) l'ouvre à la place de celle livrée dans l'APK. Hors réseau, la dernière
+   version gardée continue de marcher. Les photos ne bougent pas (même stockage).
+   On ne recharge jamais pendant une modification ou un envoi : les photos et le formulaire sont gardés sur le téléphone. */
+const APP_VERSION = "edl-photos-v20";  /* à changer en même temps que CACHE dans sw.js */
+const LIVE_URL = "https://yakimoto22.github.io/apps-entreprise/edl-photos/";
+const vnum = v => parseInt(String(v).replace(/\D+/g, ""), 10) || 0;
 let updating = false;
+function reloadWhenIdle(go){
+  const tryIt = () => {
+    if(document.querySelector("dialog[open]") || drag){ setTimeout(tryIt, 3000); return; }
+    go();
+  };
+  tryIt();
+}
+/* Même transformation que prepare-www.mjs : bibliothèques livrées dans l'appli, pas de manifeste. */
+function nativeHtml(h){
+  return h.replace("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js", "vendor/jszip.min.js")
+          .replace("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js", "vendor/jspdf.umd.min.js")
+          .replace('<link rel="manifest" href="manifest.webmanifest">\n', "");
+}
 async function checkUpdate(){
   if(updating) return;
   try{
-    const r = await fetch("sw.js?t=" + Date.now(), {cache:"no-store"}); if(!r.ok) return;
+    const base = NATIVE ? LIVE_URL : "";
+    const r = await fetch(base + "sw.js?t=" + Date.now(), {cache:"no-store"}); if(!r.ok) return;
     const m = (await r.text()).match(/CACHE = "([^"]+)"/);
-    if(!m || m[1]===APP_VERSION) return;
+    if(!m || vnum(m[1]) <= vnum(APP_VERSION)) return;
+    if(NATIVE && localStorage.getItem("edl.live.bad") === m[1]) return;  /* cette version a déjà planté sur ce téléphone */
+    if(NATIVE){
+      const hr = await fetch(LIVE_URL + "index.html?t=" + Date.now(), {cache:"no-store"}); if(!hr.ok) return;
+      const h = await hr.text();
+      if(!h.includes('APP_VERSION = "' + m[1] + '"') || !h.includes("<!--APP-END-->")) return;  /* fichier incomplet : on attend */
+      localStorage.setItem("edl.live.html", nativeHtml(h));
+      localStorage.setItem("edl.live.v", m[1]);
+      localStorage.removeItem("edl.live.boot");
+      updating = true;
+      reloadWhenIdle(() => location.replace("index.html"));
+      return;
+    }
     updating = true;
     const reg = await navigator.serviceWorker.getRegistration(); if(reg) await reg.update().catch(() => {});
-    const tryReload = () => {
-      if(document.querySelector("dialog[open]") || drag){ setTimeout(tryReload, 3000); return; }
-      location.reload();
-    };
-    tryReload();
+    reloadWhenIdle(() => location.reload());
   }catch(e){}
 }
 
@@ -1157,8 +1185,13 @@ $("#btnNext").onclick = nextLogement;
   renderList();
   await purgeHistory(); renderHistory();
   if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-  if(!NATIVE && "serviceWorker" in navigator && location.protocol==="https:"){
-    navigator.serviceWorker.register("sw.js").catch(() => {});
+  if(NATIVE){ try{  /* cette version a bien démarré ; si c'est la version de secours après un échec, on écarte la version téléchargée */
+    const boot = localStorage.getItem("edl.live.boot");
+    if(boot && boot !== APP_VERSION) localStorage.setItem("edl.live.bad", boot);
+    localStorage.removeItem("edl.live.boot");
+  }catch(e){} }
+  if(!NATIVE && "serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+  if(NATIVE || ("serviceWorker" in navigator && location.protocol==="https:")){
     checkUpdate();
     document.addEventListener("visibilitychange", () => { if(document.visibilityState==="visible") checkUpdate(); });
   }
