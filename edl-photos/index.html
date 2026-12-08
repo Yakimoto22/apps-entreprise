@@ -234,13 +234,10 @@ details.alt summary{font-size:15px;line-height:1.5;padding:4px 0}
       <label>Rue<input type="text" id="rue" placeholder="rue Victor Hugo" autocomplete="off"></label>
     </div>
     <div class="row">
-      <label>Bâtiment<input type="text" id="bat" placeholder="B" autocomplete="off"></label>
       <label>Logement<input type="text" id="log" placeholder="24" autocomplete="off"></label>
-    </div>
-    <div class="row">
       <label>Étage (option)<input type="text" id="etage" placeholder="3" autocomplete="off"></label>
-      <label>Ville (option)<input type="text" id="ville" placeholder="Lyon" autocomplete="off"></label>
     </div>
+    <label>Ville (option)<input type="text" id="ville" placeholder="Lyon" autocomplete="off"></label>
     <button type="button" class="primary" id="btnLogOk">Valider le logement</button>
     </div>
   </section>
@@ -432,7 +429,7 @@ async function idb(mode, fn, store){
 }
 
 /* ---------- formulaire ---------- */
-const FIELDS = ["numRue","rue","bat","log","etage","ville"];
+const FIELDS = ["numRue","rue","log","etage","ville"];
 function form(){ const o={}; FIELDS.forEach(f => o[f] = $("#"+f).value.trim()); return o; }
 function saveDraft(){ LS.set("draft", Object.assign(form(), {piece:state.piece, autre:$("#autreNom").value})); }
 
@@ -445,14 +442,13 @@ function pieceName(){ return state.piece==="Autre" ? (clean($("#autreNom").value
 function names(){
   const f = form();
   const street = clean([f.numRue, f.rue].filter(Boolean).join(" ")) || "Rue inconnue";
-  const bat = clean(f.bat) || "-";
   const log = clean(f.log) || "-";
   const root = street + (f.ville ? " (" + clean(f.ville) + ")" : "");
-  const folder = "EDL " + street + (f.ville ? " " + clean(f.ville) : "") + " - Bat " + bat + " - Log " + log + " - " + today();
-  const short = "Bat" + slug(bat) + "_Log" + slug(log);
+  const folder = "EDL " + street + (f.ville ? " " + clean(f.ville) : "") + " - Log " + log + " - " + today();
+  const short = "Log" + slug(log);
   const zip = "EDL_" + slug(street) + "_" + short + "_" + today() + ".zip";
   const subject = "EDL photos – " + (LS.get("tech",DEFAUT_TECH) || "Technicien");
-  return {f, street, bat, log, folder, short, zip, subject};
+  return {f, street, log, folder, short, zip, subject};
 }
 
 /* nom de chaque photo : Log24_Cuisine_01.jpg, numéroté par pièce */
@@ -496,14 +492,14 @@ function showLog(edit){
   if(!edit){
     const n = names();
     $("#lvAddr").textContent = n.street + (n.f.ville ? ", " + clean(n.f.ville) : "");
-    $("#lvMeta").textContent = "Bâtiment " + n.bat + " · Logement " + n.log + (n.f.etage ? " · Étage " + clean(n.f.etage) : "");
+    $("#lvMeta").textContent = "Logement " + n.log + (n.f.etage ? " · Étage " + clean(n.f.etage) : "");
   }
 }
 function validateLog(){
   const f = form();
-  if(!f.rue || !f.bat || !f.log){
-    showLog(true); toast("Remplis la rue, le bâtiment et le logement.");
-    $(!f.rue ? "#rue" : !f.bat ? "#bat" : "#log").focus(); return false;
+  if(!f.rue || !f.log){
+    showLog(true); toast("Remplis la rue et le logement.");
+    $(!f.rue ? "#rue" : "#log").focus(); return false;
   }
   showLog(false); return true;
 }
@@ -546,7 +542,7 @@ async function compose(p){
   if(LS.get("stamp", true) && !p.stamped){
     const n = names(); const d = new Date(p.t);
     const l1 = ENTREPRISE + " · " + d.toLocaleDateString("fr-FR") + " " + d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}) + " · EDL";
-    const l2 = n.street + " · Bât " + n.bat + " · Log " + n.log + " · " + p.piece;
+    const l2 = n.street + " · Log " + n.log + " · " + p.piece;
     const lines = p.title ? [l1, l2, p.title] : [l1, l2];
     const fs = Math.max(14, Math.round(Math.max(w,h)/60)); g.font = "600 " + fs + "px sans-serif";
     const lh = fs*1.3, padd = fs*.5;
@@ -782,7 +778,7 @@ async function buildPdf(){
   const W = 210, H = 297, M = 12, INK = [43,43,46], MUTED = [108,107,112], LINE = [220,220,223], RED = [222,69,57];
   const logo = await logoData();
   const adr = n.street + (n.f.ville ? ", " + n.f.ville : "");
-  const where = n.street + " · Bât " + n.bat + " · Log " + n.log;
+  const where = n.street + " · Log " + n.log;
   const total = 1 + Math.ceil(files.length/4);
   const now = new Date();
   const hm = d => d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}).replace(":"," h ");
@@ -808,7 +804,7 @@ async function buildPdf(){
     rows.forEach(([k,v]) => { y += 7; doc.setFont("helvetica","normal"); doc.setFontSize(11); doc.setTextColor(...MUTED); doc.text(k, M, y);
       doc.setFont("helvetica","bold"); doc.setTextColor(...INK); doc.text(String(v), M+40, y); });
   }
-  const logRows = [["Adresse", adr], ["Bâtiment", n.bat], ["Logement", n.log]];
+  const logRows = [["Adresse", adr], ["Logement", n.log]];
   if(n.f.etage) logRows.push(["Étage", n.f.etage]);
   block("Logement", logRows);
   block("Visite", [["Date", now.toLocaleDateString("fr-FR") + " à " + hm(now)], ["Technicien", tech || "-"], ["Photos", files.length]]);
@@ -861,7 +857,7 @@ function body(){
     "",
     "EDL du " + frDate() + " :",
     n.street + (n.f.ville ? ", " + n.f.ville : ""),
-    "Bâtiment " + n.bat + " – Logement " + n.log + (n.f.etage ? " – Étage " + n.f.etage : ""),
+    "Logement " + n.log + (n.f.etage ? " – Étage " + n.f.etage : ""),
     c + (c>1 ? " photos" : " photo") + " (rapport PDF et photos dans le ZIP joint)",
     "",
     (tech ? tech + " – " : "") + "Technicien " + ENTREPRISE
@@ -883,7 +879,7 @@ async function openSend(){
   const n = names();
   mail = {subject: n.subject, body: body()};
   resend = null;
-  sending = {id: n.zip, street: n.street + (n.f.ville ? ", " + clean(n.f.ville) : ""), bat: n.bat, log: n.log, etage: clean(n.f.etage),
+  sending = {id: n.zip, street: n.street + (n.f.ville ? ", " + clean(n.f.ville) : ""), log: n.log, etage: clean(n.f.etage),
     count: state.photos.length};
   showSend(chef);
 }
@@ -1002,7 +998,7 @@ async function renderHistory(){
     const size = e.files.reduce((s,f) => s + f.blob.size, 0);
     const addr = document.createElement("div"); addr.className = "addr"; addr.textContent = e.street;
     const meta = document.createElement("div"); meta.className = "meta";
-    meta.textContent = "Bâtiment " + e.bat + " – Logement " + e.log + (e.etage ? " – Étage " + e.etage : "") +
+    meta.textContent = (e.bat && e.bat!=="-" ? "Bâtiment " + e.bat + " – " : "") + "Logement " + e.log + (e.etage ? " – Étage " + e.etage : "") +
       " · " + e.count + (e.count>1 ? " photos" : " photo") + " · " + fmt(size);
     const st = document.createElement("div"); st.className = "st" + (e.sent ? "" : " no");
     st.textContent = e.sent ? "Envoyé le " + when(e.sentAt || e.t) : "Envoi non confirmé (mail ouvert le " + when(e.t) + ")";
@@ -1011,7 +1007,7 @@ async function renderHistory(){
     again.onclick = () => resendEntry(e);
     const del = document.createElement("button"); del.type = "button"; del.className = "ghost"; del.textContent = "Supprimer";
     del.onclick = async () => {
-      if(!confirm("Supprimer cet envoi du téléphone ?\n" + e.street + " – Bât " + e.bat + " – Log " + e.log)) return;
+      if(!confirm("Supprimer cet envoi du téléphone ?\n" + e.street + " – Log " + e.log)) return;
       await idb("readwrite", s => s.delete(e.id), "history"); renderHistory();
     };
     acts.append(again, del);
@@ -1084,7 +1080,7 @@ async function fillFromPosition(){
     $("#ville").value = a.city || "";
     saveDraft(); renderList();
     toast("Adresse remplie : " + (a.label || [a.housenumber, a.street || a.name, a.city].filter(Boolean).join(" ")) + ". Vérifie le numéro.");
-    $(!$("#bat").value ? "#bat" : "#log").focus();
+    $("#log").focus();
   } finally {
     btn.disabled = false; lab.textContent = "Remplir avec ma position";
   }
@@ -1097,7 +1093,7 @@ async function fillFromPosition(){
    écrit par edl-photos-app/scripts/prepare-www.mjs) l'ouvre à la place de celle livrée dans l'APK. Hors réseau, la dernière
    version gardée continue de marcher. Les photos ne bougent pas (même stockage).
    On ne recharge jamais pendant une modification ou un envoi : les photos et le formulaire sont gardés sur le téléphone. */
-const APP_VERSION = "edl-photos-v20";  /* à changer en même temps que CACHE dans sw.js */
+const APP_VERSION = "edl-photos-v21";  /* à changer en même temps que CACHE dans sw.js */
 const LIVE_URL = "https://yakimoto22.github.io/apps-entreprise/edl-photos/";
 const vnum = v => parseInt(String(v).replace(/\D+/g, ""), 10) || 0;
 let updating = false;
@@ -1173,7 +1169,7 @@ $("#btnNext").onclick = nextLogement;
   if(d){ FIELDS.forEach(f => { if(d[f]!=null) $("#"+f).value = d[f]; }); $("#autreNom").value = d.autre||"";
     if(d.piece) state.piece = d.piece; }
   renderPieces();
-  { const f = form(); showLog(!(f.rue && f.bat && f.log)); }
+  { const f = form(); showLog(!(f.rue && f.log)); }
   const saved = await idb("readonly", st => st.getAll());
   if(saved && saved.length){
     saved.forEach(p => {

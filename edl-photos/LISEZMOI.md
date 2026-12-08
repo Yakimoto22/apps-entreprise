@@ -3,11 +3,11 @@
 Petite application web pour téléphone : le technicien Proxiserve prend les photos d'un état des
 lieux (contrôle du logement avant location), pièce par pièce, et les envoie par mail à son chef.
 
-Le chef reçoit un seul fichier ZIP, par exemple `EDL_12-rue-Victor-Hugo_BatR_Log73_2026-11-27.zip`.
+Le chef reçoit un seul fichier ZIP, par exemple `EDL_12-rue-Victor-Hugo_Log73_2026-11-27.zip`.
 Il l'ouvre sur son PC et fait glisser le dossier qu'il contient à l'endroit voulu :
 
 ```
-EDL 12 rue Victor Hugo Lyon - Bat R - Log 73 - 2026-11-27/
+EDL 12 rue Victor Hugo Lyon - Log 73 - 2026-11-27/
     Rapport.pdf               fiche du logement, puis les photos 4 par page (allégées)
     Entree_01.jpg             toutes les photos en pleine qualité
     Cuisine_01.jpg
@@ -17,7 +17,7 @@ EDL 12 rue Victor Hugo Lyon - Bat R - Log 73 - 2026-11-27/
 Le poids du mail fait environ 1,4 fois celui des photos (le PDF contient des photos allégées).
 
 ## Ce que fait l'appli
-- Fiche logement : n° et rue, bâtiment, logement, étage, ville, EDL.
+- Fiche logement : n° et rue, logement, étage, ville, EDL.
 - Photos par pièce (appareil photo ou galerie).
 - Date, heure, adresse et pièce inscrites sur chaque photo (désactivable).
 - Photos réduites (1280, 1920 ou 2560 px) pour rester sous la limite des mails (25 Mo).
