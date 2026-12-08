@@ -163,6 +163,19 @@ dialog.sheet{margin:auto auto 0;width:100%;max-width:640px;max-height:88vh;min-h
   padding:16px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .sheet-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
 .sheet-top h2{margin:0;font-size:18px}
+.addel{margin-top:16px;background:transparent;border-style:dashed}
+.addel .ic{color:var(--accent)}
+.addform{margin-top:16px;border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.addform-t{margin:0;font-size:16px;font-weight:600}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:var(--bg);font-weight:500}
+.seg button[aria-checked="true"]{background:var(--ink);color:var(--card);font-weight:600}
+.pkw{position:relative;display:flex}
+.pkw .pk{flex:1;padding-right:44px}
+.pkw .rm{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:36px;height:36px;min-height:0;padding:0;border:0;background:transparent;color:var(--muted)}
+.pkw .rm .ic{width:16px;height:16px}
+.pk.on + .rm{color:var(--card)}
+.pkw .pk .cnt{margin-right:2px}
 .sheet-head{position:sticky;top:-16px;background:var(--card);z-index:1;padding-top:16px;margin-top:-16px}
 .search{position:relative;margin:8px 0 2px}
 .search .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
@@ -285,8 +298,17 @@ details.alt summary{font-size:15px;line-height:1.5;padding:4px 0}
     <input type="search" id="pieceSearch" placeholder="Rechercher…" autocomplete="off" enterkeyhint="done" aria-label="Rechercher une pièce ou un équipement"></div></div>
   <h3 id="hgPieces">Pièces</h3><div class="pgrid" id="gPieces"></div>
   <h3 id="hgEquip">Équipements</h3><div class="pgrid" id="gEquip"></div>
-  <p class="hint" id="noPiece" hidden style="margin:12px 0 0">Rien ne correspond. Tu peux l'ajouter comme nouvelle pièce :</p>
-  <button type="button" class="big" id="btnAddPiece" hidden style="margin-top:12px"></button>
+  <p class="hint" id="noPiece" hidden style="margin:12px 0 0">Rien ne correspond. Tu peux l'ajouter à la liste :</p>
+  <button type="button" class="big addel" id="btnNewEl"></button>
+  <div class="addform" id="addForm" hidden>
+    <p class="addform-t">Nouvel élément</p>
+    <label>Nom<input type="text" id="newName" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="Garage, interphone, boîte aux lettres…"></label>
+    <div class="seg" role="radiogroup" aria-label="Ranger dans">
+      <button type="button" role="radio" data-eq="0">Pièce</button><button type="button" role="radio" data-eq="1">Équipement</button>
+    </div>
+    <p class="hint" style="margin:0">Il restera dans la liste pour les prochains logements.</p>
+    <div class="acts"><button type="button" class="ghost" id="btnNewCancel">Annuler</button><button type="button" class="primary" id="btnNewOk">Ajouter</button></div>
+  </div>
 </dialog>
 
 <dialog id="dlgSettings">
@@ -509,9 +531,16 @@ const MOTS = {"Ampoules":"lumiere lampe eclairage","Prises":"electrique courant"
 const norm = t => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 function pieceMatches(p, q){ if(!q) return true; const hay = " " + norm(p + " " + (MOTS[p]||"")) + " ";
   return q.split(" ").every(w => hay.includes(" " + w) ); }
+/* Éléments ajoutés par le technicien (gardés sur le téléphone) : {n: nom, eq: équipement ?} */
+function customs(){ return LS.get("custom", []).filter(c => c && c.n); }
+function roomList(){ const base = PIECES.filter(p => !EQUIPEMENTS.includes(p) && p!=="Autre");
+  return base.concat(customs().filter(c => !c.eq).map(c => c.n), ["Autre"]); }
+function equipList(){ return EQUIPEMENTS.concat(customs().filter(c => c.eq).map(c => c.n)); }
+function allNames(){ return roomList().concat(equipList()); }
+function isCustom(p){ return customs().some(c => c.n===p); }
 function renderPieces(){
-  const count = {};
-  state.photos.forEach(ph => { const k = PIECES.includes(ph.piece) ? ph.piece : "Autre"; count[k] = (count[k]||0) + 1; });
+  const count = {}, names = allNames();
+  state.photos.forEach(ph => { const k = names.includes(ph.piece) ? ph.piece : "Autre"; count[k] = (count[k]||0) + 1; });
   const fill = (box, list) => {
     box.textContent = "";
     list.forEach(p => {
@@ -520,19 +549,27 @@ function renderPieces(){
       if(count[p]){ const c = document.createElement("span"); c.className = "cnt"; c.textContent = count[p];
         c.setAttribute("aria-label", count[p] + (count[p]>1 ? " photos" : " photo")); b.appendChild(c); }
       b.onclick = () => { state.piece = p; renderPieces(); saveDraft(); $("#dlgPieces").close(); if(p==="Autre") $("#autreNom").focus(); };
-      box.appendChild(b);
+      if(!isCustom(p)){ box.appendChild(b); return; }
+      const w = document.createElement("div"); w.className = "pkw";
+      const rm = document.createElement("button"); rm.type = "button"; rm.className = "rm"; rm.innerHTML = ic("x");
+      rm.setAttribute("aria-label", "Retirer « " + p + " » de la liste");
+      rm.onclick = () => {
+        if(!confirm("Retirer « " + p + " » de la liste ?\nLes photos déjà prises restent.")) return;
+        LS.set("custom", customs().filter(c => c.n!==p)); renderPieces();
+      };
+      w.append(b, rm); box.appendChild(w);
     });
   };
   const raw = $("#pieceSearch").value.trim(), q = norm(raw);
-  const rooms = PIECES.filter(p => !EQUIPEMENTS.includes(p) && (!q || p!=="Autre") && pieceMatches(p, q));
-  const equip = EQUIPEMENTS.filter(p => pieceMatches(p, q));
+  const rooms = roomList().filter(p => (!q || p!=="Autre") && pieceMatches(p, q));
+  const equip = equipList().filter(p => pieceMatches(p, q));
   fill($("#gPieces"), rooms); fill($("#gEquip"), equip);
   $("#hgPieces").hidden = !rooms.length; $("#hgEquip").hidden = !equip.length;
   $("#noPiece").hidden = !!(rooms.length || equip.length);
-  /* Pièce absente de la liste : on la crée avec le texte tapé */
-  const add = $("#btnAddPiece"), exact = PIECES.some(p => norm(p)===q);
-  add.hidden = !q || exact || !!(rooms.length || equip.length);
-  if(!add.hidden){ add.innerHTML = ic("plus"); add.append("Ajouter « " + raw + " »"); }
+  /* Élément absent de la liste : bouton d'ajout, avec le texte tapé s'il n'existe pas */
+  const add = $("#btnNewEl"), propose = q && !names.some(p => norm(p)===q) && !(rooms.length || equip.length);
+  add.innerHTML = ic("plus"); add.append(propose ? "Ajouter « " + raw + " » à la liste" : "Ajouter un élément à la liste");
+  add.hidden = !$("#addForm").hidden;
   $("#pieceCur").textContent = pieceName();
   $("#autreRow").hidden = state.piece!=="Autre";
 }
@@ -683,8 +720,9 @@ function pressStart(e, p, el){
     timer: setTimeout(() => startDrag(e.clientX, e.clientY), e.pointerType==="mouse" ? 350 : 420)};
 }
 function allPieces(){
-  const extra = state.photos.map(p => p.piece).filter(pc => !PIECES.includes(pc));
-  return PIECES.filter(pc => pc!=="Autre").concat([...new Set(extra)]);
+  const names = allNames().filter(pc => pc!=="Autre");
+  const extra = state.photos.map(p => p.piece).filter(pc => !names.includes(pc));
+  return names.concat([...new Set(extra)]);
 }
 function startDrag(x, y){
   if(!press) return;
@@ -921,7 +959,7 @@ let sending = null;  /* logement en cours d'envoi (pour l'historique) */
 let resend = null;   /* envoi de l'historique en train d'être renvoyé */
 /* Pièces à ne pas oublier (Réglages) : rappel avant l'envoi, sans bloquer. */
 const MUST_DEFAUT = ["Cuisine","Salle de bain","WC"];
-function mustPieces(){ return LS.get("must", MUST_DEFAUT).filter(p => PIECES.includes(p)); }
+function mustPieces(){ const names = allNames(); return LS.get("must", MUST_DEFAUT).filter(p => names.includes(p)); }
 function missingPieces(){ const done = new Set(state.photos.map(p => p.piece)); return mustPieces().filter(p => !done.has(p)); }
 function choosePiece(p){ state.piece = p; renderPieces(); saveDraft(); $("#dlgMissing").close(); toast("Pièce : " + p + ". Prends la photo."); }
 function showMissing(list){
@@ -1091,7 +1129,7 @@ function openSettings(){
   $("#stamp").checked = LS.get("stamp", true);
   $("#quality").value = String(LS.get("quality", 1920));
   const must = new Set(mustPieces()), box = $("#mustList"); box.textContent = "";
-  PIECES.filter(p => p!=="Autre").forEach(p => {
+  allNames().filter(p => p!=="Autre").forEach(p => {
     const l = document.createElement("label"); const c = document.createElement("input"); c.type = "checkbox"; c.value = p; c.checked = must.has(p);
     l.append(c, document.createTextNode(p)); box.appendChild(l);
   });
@@ -1161,7 +1199,7 @@ async function fillFromPosition(){
    écrit par edl-photos-app/scripts/prepare-www.mjs) l'ouvre à la place de celle livrée dans l'APK. Hors réseau, la dernière
    version gardée continue de marcher. Les photos ne bougent pas (même stockage).
    On ne recharge jamais pendant une modification ou un envoi : les photos et le formulaire sont gardés sur le téléphone. */
-const APP_VERSION = "edl-photos-v25";  /* à changer en même temps que CACHE dans sw.js */
+const APP_VERSION = "edl-photos-v26";  /* à changer en même temps que CACHE dans sw.js */
 const LIVE_URL = "https://yakimoto22.github.io/apps-entreprise/edl-photos/";
 const vnum = v => parseInt(String(v).replace(/\D+/g, ""), 10) || 0;
 let updating = false;
@@ -1210,16 +1248,36 @@ $("#btnGal").onclick = () => $("#fileGal").click();
 $("#fileCam").onchange = e => { addFiles(e.target.files); e.target.value = ""; };
 $("#fileGal").onchange = e => { addFiles(e.target.files); e.target.value = ""; };
 $("#btnSettings").onclick = openSettings;
-$("#btnPiece").onclick = () => { $("#pieceSearch").value = ""; renderPieces(); $("#dlgPieces").showModal(); $("#dlgPieces").scrollTop = 0; };
+$("#btnPiece").onclick = () => { $("#pieceSearch").value = ""; $("#addForm").hidden = true; renderPieces(); $("#dlgPieces").showModal(); $("#dlgPieces").scrollTop = 0; };
 $("#pieceSearch").addEventListener("input", renderPieces);
 $("#pieceSearch").addEventListener("keydown", e => {  /* Entrée : premier résultat */
   if(e.key!=="Enter") return; e.preventDefault();
-  const first = document.querySelector("#gPieces .pk, #gEquip .pk"); (first || ($("#btnAddPiece").hidden ? null : $("#btnAddPiece")))?.click();
+  const first = document.querySelector("#gPieces .pk, #gEquip .pk"); (first || $("#btnNewEl")).click();
 });
-$("#btnAddPiece").onclick = () => {
-  const raw = $("#pieceSearch").value.trim(); if(!raw) return;
-  state.piece = "Autre"; $("#autreNom").value = raw.charAt(0).toUpperCase() + raw.slice(1);
-  renderPieces(); saveDraft(); $("#dlgPieces").close(); toast("Pièce : " + pieceName());
+/* Ajouter un élément à la liste (pièce ou équipement), gardé pour les prochains logements */
+function setSeg(eq){ document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-checked", String(b.dataset.eq===(eq ? "1" : "0")))); }
+function closeAddForm(){ $("#addForm").hidden = true; renderPieces(); }
+$("#btnNewEl").onclick = () => {
+  const raw = $("#pieceSearch").value.trim(), names = allNames();
+  $("#newName").value = raw && !names.some(p => norm(p)===norm(raw)) && !document.querySelector("#gPieces .pk, #gEquip .pk") ? raw.charAt(0).toUpperCase() + raw.slice(1) : "";
+  setSeg(false); $("#addForm").hidden = false; $("#btnNewEl").hidden = true;
+  $("#addForm").scrollIntoView({block:"nearest"}); $("#newName").focus();
+};
+document.querySelectorAll(".seg button").forEach(b => b.onclick = () => setSeg(b.dataset.eq==="1"));
+$("#btnNewCancel").onclick = closeAddForm;
+$("#newName").addEventListener("keydown", e => { if(e.key==="Enter"){ e.preventDefault(); $("#btnNewOk").click(); } });
+$("#btnNewOk").onclick = () => {
+  let n = clean($("#newName").value); if(!n){ toast("Écris le nom de l'élément."); $("#newName").focus(); return; }
+  n = n.charAt(0).toUpperCase() + n.slice(1);
+  const same = allNames().find(p => norm(p)===norm(n));
+  if(same){ n = same; toast("« " + n + " » est déjà dans la liste."); }
+  else {
+    const eq = $(".seg button[aria-checked=true]").dataset.eq==="1";
+    LS.set("custom", customs().concat([{n, eq}]));
+    toast("« " + n + " » ajouté aux " + (eq ? "équipements" : "pièces") + ".");
+  }
+  state.piece = n; $("#addForm").hidden = true; $("#pieceSearch").value = "";
+  renderPieces(); saveDraft(); $("#dlgPieces").close();
 };
 $("#btnPiecesClose").onclick = () => $("#dlgPieces").close();
 $("#btnLogOk").onclick = validateLog;
