@@ -416,8 +416,9 @@ const ENTREPRISE = "Proxiserve";
 /* Valeurs par défaut (modifiables dans Réglages sur chaque téléphone). */
 const DEFAUT_MAIL = "";  /* vide : l'adresse du chef est demandée au premier envoi */
 const DEFAUT_TECH = "Yan DAUCÉ";
-const PIECES = ["Entrée","Séjour","Cuisine","Chambre 1","Chambre 2","Salle de bain","WC","Couloir","Balcon","Cave",
-  "Chaudière","Chauffe-eau","Radiateurs","Robinetterie","VMC","Compteur eau froide","Compteur eau chaude","Compteur gaz","Façade","Autre"];
+const PIECES = ["Entrée","Séjour","Cuisine","Chambre 1","Chambre 2","Salle de bain","WC","Couloir","Balcon","Cave","Façade","Autre",
+  "Ampoules","Prises","Douilles","Régulateurs","Poignée de porte","Joints","Flexible douche","Douchette",
+  "Chaudière","Chauffe-eau","Radiateurs","Robinetterie","VMC","Compteur gaz"];
 const state = { piece:"Entrée", photos:[] }; // photo: {id, piece, base, ink, title, t, o, blob, url}
 
 /* ---------- stockage local (réglages + brouillon + photos) ---------- */
@@ -490,7 +491,8 @@ function photoFiles(){
 
 
 /* ---------- pièces ---------- */
-const EQUIPEMENTS = ["Chaudière","Chauffe-eau","Radiateurs","Robinetterie","VMC","Compteur eau froide","Compteur eau chaude","Compteur gaz"];
+const EQUIPEMENTS = ["Ampoules","Prises","Douilles","Régulateurs","Poignée de porte","Joints","Flexible douche","Douchette",
+  "Chaudière","Chauffe-eau","Radiateurs","Robinetterie","VMC","Compteur gaz"];
 function renderPieces(){
   const count = {};
   state.photos.forEach(ph => { const k = PIECES.includes(ph.piece) ? ph.piece : "Autre"; count[k] = (count[k]||0) + 1; });
@@ -894,7 +896,7 @@ let built = null, mail = null;  /* contenu du mail figé à l'ouverture de l'éc
 let sending = null;  /* logement en cours d'envoi (pour l'historique) */
 let resend = null;   /* envoi de l'historique en train d'être renvoyé */
 /* Pièces à ne pas oublier (Réglages) : rappel avant l'envoi, sans bloquer. */
-const MUST_DEFAUT = ["Cuisine","Salle de bain","WC","Compteur eau froide"];
+const MUST_DEFAUT = ["Cuisine","Salle de bain","WC"];
 function mustPieces(){ return LS.get("must", MUST_DEFAUT).filter(p => PIECES.includes(p)); }
 function missingPieces(){ const done = new Set(state.photos.map(p => p.piece)); return mustPieces().filter(p => !done.has(p)); }
 function choosePiece(p){ state.piece = p; renderPieces(); saveDraft(); $("#dlgMissing").close(); toast("Pièce : " + p + ". Prends la photo."); }
@@ -1135,7 +1137,7 @@ async function fillFromPosition(){
    écrit par edl-photos-app/scripts/prepare-www.mjs) l'ouvre à la place de celle livrée dans l'APK. Hors réseau, la dernière
    version gardée continue de marcher. Les photos ne bougent pas (même stockage).
    On ne recharge jamais pendant une modification ou un envoi : les photos et le formulaire sont gardés sur le téléphone. */
-const APP_VERSION = "edl-photos-v22";  /* à changer en même temps que CACHE dans sw.js */
+const APP_VERSION = "edl-photos-v23";  /* à changer en même temps que CACHE dans sw.js */
 const LIVE_URL = "https://yakimoto22.github.io/apps-entreprise/edl-photos/";
 const vnum = v => parseInt(String(v).replace(/\D+/g, ""), 10) || 0;
 let updating = false;
