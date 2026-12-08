@@ -1015,6 +1015,27 @@ $("#dlgSettings").addEventListener("close", () => {
 
 let tt; function toast(m){ const t = $("#toast"); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 3200); }
 
+/* ---------- mise à jour automatique ----------
+   À chaque ouverture (ou retour dans l'appli), on regarde si une nouvelle version est en ligne.
+   Si oui, on recharge, sauf pendant une modification ou un envoi : les photos et le formulaire sont gardés sur le téléphone. */
+const APP_VERSION = "edl-photos-v17";  /* à changer en même temps que CACHE dans sw.js */
+let updating = false;
+async function checkUpdate(){
+  if(updating) return;
+  try{
+    const r = await fetch("sw.js?t=" + Date.now(), {cache:"no-store"}); if(!r.ok) return;
+    const m = (await r.text()).match(/CACHE = "([^"]+)"/);
+    if(!m || m[1]===APP_VERSION) return;
+    updating = true;
+    const reg = await navigator.serviceWorker.getRegistration(); if(reg) await reg.update().catch(() => {});
+    const tryReload = () => {
+      if(document.querySelector("dialog[open]") || drag){ setTimeout(tryReload, 3000); return; }
+      location.reload();
+    };
+    tryReload();
+  }catch(e){}
+}
+
 /* ---------- démarrage ---------- */
 FIELDS.concat(["autreNom"]).forEach(f => $("#"+f).addEventListener("input", () => { saveDraft(); if(f!=="autreNom") renderList(); }));
 $("#btnCam").onclick = () => $("#fileCam").click();
@@ -1060,7 +1081,11 @@ $("#btnNext").onclick = nextLogement;
   renderList();
   await purgeHistory(); renderHistory();
   if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-  if(!NATIVE && "serviceWorker" in navigator && location.protocol==="https:"){ navigator.serviceWorker.register("sw.js").catch(() => {}); }
+  if(!NATIVE && "serviceWorker" in navigator && location.protocol==="https:"){
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+    checkUpdate();
+    document.addEventListener("visibilitychange", () => { if(document.visibilityState==="visible") checkUpdate(); });
+  }
 })();
 </script>
 <!--APP-END-->
