@@ -63,15 +63,43 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .ph img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
 .ph .ttl{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.62);color:#fff;font-size:11px;padding:2px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ph .ink{position:absolute;bottom:4px;right:4px;font-size:13px;line-height:1}
-.ph.lift{opacity:.35}
-.ghost-ph{position:fixed;z-index:20;width:84px;height:84px;border-radius:10px;overflow:hidden;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.35);transform:translate(-50%,-125%) rotate(-4deg);border:2px solid var(--accent)}
-.ghost-ph img{width:100%;height:100%;object-fit:cover}
-.tray{position:fixed;left:0;right:0;top:0;z-index:15;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.15);
-  padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 10px max(12px,env(safe-area-inset-left,0px))}
-.tray p{margin:0 0 6px;font-size:13px;font-weight:600}
-.tray .chips button{padding:6px 10px;font-size:13px}
-.drop-on{outline:3px solid var(--accent)!important;outline-offset:2px;background:var(--accent)!important;color:var(--accent-ink)!important}
-.piece-group.drop-on{background:transparent!important;border-radius:10px}
+.ph{transition:transform .18s ease,box-shadow .18s ease}
+.ph.pressing{transform:scale(.94)}
+.ph.held{transform:scale(.96);box-shadow:0 0 0 3px var(--accent)}
+/* Fenêtres du bas : montent en douceur */
+dialog.sheet[open],dialog.menu[open]{animation:sheetUp .26s cubic-bezier(.2,.8,.2,1)}
+dialog.sheet[open]::backdrop,dialog.menu[open]::backdrop{animation:fadeIn .26s ease}
+dialog.menu:focus{outline:none}
+dialog.menu.closing{animation:sheetDown .18s ease-in forwards}
+dialog.menu.closing::backdrop{animation:fadeOut .18s ease-in forwards}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes sheetDown{from{transform:none}to{transform:translateY(100%)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes fadeOut{from{opacity:1}to{opacity:0}}
+@media (prefers-reduced-motion:reduce){dialog[open],dialog[open]::backdrop,dialog.closing,dialog.closing::backdrop,.ph{animation:none!important;transition:none!important}}
+/* Menu d'une photo (appui long) */
+dialog.menu{margin:auto auto 0;width:100%;max-width:520px;max-height:88vh;border-radius:18px 18px 0 0;border-bottom:0;
+  padding:8px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
+.pm-head{display:flex;gap:14px;align-items:center;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.pm-head img{width:72px;height:72px;border-radius:10px;object-fit:cover;flex:none;background:var(--chip)}
+.pm-head b{display:block;font-size:17px}
+.pm-head span{display:block;font-size:14px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+.pm-acts{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column}
+.pm-acts button{width:100%;justify-content:flex-start;gap:14px;min-height:58px;padding:0 6px;border:0;border-radius:10px;background:transparent;font-size:17px;font-weight:500;text-align:left}
+.pm-acts button:active{background:var(--bg)}
+.pm-acts button .ic{width:22px;height:22px;color:var(--muted);flex:none}
+.pm-acts button .go{margin-left:auto;transform:rotate(-90deg);width:18px;height:18px}
+.pm-acts button.danger,.pm-acts button.danger .ic{color:var(--accent)}
+.pm-acts button.danger.sure{background:var(--accent);color:var(--accent-ink);font-weight:600;padding:0 14px}
+.pm-acts button.danger.sure .ic{color:var(--accent-ink)}
+.pm-cancel{width:100%;margin-top:8px}
+.pm-view{animation:fadeIn .2s ease}
+.pm-top{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.pm-top h2{margin:0;font-size:18px}
+.pm-top .icon{width:44px;height:44px;padding:0}
+#pmPieces{max-height:min(52vh,460px);overflow-y:auto;margin-top:10px;padding:2px}
+#pmPieces .pk.cur{opacity:.45}
 dialog.edit{overflow:hidden;overscroll-behavior:contain;touch-action:none;width:100%;max-width:100%;height:100%;max-height:100%;margin:0;border:0;border-radius:0;padding:0;background:#111113;color:#fff}
 .edit-in{height:100%;display:flex;flex-direction:column;
   padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));gap:8px}
@@ -274,7 +302,7 @@ details.alt summary{font-size:15px;line-height:1.5;padding:4px 0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head><body><!--BODY-->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4z"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-rotate" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4z"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-rotate" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/></symbol><symbol id="i-move" viewBox="0 0 24 24"><path d="M5 9h14l-4-4"/><path d="M19 15H5l4 4"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></symbol></svg>
 <main>
   <header class="top">
     <h1><img class="logo" src="logo.png" alt="Proxiserve" width="140" height="34"><span class="app">EDL Photos</span></h1>
@@ -313,7 +341,7 @@ details.alt summary{font-size:15px;line-height:1.5;padding:4px 0}
     <input type="file" id="fileCam" accept="image/*" capture="environment" hidden>
     <input type="file" id="fileGal" accept="image/*" multiple hidden>
     <div id="list"></div>
-    <p class="hint" id="phHint" hidden>Touche une photo pour l'annoter ou la refaire. Appui long pour la déplacer dans une autre pièce.</p>
+    <p class="hint" id="phHint" hidden>Touche une photo pour l'annoter. Appui long : modifier, déplacer ou supprimer.</p>
   </section>
 
   <section class="card" aria-labelledby="hHist" id="histCard" hidden>
@@ -510,7 +538,24 @@ details.alt summary{font-size:15px;line-height:1.5;padding:4px 0}
   </div>
 </dialog>
 <input type="file" id="fileRedo" accept="image/*" capture="environment" hidden>
-<div class="tray" id="tray" hidden><p>Lâche la photo sur une pièce</p><div class="chips" id="trayChips"></div></div>
+<dialog id="dlgPhoto" class="menu" aria-label="Photo" tabindex="-1">
+  <div class="grab" aria-hidden="true"></div>
+  <div class="pm-view" id="pmMain">
+    <div class="pm-head"><img id="pmImg" alt=""><div><b id="pmTitle"></b><span id="pmSub"></span></div></div>
+    <ul class="pm-acts">
+      <li><button type="button" id="pmEdit"><svg class="ic" aria-hidden="true"><use href="#i-pencil"/></svg>Modifier<svg class="ic go" aria-hidden="true"><use href="#i-chevron"/></svg></button></li>
+      <li><button type="button" id="pmMove"><svg class="ic" aria-hidden="true"><use href="#i-move"/></svg>Déplacer vers une autre pièce<svg class="ic go" aria-hidden="true"><use href="#i-chevron"/></svg></button></li>
+      <li><button type="button" id="pmDel" class="danger"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg><span>Supprimer</span></button></li>
+    </ul>
+    <button type="button" class="big pm-cancel" id="pmCancel">Annuler</button>
+  </div>
+  <div class="pm-view" id="pmMoveView" hidden>
+    <div class="pm-top"><button type="button" class="ghost icon" id="pmBack" aria-label="Retour"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button><h2>Déplacer vers…</h2></div>
+    <div class="search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+      <input type="search" id="pmSearch" placeholder="Rechercher une pièce…" autocomplete="off" enterkeyhint="done" aria-label="Rechercher une pièce"></div>
+    <div class="pgrid" id="pmPieces"></div>
+  </div>
+</dialog>
 
 <div class="toast" id="toast" hidden></div>
 
@@ -863,7 +908,7 @@ function renderList(){
         d.append(im, n, del);
         if(x.p.title){ const t = document.createElement("span"); t.className = "ttl"; t.textContent = x.p.title; d.appendChild(t); }
         d.addEventListener("pointerdown", e => pressStart(e, x.p, d));
-        d.addEventListener("contextmenu", e => e.preventDefault());
+        d.addEventListener("contextmenu", e => { e.preventDefault(); if(e.pointerType!=="touch" && !press && !$("#dlgPhoto").open) openPhotoMenu(x.p, d); });
         d.addEventListener("keydown", e => { if(e.key==="Enter" || e.key===" "){ e.preventDefault(); openEditor(x.p); } });
         grid.appendChild(d);
       });
@@ -880,68 +925,82 @@ function renderList(){
  
 }
 
-/* ---------- glisser une photo vers une autre pièce (appui long) ---------- */
-let press = null, drag = null;
+/* ---------- appui long sur une photo : menu Modifier / Déplacer / Supprimer ---------- */
+let press = null;
+const HOLD = 450;
 function pressStart(e, p, el){
-  if(e.button > 0 || drag) return;
-  press = {p, el, x:e.clientX, y:e.clientY, id:e.pointerId,
-    timer: setTimeout(() => startDrag(e.clientX, e.clientY), e.pointerType==="mouse" ? 350 : 420)};
+  if(e.button > 0) return;
+  el.classList.add("pressing");
+  press = {p, el, x:e.clientX, y:e.clientY, id:e.pointerId, timer: setTimeout(() => {
+    el.classList.remove("pressing"); press = null;
+    if(navigator.vibrate) try{ navigator.vibrate(12); }catch(_){}
+    openPhotoMenu(p, el);
+  }, HOLD)};
 }
+function pressStop(){ if(press){ clearTimeout(press.timer); press.el.classList.remove("pressing"); press = null; } }
 function allPieces(){
   const names = allNames().filter(pc => pc!=="Autre");
   const extra = state.photos.map(p => p.piece).filter(pc => !names.includes(pc));
   return names.concat([...new Set(extra)]);
 }
-function startDrag(x, y){
-  if(!press) return;
-  const {p, el} = press; press.timer = null;
-  drag = {p, el, x, y, target:null};
-  el.classList.add("lift");
-  const g = document.createElement("div"); g.className = "ghost-ph";
-  const im = document.createElement("img"); im.src = p.url; im.alt = ""; g.appendChild(im);
-  document.body.appendChild(g); drag.ghost = g;
-  const tc = $("#trayChips"); tc.textContent = "";
-  allPieces().forEach(pc => { const b = document.createElement("button"); b.type = "button"; b.textContent = pc; b.dataset.drop = pc;
-    if(pc===p.piece) b.disabled = true; tc.appendChild(b); });
-  $("#tray").hidden = false;
-  if(navigator.vibrate) try{ navigator.vibrate(15); }catch(_){}
-  moveDrag(x, y); autoScroll();
+let pm = null;  /* photo dont le menu est ouvert */
+function openPhotoMenu(p, el){
+  const same = state.photos.filter(x => x.piece===p.piece), k = same.indexOf(p) + 1;
+  pm = {p, el}; el && el.classList.add("held");
+  $("#pmImg").src = p.url;
+  $("#pmTitle").textContent = p.piece + " " + String(k).padStart(2,"0");
+  $("#pmSub").textContent = (p.title ? p.title + " · " : "") + new Date(p.t).toLocaleString("fr-FR", {weekday:"short", day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"});
+  resetDel(); $("#pmMain").hidden = false; $("#pmMoveView").hidden = true;
+  const d = $("#dlgPhoto"); d.classList.remove("closing"); d.showModal(); d.focus();
 }
-function moveDrag(x, y){
-  drag.x = x; drag.y = y;
-  drag.ghost.style.left = x + "px"; drag.ghost.style.top = y + "px";
-  const under = document.elementFromPoint(x, y);
-  let t = under && under.closest("[data-drop]");
-  if(t && (t.disabled || t.dataset.drop===drag.p.piece)) t = null;
-  if(t !== drag.target){ drag.target && drag.target.classList.remove("drop-on"); t && t.classList.add("drop-on"); drag.target = t; }
+/* Fermeture animée (le menu redescend) */
+function closePhotoMenu(then){
+  const d = $("#dlgPhoto"); if(!d.open){ then && then(); return; }
+  const done = () => { d.classList.remove("closing"); d.close(); then && then(); };
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches){ done(); return; }
+  d.classList.add("closing"); setTimeout(done, 170);
 }
-function autoScroll(){
-  if(!drag) return;
-  const trayH = $("#tray").offsetHeight, edge = 70;
-  if(drag.y < trayH + edge && drag.y > trayH) window.scrollBy(0, -10);
-  else if(drag.y > innerHeight - edge - 70) window.scrollBy(0, 10);
-  requestAnimationFrame(autoScroll);
+$("#dlgPhoto").addEventListener("close", () => { if(pm && pm.el) pm.el.classList.remove("held"); pm = null; resetDel(); });
+$("#dlgPhoto").addEventListener("cancel", e => { e.preventDefault(); closePhotoMenu(); });
+let delTimer;
+function resetDel(){ clearTimeout(delTimer); const b = $("#pmDel"); b.classList.remove("sure"); b.querySelector("span").textContent = "Supprimer"; }
+$("#pmEdit").onclick = () => { const p = pm.p; closePhotoMenu(() => openEditor(p)); };
+$("#pmCancel").onclick = () => closePhotoMenu();
+/* Supprimer : deux appuis, pour ne pas perdre une photo par erreur */
+$("#pmDel").onclick = () => {
+  const b = $("#pmDel");
+  if(!b.classList.contains("sure")){ b.classList.add("sure"); b.querySelector("span").textContent = "Toucher encore pour supprimer"; delTimer = setTimeout(resetDel, 3500); return; }
+  const p = pm.p; closePhotoMenu(() => { removePhoto(p.id); toast("Photo supprimée"); });
+};
+function renderMovePieces(){
+  const q = $("#pmSearch").value.trim(), box = $("#pmPieces"); box.textContent = "";
+  const cnt = {}; state.photos.forEach(x => cnt[x.piece] = (cnt[x.piece]||0) + 1);
+  allPieces().filter(pc => pieceMatches(pc, q)).forEach(pc => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "pk" + (pc===pm.p.piece ? " cur" : "");
+    b.append(pc); if(cnt[pc]){ const c = document.createElement("span"); c.className = "cnt"; c.textContent = cnt[pc]; b.appendChild(c); }
+    if(pc===pm.p.piece) b.disabled = true; else b.onclick = () => movePhoto(pc);
+    box.appendChild(b);
+  });
+  if(!box.children.length){ const e = document.createElement("p"); e.className = "hint"; e.textContent = "Aucune pièce ne correspond."; box.appendChild(e); }
 }
-async function endDrag(cancel){
-  const d = drag; drag = null;
-  d.ghost.remove(); d.el.classList.remove("lift"); $("#tray").hidden = true;
-  d.target && d.target.classList.remove("drop-on");
-  if(cancel || !d.target) return;
-  const to = d.target.dataset.drop, p = d.p;
-  p.piece = to; p.o = nextO(); sortPhotos();
-  await compose(p); savePhoto(p); renderList();
-  toast("Photo déplacée dans « " + to + " »");
+$("#pmMove").onclick = () => { $("#pmSearch").value = ""; renderMovePieces(); $("#pmMain").hidden = true; $("#pmMoveView").hidden = false; $("#pmPieces").scrollTop = 0; };
+$("#pmBack").onclick = () => { $("#pmMoveView").hidden = true; $("#pmMain").hidden = false; };
+$("#pmSearch").addEventListener("input", renderMovePieces);
+async function movePhoto(to){
+  const p = pm.p;
+  closePhotoMenu(async () => {
+    p.piece = to; p.o = nextO(); sortPhotos();
+    await compose(p); savePhoto(p); renderList();
+    toast("Photo déplacée dans « " + to + " »");
+  });
 }
 document.addEventListener("pointermove", e => {
-  if(drag){ e.preventDefault(); moveDrag(e.clientX, e.clientY); return; }
-  if(press && e.pointerId===press.id && Math.hypot(e.clientX-press.x, e.clientY-press.y) > 10){ clearTimeout(press.timer); press = null; }
-}, {passive:false});
-document.addEventListener("touchmove", e => { if(drag) e.preventDefault(); }, {passive:false});
-document.addEventListener("pointerup", e => {
-  if(drag){ endDrag(false); press = null; return; }
-  if(press && e.pointerId===press.id){ clearTimeout(press.timer); const p = press.p; press = null; openEditor(p); }
+  if(press && e.pointerId===press.id && Math.hypot(e.clientX-press.x, e.clientY-press.y) > 10) pressStop();
 });
-document.addEventListener("pointercancel", () => { if(press){ clearTimeout(press.timer); press = null; } if(drag) endDrag(true); });
+document.addEventListener("pointerup", e => {
+  if(press && e.pointerId===press.id){ const p = press.p; pressStop(); openEditor(p); }
+});
+document.addEventListener("pointercancel", pressStop);
 document.addEventListener("dragstart", e => { if(e.target.closest && e.target.closest(".ph")) e.preventDefault(); });
 
 /* ---------- modifier une photo : crayon, titre, refaire ---------- */
@@ -1492,13 +1551,13 @@ async function fillFromPosition(){
    écrit par edl-photos-app/scripts/prepare-www.mjs) l'ouvre à la place de celle livrée dans l'APK. Hors réseau, la dernière
    version gardée continue de marcher. Les photos ne bougent pas (même stockage).
    On ne recharge jamais pendant une modification ou un envoi : les photos et le formulaire sont gardés sur le téléphone. */
-const APP_VERSION = "edl-photos-v33";  /* à changer en même temps que CACHE dans sw.js */
+const APP_VERSION = "edl-photos-v34";  /* à changer en même temps que CACHE dans sw.js */
 const LIVE_URL = "https://yakimoto22.github.io/apps-entreprise/edl-photos/";
 const vnum = v => parseInt(String(v).replace(/\D+/g, ""), 10) || 0;
 let updating = false;
 function reloadWhenIdle(go){
   const tryIt = () => {
-    if(document.querySelector("dialog[open]") || drag){ setTimeout(tryIt, 3000); return; }
+    if(document.querySelector("dialog[open]") || press){ setTimeout(tryIt, 3000); return; }
     go();
   };
   tryIt();
@@ -1600,7 +1659,7 @@ document.querySelectorAll("dialog:not(#dlgTech):not(#dlgEdit)").forEach(d => {
     return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
   let downOut = false;
   d.addEventListener("pointerdown", e => { downOut = e.target === d && out(e); });
-  d.addEventListener("click", e => { if(downOut && e.target === d && out(e)) d.close(); downOut = false; });
+  d.addEventListener("click", e => { if(downOut && e.target === d && out(e)){ if(d.id==="dlgPhoto") closePhotoMenu(); else d.close(); } downOut = false; });
 });
 $("#formTech").addEventListener("submit", e => {
   e.preventDefault();
