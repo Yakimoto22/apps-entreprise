@@ -67,16 +67,15 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .ph.pressing{transform:scale(.94)}
 .ph.held{transform:scale(.96);box-shadow:0 0 0 3px var(--accent)}
 /* Fenêtres du bas : montent en douceur */
-dialog.sheet[open],dialog.menu[open]{animation:sheetUp .26s cubic-bezier(.2,.8,.2,1)}
+dialog.sheet[open],dialog.menu[open]{animation:sheetUp .38s var(--spring)}
 dialog.sheet[open]::backdrop,dialog.menu[open]::backdrop{animation:fadeIn .26s ease}
 dialog.menu:focus{outline:none}
-dialog.menu.closing{animation:sheetDown .18s ease-in forwards}
-dialog.menu.closing::backdrop{animation:fadeOut .18s ease-in forwards}
+dialog.menu.closing,dialog.sheet.closing{animation:sheetDown .22s cubic-bezier(.4,0,1,1) forwards}
+dialog.menu.closing::backdrop,dialog.sheet.closing::backdrop{animation:fadeOut .22s ease-in forwards}
 @keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
 @keyframes sheetDown{from{transform:none}to{transform:translateY(100%)}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @keyframes fadeOut{from{opacity:1}to{opacity:0}}
-@media (prefers-reduced-motion:reduce){dialog[open],dialog[open]::backdrop,dialog.closing,dialog.closing::backdrop,.ph{animation:none!important;transition:none!important}}
 /* Menu d'une photo (appui long) */
 dialog.menu{margin:auto auto 0;width:100%;max-width:520px;max-height:88vh;border-radius:18px 18px 0 0;border-bottom:0;
   padding:8px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
@@ -134,6 +133,35 @@ body.lock{overflow:hidden;position:fixed;left:0;right:0}
   padding:10px 14px;border-radius:10px;font-size:14px;max-width:calc(100% - 32px);z-index:9;box-shadow:0 6px 24px rgba(0,0,0,.25)}
 dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:16px;width:min(560px,calc(100% - 24px))}
 dialog::backdrop{background:rgba(10,15,30,.55)}
+/* ---------- Animations (façon iPhone : douces, jamais brusques) ---------- */
+:root{--spring:cubic-bezier(.32,.72,0,1);--ease-out:cubic-bezier(.2,.8,.2,1)}
+dialog[open]{animation:popIn .32s var(--spring)}
+dialog[open]::backdrop{animation:fadeIn .28s ease}
+dialog.closing{animation:popOut .18s ease-in forwards}
+dialog.closing::backdrop{animation:fadeOut .2s ease-in forwards}
+dialog.edit[open]{animation:fadeZoom .28s var(--ease-out)}
+dialog.edit.closing{animation:fadeOut .18s ease-in forwards}
+@keyframes popIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+@keyframes popOut{from{opacity:1;transform:none}to{opacity:0;transform:scale(.96)}}
+@keyframes fadeZoom{from{opacity:0;transform:scale(1.03)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes tileIn{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:none}}
+/* boutons : léger enfoncement au toucher */
+button{transition:transform .16s var(--ease-out),background-color .2s ease,color .2s ease,border-color .2s ease,box-shadow .2s ease,opacity .2s ease;-webkit-tap-highlight-color:transparent}
+button:active:not(:disabled){transform:scale(.965)}
+.pkw .rm:active:not(:disabled){transform:translateY(-50%) scale(.88)}
+.pm-acts button:active:not(:disabled){transform:none}
+input,select,textarea{transition:border-color .2s ease,box-shadow .2s ease,background-color .2s ease}
+/* blocs qui apparaissent */
+#logForm:not([hidden]),#logView:not([hidden]),#histCard:not([hidden]),#phHint:not([hidden]),#addForm:not([hidden]),#noPiece:not([hidden]),
+#recapMiss:not([hidden]),#splitNote:not([hidden]),#autreRow:not([hidden]),#pmMain:not([hidden]),#pmMoveView:not([hidden]){animation:rise .3s var(--ease-out)}
+/* photos : arrivée, départ */
+.ph.enter{animation:tileIn .34s var(--spring) both}
+.ph.leave{transition:transform .2s ease-in,opacity .2s ease-in;transform:scale(.8);opacity:0;pointer-events:none}
+/* message en bas */
+.toast{transition:opacity .25s ease,transform .3s var(--spring)}
+.toast:not(.show){opacity:0;transform:translateX(-50%) translateY(14px) scale(.97)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after,dialog::backdrop{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 dialog .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 /* Deux choix : côte à côte, même largeur, même sur un petit écran. */
 dialog .acts.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -876,12 +904,15 @@ async function addFiles(list){
   renderList(); if(ok) toast(ok + (ok>1 ? " photos ajoutées" : " photo ajoutée") + " · " + piece);
 }
 function removePhoto(id){
+  const el = document.querySelector('.ph[data-id="' + id + '"]');
+  if(el && !el.classList.contains("leave")){ el.classList.add("leave"); setTimeout(() => removePhoto(id), 200); return; }
   const i = state.photos.findIndex(p => p.id===id); if(i<0) return;
   URL.revokeObjectURL(state.photos[i].url); state.photos.splice(i,1);
   idb("readwrite", st => st.delete(id)); renderList();
 }
 function fmt(b){ return b>1048576 ? (b/1048576).toFixed(1).replace(".",",")+" Mo" : Math.max(1,Math.round(b/1024))+" Ko"; }
 function totalSize(){ return state.photos.reduce((s,p) => s+p.blob.size, 0); }
+let seen = new Map();  /* photos déjà affichées (et leur pièce) : seules les nouvelles apparaissent en douceur */
 function renderList(){
   const box = $("#list"); box.textContent = "";
   if(!state.photos.length){
@@ -891,6 +922,7 @@ function renderList(){
     const files = photoFiles(); const groups = {};
     files.forEach(x => (groups[x.p.piece] = groups[x.p.piece] || []).push(x));
     const wrap = document.createElement("div"); wrap.style.cssText = "display:flex;flex-direction:column;gap:14px";
+    let nEnter = 0;
     Object.keys(groups).forEach(piece => {
       const gdiv = document.createElement("div"); gdiv.className = "piece-group"; gdiv.dataset.drop = piece;
       const h = document.createElement("h3"); h.textContent = piece;
@@ -898,7 +930,8 @@ function renderList(){
       h.appendChild(sm); gdiv.appendChild(h);
       const grid = document.createElement("div"); grid.className = "grid";
       groups[piece].forEach((x,i) => {
-        const d = document.createElement("div"); d.className = "ph"; d.tabIndex = 0; d.setAttribute("role","button");
+        const d = document.createElement("div"); d.className = "ph"; d.tabIndex = 0; d.setAttribute("role","button"); d.dataset.id = x.p.id;
+        if(seen.get(x.p.id) !== piece){ d.classList.add("enter"); d.style.animationDelay = Math.min(nEnter++, 8)*30 + "ms"; }
         d.setAttribute("aria-label", piece + " " + (i+1) + (x.p.title ? ", " + x.p.title : "") + " : toucher pour modifier");
         const im = document.createElement("img"); im.src = x.p.url; im.alt = piece + " " + (i+1); im.loading = "lazy";
         const n = document.createElement("span"); n.className = "n"; n.textContent = String(i+1).padStart(2,"0");
@@ -916,6 +949,7 @@ function renderList(){
     });
     box.appendChild(wrap);
   }
+  seen = new Map(state.photos.map(p => [p.id, p.piece]));
   const c = state.photos.length;
   const s = totalSize();
   $("#phCount").textContent = c ? c + (c>1 ? " photos" : " photo") + " · " + fmt(s) + (s>20*1048576 ? " · trop lourd pour un mail" : "") : "";
@@ -956,12 +990,10 @@ function openPhotoMenu(p, el){
 /* Fermeture animée (le menu redescend) */
 function closePhotoMenu(then){
   const d = $("#dlgPhoto"); if(!d.open){ then && then(); return; }
-  const done = () => { d.classList.remove("closing"); d.close(); then && then(); };
-  if(matchMedia("(prefers-reduced-motion:reduce)").matches){ done(); return; }
-  d.classList.add("closing"); setTimeout(done, 170);
+  if(then) d.addEventListener("close", () => then(), {once:true});
+  d.close();
 }
 $("#dlgPhoto").addEventListener("close", () => { if(pm && pm.el) pm.el.classList.remove("held"); pm = null; resetDel(); });
-$("#dlgPhoto").addEventListener("cancel", e => { e.preventDefault(); closePhotoMenu(); });
 let delTimer;
 function resetDel(){ clearTimeout(delTimer); const b = $("#pmDel"); b.classList.remove("sure"); b.querySelector("span").textContent = "Supprimer"; }
 $("#pmEdit").onclick = () => { const p = pm.p; closePhotoMenu(() => openEditor(p)); };
@@ -1493,7 +1525,12 @@ $("#dlgSettings").addEventListener("close", () => {
   LS.set("must", [...document.querySelectorAll("#mustList input:checked")].map(c => c.value));
 });
 
-let tt; function toast(m){ const t = $("#toast"); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, Math.max(3200, m.length*55)); }
+let tt, tt2; function toast(m){
+  const t = $("#toast"); clearTimeout(tt); clearTimeout(tt2);
+  if(!t.hidden && t.classList.contains("show")){ t.classList.remove("show"); tt2 = setTimeout(() => { t.textContent = m; t.classList.add("show"); }, 120); }
+  else { t.textContent = m; t.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add("show"))); }
+  tt = setTimeout(() => { t.classList.remove("show"); tt2 = setTimeout(() => t.hidden = true, 300); }, Math.max(3200, m.length*55));
+}
 
 /* ---------- adresse d'après la position du téléphone ----------
    Le GPS donne des coordonnées ; la Base Adresse Nationale (service public, gratuit) donne l'adresse la plus proche.
@@ -1551,7 +1588,7 @@ async function fillFromPosition(){
    écrit par edl-photos-app/scripts/prepare-www.mjs) l'ouvre à la place de celle livrée dans l'APK. Hors réseau, la dernière
    version gardée continue de marcher. Les photos ne bougent pas (même stockage).
    On ne recharge jamais pendant une modification ou un envoi : les photos et le formulaire sont gardés sur le téléphone. */
-const APP_VERSION = "edl-photos-v34";  /* à changer en même temps que CACHE dans sw.js */
+const APP_VERSION = "edl-photos-v35";  /* à changer en même temps que CACHE dans sw.js */
 const LIVE_URL = "https://yakimoto22.github.io/apps-entreprise/edl-photos/";
 const vnum = v => parseInt(String(v).replace(/\D+/g, ""), 10) || 0;
 let updating = false;
@@ -1659,7 +1696,7 @@ document.querySelectorAll("dialog:not(#dlgTech):not(#dlgEdit)").forEach(d => {
     return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
   let downOut = false;
   d.addEventListener("pointerdown", e => { downOut = e.target === d && out(e); });
-  d.addEventListener("click", e => { if(downOut && e.target === d && out(e)){ if(d.id==="dlgPhoto") closePhotoMenu(); else d.close(); } downOut = false; });
+  d.addEventListener("click", e => { if(downOut && e.target === d && out(e)) d.close(); downOut = false; });
 });
 $("#formTech").addEventListener("submit", e => {
   e.preventDefault();
@@ -1701,6 +1738,30 @@ $("#btnNext").onclick = nextLogement;
     checkUpdate();
     document.addEventListener("visibilitychange", () => { if(document.visibilityState==="visible") checkUpdate(); });
   }
+})();
+
+/* ---------- Fenêtres : ouverture et fermeture animées ---------- */
+(() => {
+  const D = HTMLDialogElement.prototype, nClose = D.close, nShow = D.showModal;
+  const still = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
+  D.close = function(v){
+    if(!this.open || this.classList.contains("closing")) return;
+    if(still()){ nClose.call(this, v); return; }
+    this.classList.add("closing");
+    const end = () => { clearTimeout(this._cl); this.removeEventListener("animationend", onEnd);
+      if(this.classList.contains("closing")){ this.classList.remove("closing"); nClose.call(this, v); } };
+    const onEnd = e => { if(e.target === this) end(); };
+    this.addEventListener("animationend", onEnd); this._cl = setTimeout(end, 320);
+  };
+  D.showModal = function(){
+    if(this.classList.contains("closing")){ clearTimeout(this._cl); this.classList.remove("closing"); if(this.open) return; }
+    nShow.call(this);
+  };
+  /* formulaires « method=dialog » (Réglages) : même fermeture douce */
+  document.querySelectorAll('dialog form[method="dialog"]').forEach(f => f.addEventListener("submit", e => {
+    if(e.defaultPrevented) return; e.preventDefault(); f.closest("dialog").close(e.submitter ? e.submitter.value : ""); }));
+  /* Échap / geste retour : même fermeture douce */
+  document.querySelectorAll("dialog").forEach(d => d.addEventListener("cancel", e => { if(!e.defaultPrevented){ e.preventDefault(); d.close(); } }));
 })();
 </script>
 <!--APP-END-->
