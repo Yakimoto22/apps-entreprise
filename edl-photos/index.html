@@ -1455,7 +1455,7 @@ async function fillFromPosition(){
    écrit par edl-photos-app/scripts/prepare-www.mjs) l'ouvre à la place de celle livrée dans l'APK. Hors réseau, la dernière
    version gardée continue de marcher. Les photos ne bougent pas (même stockage).
    On ne recharge jamais pendant une modification ou un envoi : les photos et le formulaire sont gardés sur le téléphone. */
-const APP_VERSION = "edl-photos-v31";  /* à changer en même temps que CACHE dans sw.js */
+const APP_VERSION = "edl-photos-v32";  /* à changer en même temps que CACHE dans sw.js */
 const LIVE_URL = "https://yakimoto22.github.io/apps-entreprise/edl-photos/";
 const vnum = v => parseInt(String(v).replace(/\D+/g, ""), 10) || 0;
 let updating = false;
@@ -1555,6 +1555,15 @@ $("#btnChefCancel").onclick = () => $("#dlgChef").close();
 let afterTech = null;  /* envoi à reprendre une fois le nom donné */
 function askTech(then){ afterTech = then || null; $("#techFirst").value = ""; $("#dlgTech").showModal(); }
 $("#dlgTech").addEventListener("cancel", e => e.preventDefault());  /* le nom est obligatoire */
+/* Toucher à côté d'une fenêtre la ferme (sauf le nom obligatoire et l'éditeur, pour ne pas perdre un dessin).
+   Il faut que l'appui commence ET finisse dehors : sélectionner du texte en glissant ne ferme rien. */
+document.querySelectorAll("dialog:not(#dlgTech):not(#dlgEdit)").forEach(d => {
+  const out = e => { const r = d.getBoundingClientRect();
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
+  let downOut = false;
+  d.addEventListener("pointerdown", e => { downOut = e.target === d && out(e); });
+  d.addEventListener("click", e => { if(downOut && e.target === d && out(e)) d.close(); downOut = false; });
+});
 $("#formTech").addEventListener("submit", e => {
   e.preventDefault();
   const v = clean($("#techFirst").value);
