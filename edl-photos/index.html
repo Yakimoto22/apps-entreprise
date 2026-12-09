@@ -161,6 +161,19 @@ body.lock{overflow:hidden;position:fixed;left:0;right:0}
   padding:10px 14px;border-radius:10px;font-size:14px;max-width:calc(100% - 32px);z-index:9;box-shadow:0 6px 24px rgba(0,0,0,.25)}
 dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:16px;width:min(560px,calc(100% - 24px))}
 dialog::backdrop{background:rgba(10,15,30,.55)}
+/* Tirer pour actualiser */
+html{overscroll-behavior-y:none}
+.ptr{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:50%;z-index:30;width:40px;height:40px;border-radius:50%;
+  background:var(--card);border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;
+  transform:translate(-50%,-56px);opacity:0;pointer-events:none;color:var(--muted)}
+.ptr svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.ptr svg circle{stroke-dasharray:63;stroke-dashoffset:63;transform:rotate(-90deg);transform-origin:center}
+.ptr svg path{opacity:0}
+.ptr.ready{color:var(--accent)}
+.ptr.back{transition:transform .3s var(--spring),opacity .3s ease}
+.ptr.spin svg{animation:ptrSpin .8s linear infinite}
+.ptr.spin svg circle{stroke-dashoffset:44!important}
+@keyframes ptrSpin{to{transform:rotate(360deg)}}
 /* ---------- Animations (façon iPhone : douces, jamais brusques) ---------- */
 :root{--spring:cubic-bezier(.32,.72,0,1);--ease-out:cubic-bezier(.2,.8,.2,1)}
 dialog[open]{animation:popIn .32s var(--spring)}
@@ -602,6 +615,7 @@ details.alt summary{font-size:15px;line-height:1.5;padding:4px 0}
 </dialog>
 
 <div class="toast" id="toast" hidden></div>
+<div class="ptr" id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 7v5l3 2"/></svg></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -1634,7 +1648,7 @@ async function fillFromPosition(){
    écrit par edl-photos-app/scripts/prepare-www.mjs) l'ouvre à la place de celle livrée dans l'APK. Hors réseau, la dernière
    version gardée continue de marcher. Les photos ne bougent pas (même stockage).
    On ne recharge jamais pendant une modification ou un envoi : les photos et le formulaire sont gardés sur le téléphone. */
-const APP_VERSION = "edl-photos-v44";  /* à changer en même temps que CACHE dans sw.js */
+const APP_VERSION = "edl-photos-v45";  /* à changer en même temps que CACHE dans sw.js */
 const LIVE_URL = "https://yakimoto22.github.io/apps-entreprise/edl-photos/";
 const vnum = v => parseInt(String(v).replace(/\D+/g, ""), 10) || 0;
 let updating = false;
@@ -1651,30 +1665,68 @@ function nativeHtml(h){
           .replace("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js", "vendor/jspdf.umd.min.js")
           .replace('<link rel="manifest" href="manifest.webmanifest">\n', "");
 }
-async function checkUpdate(){
-  if(updating) return;
+/* force : appelé par « tirer pour actualiser », recharge tout de suite. Renvoie true si une nouvelle version s'installe. */
+async function checkUpdate(force){
+  if(updating) return false;
+  const get = (u) => { const c = new AbortController(); const t = setTimeout(() => c.abort(), 8000);
+    return fetch(u, {cache:"no-store", signal:c.signal}).finally(() => clearTimeout(t)); };
   try{
     const base = NATIVE ? LIVE_URL : "";
-    const r = await fetch(base + "sw.js?t=" + Date.now(), {cache:"no-store"}); if(!r.ok) return;
+    const r = await get(base + "sw.js?t=" + Date.now()); if(!r.ok) return false;
     const m = (await r.text()).match(/CACHE = "([^"]+)"/);
-    if(!m || vnum(m[1]) <= vnum(APP_VERSION)) return;
-    if(NATIVE && localStorage.getItem("edl.live.bad") === m[1]) return;  /* cette version a déjà planté sur ce téléphone */
+    if(!m || vnum(m[1]) <= vnum(APP_VERSION)) return false;
+    if(NATIVE && localStorage.getItem("edl.live.bad") === m[1]) return false;  /* cette version a déjà planté sur ce téléphone */
     if(NATIVE){
-      const hr = await fetch(LIVE_URL + "index.html?t=" + Date.now(), {cache:"no-store"}); if(!hr.ok) return;
+      const hr = await get(LIVE_URL + "index.html?t=" + Date.now()); if(!hr.ok) return false;
       const h = await hr.text();
-      if(!h.includes('APP_VERSION = "' + m[1] + '"') || !h.includes("<!--APP-END-->")) return;  /* fichier incomplet : on attend */
+      if(!h.includes('APP_VERSION = "' + m[1] + '"') || !h.includes("<!--APP-END-->")) return false;  /* fichier incomplet : on attend */
       localStorage.setItem("edl.live.html", nativeHtml(h));
       localStorage.setItem("edl.live.v", m[1]);
       localStorage.removeItem("edl.live.boot");
       updating = true;
-      reloadWhenIdle(() => location.replace("index.html"));
-      return;
+      if(force) location.replace("index.html"); else reloadWhenIdle(() => location.replace("index.html"));
+      return true;
     }
     updating = true;
-    const reg = await navigator.serviceWorker.getRegistration(); if(reg) await reg.update().catch(() => {});
-    reloadWhenIdle(() => location.reload());
-  }catch(e){}
+    const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if(reg) await reg.update().catch(() => {});
+    if(force) location.reload(); else reloadWhenIdle(() => location.reload());
+    return true;
+  }catch(e){ return false; }
 }
+
+/* ---------- Tirer vers le bas pour actualiser (haut de la page) ---------- */
+(() => {
+  const ind = $("#ptr"), TH = 78, MAX = 130;
+  let y0 = null, dy = 0, busy = false;
+  const can = () => !busy && window.scrollY <= 0 && !document.querySelector("dialog[open]");
+  function draw(){
+    const k = Math.min(dy / TH, 1);
+    ind.style.transform = "translate(-50%," + (Math.min(dy, MAX) * .6 - 56) + "px) rotate(" + (dy * 2.4) + "deg)";
+    ind.style.opacity = Math.min(1, dy / 40);
+    ind.classList.toggle("ready", dy >= TH);
+    ind.querySelector("circle").style.strokeDashoffset = 63 * (1 - k);
+  }
+  function reset(){ ind.classList.add("back"); dy = 0; draw(); setTimeout(() => ind.classList.remove("back"), 320); }
+  document.addEventListener("touchstart", e => { y0 = can() && e.touches.length === 1 ? e.touches[0].clientY : null; dy = 0; }, {passive:true});
+  document.addEventListener("touchmove", e => {
+    if(y0 === null) return;
+    const raw = e.touches[0].clientY - y0;
+    if(raw <= 0 || window.scrollY > 0){ if(dy){ dy = 0; draw(); } return; }
+    e.preventDefault();
+    dy = raw < TH ? raw : TH + (raw - TH) * .4;  /* résiste après le seuil */
+    draw();
+  }, {passive:false});
+  document.addEventListener("touchend", async () => {
+    if(y0 === null) return; y0 = null;
+    if(dy < TH){ reset(); return; }
+    busy = true; if(navigator.vibrate) try{ navigator.vibrate(10); }catch(_){}
+    ind.classList.add("back", "spin");
+    dy = TH; draw(); ind.style.transform = "translate(-50%,12px)";
+    try{ saveDraft(); }catch(_){}
+    const found = await checkUpdate(true);
+    if(!found){ toast("Actualisation…"); setTimeout(() => location.reload(), 600); }
+  });
+})();
 
 /* ---------- démarrage ---------- */
 FIELDS.concat(["autreNom"]).forEach(f => $("#"+f).addEventListener("input", () => { saveDraft(); if(f!=="autreNom") renderList(); else $("#pieceCur").textContent = pieceName(); }));
