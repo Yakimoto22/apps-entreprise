@@ -1018,7 +1018,8 @@ let logoCache;
 async function logoData(){
   if(logoCache !== undefined) return logoCache;
   try{
-    const r = await fetch("logo.png"); if(!r.ok) throw 0;
+    const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 3000);
+    const r = await fetch("logo.png", {signal: ctl.signal}).finally(() => clearTimeout(tm)); if(!r.ok) throw 0;
     const b = await r.blob(); const {img, url} = await loadImage(b); URL.revokeObjectURL(url);
     logoCache = {data: new Uint8Array(await b.arrayBuffer()), r: img.naturalWidth/img.naturalHeight};
   }catch(e){ logoCache = null; }
@@ -1080,11 +1081,16 @@ async function buildPdf(){
   for(let i=0; i<files.length; i++){
     if(i % 4 === 0){ doc.addPage(); head(); foot(2 + i/4); }
     const x = files[i], k = i % 4, cx = M + (k%2)*(cw+gap), cy = top + Math.floor(k/2)*(ch+gap);
-    const small = await lighter(x.p.blob); const w = small.w, h = small.h;
-    const sc = Math.min(cw/w, ih/h), dw = w*sc, dh = h*sc;
-    const data = new Uint8Array(await small.blob.arrayBuffer());
     doc.setFillColor(238,241,245); doc.rect(cx, cy, cw, ih, "F");
-    doc.addImage(data, "JPEG", cx + (cw-dw)/2, cy + (ih-dh)/2, dw, dh, x.p.id, "NONE");
+    try{
+      const small = await lighter(x.p.blob); const w = small.w, h = small.h;
+      const sc = Math.min(cw/w, ih/h), dw = w*sc, dh = h*sc;
+      const data = new Uint8Array(await small.blob.arrayBuffer());
+      doc.addImage(data, "JPEG", cx + (cw-dw)/2, cy + (ih-dh)/2, dw, dh, x.p.id, "NONE");
+    }catch(e){
+      doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.setTextColor(...MUTED);
+      doc.text("Aperçu indisponible (photo dans le ZIP)", cx + cw/2, cy + ih/2, {align:"center"});
+    }
     const num = x.num;
     doc.setFont("helvetica","bold"); doc.setFontSize(10); doc.setTextColor(...INK);
     doc.text(x.p.piece + " " + num + (x.p.title ? " – " + x.p.title : ""), cx, cy + ih + 4.5, {maxWidth: cw - 14});
@@ -1099,7 +1105,8 @@ let PART_MAX = 18*1048576;
 async function buildParts(){
   const n = names(); const files = photoFiles(), total = files.length;
   if(!window.JSZip) return [{files: files.map(x => new File([x.p.blob], x.name, {type:"image/jpeg"})), subject: n.subject, body: body(total, 0, 1, false), count: total}];
-  const pdf = window.jspdf ? await buildPdf() : null;
+  let pdf = null;
+  if(window.jspdf){ try{ pdf = await buildPdf(); }catch(e){ console.warn("Rapport PDF impossible", e); toast("Rapport PDF impossible : les photos partent sans lui."); } }
   const groups = [[]]; let size = pdf ? pdf.size : 0;
   files.forEach(x => {
     const k = x.p.blob.size;
@@ -1153,6 +1160,7 @@ function showMissing(list){
   $("#btnMissingShoot").onclick = () => choosePiece(list[0]);
   $("#dlgMissing").showModal();
 }
+let preparing = false;
 async function openSend(skipMissing){
   const f = form();
   if(!validateLog()) return;
@@ -1160,8 +1168,12 @@ async function openSend(skipMissing){
   if(skipMissing!==true){ const miss = missingPieces(); if(miss.length){ showMissing(miss); return; } }
   const chef = LS.get("chef",DEFAUT_MAIL);
   if(!chef){ $("#chefFirst").value = ""; $("#dlgChef").showModal(); return; }
+  if(preparing) return;
+  preparing = true; const btn = $("#btnSend"); btn.disabled = true;
   toast("Préparation du fichier…");
-  parts = await buildParts();
+  try{ parts = await buildParts(); }
+  catch(e){ toast("La préparation a échoué : " + (e && e.message || e) + ". Réessaie."); return; }
+  finally{ preparing = false; btn.disabled = false; }
   const n = names();
   resend = null;
   sending = {id: n.zip, street: n.street + (n.f.ville ? ", " + clean(n.f.ville) : ""), log: n.log, etage: clean(n.f.etage),
@@ -1440,7 +1452,7 @@ async function fillFromPosition(){
    écrit par edl-photos-app/scripts/prepare-www.mjs) l'ouvre à la place de celle livrée dans l'APK. Hors réseau, la dernière
    version gardée continue de marcher. Les photos ne bougent pas (même stockage).
    On ne recharge jamais pendant une modification ou un envoi : les photos et le formulaire sont gardés sur le téléphone. */
-const APP_VERSION = "edl-photos-v29";  /* à changer en même temps que CACHE dans sw.js */
+const APP_VERSION = "edl-photos-v30";  /* à changer en même temps que CACHE dans sw.js */
 const LIVE_URL = "https://yakimoto22.github.io/apps-entreprise/edl-photos/";
 const vnum = v => parseInt(String(v).replace(/\D+/g, ""), 10) || 0;
 let updating = false;

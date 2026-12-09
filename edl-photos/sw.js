@@ -1,5 +1,5 @@
 // Garde l'appli disponible sans réseau (cave, sous-sol…).
-const CACHE = "edl-photos-v29";  /* à changer en même temps que APP_VERSION dans index.html */
+const CACHE = "edl-photos-v30";  /* à changer en même temps que APP_VERSION dans index.html */
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon.png", "icon-180.png", "logo.png",
   "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js",
   "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"];
@@ -10,6 +10,9 @@ self.addEventListener("fetch", e => {
   if (new URL(e.request.url).origin !== location.origin && !FILES.includes(e.request.url)) return;  /* recherche d'adresse : jamais mise en cache */
   /* Toujours demander la dernière version au serveur (pas de copie périmée du navigateur), le cache ne sert que hors réseau. */
   const same = new URL(e.request.url).origin === location.origin;
-  e.respondWith(fetch(e.request, same ? { cache: "no-cache" } : {}).then(r => { const c = r.clone(); caches.open(CACHE).then(x => x.put(e.request, c)); return r; })
-    .catch(() => caches.match(e.request, { ignoreSearch: true })));
+  /* Réseau faible (chantier, cave) : au bout de 4 s on prend la copie enregistrée, si elle existe. */
+  const net = fetch(e.request, same ? { cache: "no-cache" } : {}).then(r => { if (r.ok) { const c = r.clone(); caches.open(CACHE).then(x => x.put(e.request, c)); } return r; });
+  const cached = () => caches.match(e.request, { ignoreSearch: true });
+  const slow = new Promise(res => setTimeout(res, 4000)).then(cached).then(r => r || net);
+  e.respondWith(Promise.race([net.catch(() => cached().then(r => r || Response.error())), slow]));
 });
