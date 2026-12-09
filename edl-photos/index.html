@@ -226,13 +226,26 @@ dialog.sheet h3{margin:14px 0 8px;font-size:13px;font-weight:600;color:var(--mut
 .hist .acts{margin-top:4px}
 .hist .acts button{min-height:44px;font-size:15px}
 /* Écran d'envoi : étapes numérotées, adresse en entier */
-#dlgSend,#dlgChef,#dlgDone,#dlgSettings,#dlgMissing,#dlgTech{padding:22px 20px}
+#dlgSend,#dlgChef,#dlgDone,#dlgSettings,#dlgTech{padding:22px 20px}
 fieldset.must{border:1px solid var(--line);border-radius:10px;padding:12px 14px 14px;margin:4px 0 0;display:flex;flex-direction:column;gap:10px;min-width:0}
 fieldset.must legend{font-size:15px;font-weight:600;color:var(--ink);padding:0 6px}
 .must-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
 .must-grid label{flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-size:15px;min-height:40px}
 .must-grid input{width:20px;height:20px;flex:none;accent-color:var(--accent)}
-#missingList .pk{background:var(--chip)}
+#missingList .pk{background:var(--chip);border-color:var(--accent);color:var(--accent);font-weight:600}
+/* Bilan avant l'envoi */
+.recap-log{margin:8px 0 4px;padding:12px 14px;background:var(--bg);border:1px solid var(--line);border-radius:12px}
+.recap-log b{display:block;font-size:16px;overflow-wrap:anywhere}
+.recap-log span{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+.recap-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.recap-list li{padding:10px 0;border-top:1px solid var(--line)}
+.recap-list li:first-child{border-top:0}
+.recap-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:16px;font-weight:600}
+.recap-row small{font:500 14px var(--sans);color:var(--muted);white-space:nowrap}
+.recap-th{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px;scrollbar-width:none}
+.recap-th img{width:64px;height:64px;object-fit:cover;border-radius:8px;flex:none;background:var(--chip)}
+.sheet-foot{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom,0px));background:var(--card);margin:16px 0 calc(-16px - env(safe-area-inset-bottom,0px));
+  padding:12px 0 calc(16px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);z-index:1}
 #dlgSend .hint{font-size:14px;overflow-wrap:anywhere}
 .step{display:flex;gap:14px;align-items:flex-start}
 .step .num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--card);font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;margin-top:-2px}
@@ -446,16 +459,20 @@ details.alt summary{font-size:15px;line-height:1.5;padding:4px 0}
   </div>
 </dialog>
 
-<dialog id="dlgMissing">
-  <div style="display:flex;flex-direction:column;gap:14px">
-    <h2 style="margin:0;font-size:18px">Il manque des photos</h2>
-    <p class="hint" style="margin:0">Aucune photo pour ces pièces. Touche une pièce pour la photographier.</p>
+<dialog id="dlgRecap" class="sheet recap" aria-labelledby="hRecap">
+  <div class="sheet-head"><div class="sheet-top"><h2 id="hRecap">Bilan avant l'envoi</h2>
+    <button type="button" class="ghost icon" id="btnRecapClose" aria-label="Fermer"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div></div>
+  <div class="recap-log" id="recapLog"></div>
+  <div id="recapMiss" hidden>
+    <h3>Pas encore de photo</h3>
+    <p class="hint" style="margin:0 0 8px">Touche une pièce pour la photographier. Pas de ça dans ce logement ? Envoie quand même.</p>
     <div class="pgrid" id="missingList"></div>
-    <p class="hint" style="margin:0">Pas de ça dans ce logement ? Envoie quand même. La liste se change dans Réglages.</p>
-    <div class="acts pair">
-      <button type="button" class="ghost" id="btnMissingSend">Envoyer quand même</button>
-      <button type="button" class="primary" id="btnMissingShoot">Prendre les photos</button>
-    </div>
+  </div>
+  <h3>Photos par pièce</h3>
+  <ul class="recap-list" id="recapList"></ul>
+  <div class="sheet-foot acts pair">
+    <button type="button" class="ghost" id="btnRecapMore">Continuer les ajouts</button>
+    <button type="button" class="primary" id="btnRecapSend"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg>Envoyer</button>
   </div>
 </dialog>
 
@@ -1156,19 +1173,39 @@ let resend = null;   /* envoi de l'historique en train d'être renvoyé */
 const MUST_DEFAUT = ["Cuisine","Salle de bain","WC"];
 function mustPieces(){ const names = allNames(); return LS.get("must", MUST_DEFAUT).filter(p => names.includes(p)); }
 function missingPieces(){ const done = new Set(state.photos.map(p => p.piece)); return mustPieces().filter(p => !done.has(p)); }
-function choosePiece(p){ state.piece = p; renderPieces(); saveDraft(); $("#dlgMissing").close(); toast("Pièce : " + p + ". Prends la photo."); }
-function showMissing(list){
-  const box = $("#missingList"); box.textContent = "";
-  list.forEach(p => { const b = document.createElement("button"); b.type = "button"; b.className = "pk"; b.textContent = p; b.onclick = () => choosePiece(p); box.appendChild(b); });
-  $("#btnMissingShoot").onclick = () => choosePiece(list[0]);
-  $("#dlgMissing").showModal();
+function choosePiece(p){ state.piece = p; renderPieces(); saveDraft(); $("#dlgRecap").close(); toast("Pièce : " + p + ". Prends la photo."); }
+/* Bilan : ce qui va partir, pièce par pièce, et ce qui manque. On envoie ou on continue d'ajouter. */
+function showRecap(){
+  const n = names(), files = photoFiles(), groups = [];
+  files.forEach(x => { let g = groups.find(z => z.p===x.p.piece); if(!g){ g = {p:x.p.piece, l:[]}; groups.push(g); } g.l.push(x.p); });
+  const c = state.photos.length;
+  $("#recapLog").innerHTML = "";
+  const t = document.createElement("b"); t.textContent = n.street + (n.f.ville ? ", " + n.f.ville : "");
+  const d = document.createElement("span"); d.textContent = "Logement " + n.log + (n.f.etage ? " · Étage " + n.f.etage : "");
+  const m = document.createElement("span"); m.textContent = c + (c>1 ? " photos" : " photo") + " · " + groups.length + (groups.length>1 ? " pièces" : " pièce") + " · " + fmt(totalSize());
+  $("#recapLog").append(t, d, m);
+  const miss = missingPieces(), box = $("#missingList"); box.textContent = "";
+  $("#recapMiss").hidden = !miss.length;
+  miss.forEach(p => { const b = document.createElement("button"); b.type = "button"; b.className = "pk"; b.append(p); b.insertAdjacentHTML("beforeend", ic("camera")); b.onclick = () => choosePiece(p); box.appendChild(b); });
+  const ul = $("#recapList"); ul.textContent = "";
+  groups.forEach(g => {
+    const li = document.createElement("li"), row = document.createElement("div"); row.className = "recap-row";
+    const nm = document.createElement("span"); nm.textContent = g.p;
+    const k = document.createElement("small"); k.textContent = g.l.length + (g.l.length>1 ? " photos" : " photo");
+    row.append(nm, k);
+    const th = document.createElement("div"); th.className = "recap-th";
+    g.l.forEach(p => { const im = document.createElement("img"); im.src = p.url; im.alt = ""; im.loading = "lazy"; th.appendChild(im); });
+    li.append(row, th); ul.appendChild(li);
+  });
+  $("#dlgRecap").showModal(); $("#dlgRecap").scrollTop = 0;
 }
+
 let preparing = false;
 async function openSend(skipMissing){
   const f = form();
   if(!validateLog()) return;
   if(!LS.get("tech","")){ askTech(() => openSend(skipMissing)); return; }
-  if(skipMissing!==true){ const miss = missingPieces(); if(miss.length){ showMissing(miss); return; } }
+  if(skipMissing!==true){ showRecap(); return; }
   const chef = LS.get("chef",DEFAUT_MAIL);
   if(!chef){ $("#chefFirst").value = ""; $("#dlgChef").showModal(); return; }
   if(preparing) return;
@@ -1455,7 +1492,7 @@ async function fillFromPosition(){
    écrit par edl-photos-app/scripts/prepare-www.mjs) l'ouvre à la place de celle livrée dans l'APK. Hors réseau, la dernière
    version gardée continue de marcher. Les photos ne bougent pas (même stockage).
    On ne recharge jamais pendant une modification ou un envoi : les photos et le formulaire sont gardés sur le téléphone. */
-const APP_VERSION = "edl-photos-v32";  /* à changer en même temps que CACHE dans sw.js */
+const APP_VERSION = "edl-photos-v33";  /* à changer en même temps que CACHE dans sw.js */
 const LIVE_URL = "https://yakimoto22.github.io/apps-entreprise/edl-photos/";
 const vnum = v => parseInt(String(v).replace(/\D+/g, ""), 10) || 0;
 let updating = false;
@@ -1543,7 +1580,8 @@ $("#btnLogOk").onclick = validateLog;
 $("#btnGeo").onclick = fillFromPosition;
 $("#btnLogEdit").onclick = () => { showLog(true); $("#log").focus(); };
 $("#btnSend").onclick = () => openSend();
-$("#btnMissingSend").onclick = () => { $("#dlgMissing").close(); openSend(true); };
+$("#btnRecapSend").onclick = () => { $("#dlgRecap").close(); openSend(true); };
+$("#btnRecapMore").onclick = $("#btnRecapClose").onclick = () => $("#dlgRecap").close();
 
 $("#formChef").addEventListener("submit", e => {
   e.preventDefault();
