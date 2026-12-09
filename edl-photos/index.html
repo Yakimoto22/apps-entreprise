@@ -482,18 +482,18 @@ details.alt summary{font-size:15px;line-height:1.5;padding:4px 0}
     <details class="alt">
       <summary id="altSum">Autre méthode : destinataire et objet remplis, ZIP à joindre soi-même</summary>
       <ol class="steps" style="padding-top:10px">
-        <li><b>Enregistre le ZIP</b> sur le téléphone.
+        <li><b>Enregistre les fichiers</b> (rapport PDF et ZIP) sur le téléphone.
           <div class="partbtns" id="dlBtns"></div></li>
         <li><b>Ouvre le mail pré-rempli.</b>
           <div class="partbtns" id="mailBtns"></div></li>
-        <li><b>Joins le ZIP</b> avec le trombone (pièce jointe) : le fichier <span id="zipName" style="font-weight:600;overflow-wrap:anywhere"></span> (Fichiers → Téléchargements sur iPhone).</li>
+        <li><b>Joins-les</b> avec le trombone (pièce jointe) : <span id="zipName" style="font-weight:600;overflow-wrap:anywhere"></span> (Fichiers → Téléchargements sur iPhone).</li>
       </ol>
     </details>
     </div>
     <div id="pcSend" hidden style="display:flex;flex-direction:column;gap:22px">
     <div class="step"><span class="num">1</span><div class="step-b">
-      <p class="step-t">Enregistre le ZIP</p>
-      <p class="step-d">Il va dans le dossier Téléchargements de l'ordinateur.</p>
+      <p class="step-t">Enregistre les fichiers</p>
+      <p class="step-d">Le rapport PDF et le ZIP des photos vont dans le dossier Téléchargements de l'ordinateur. Si le navigateur demande d'autoriser plusieurs téléchargements, accepte.</p>
       <div class="partbtns" id="pcDlBtns"></div>
     </div></div>
     <div class="step"><span class="num">2</span><div class="step-b">
@@ -502,7 +502,7 @@ details.alt summary{font-size:15px;line-height:1.5;padding:4px 0}
       <div class="partbtns" id="pcMailBtns"></div>
     </div></div>
     <div class="step"><span class="num">3</span><div class="step-b">
-      <p class="step-t">Glisse le ZIP dans le mail, puis Envoyer</p>
+      <p class="step-t">Glisse les fichiers dans le mail, puis Envoyer</p>
       <p class="step-d">Depuis Téléchargements, ou avec le trombone (pièce jointe) : <span id="pcZipName" style="font-weight:600;overflow-wrap:anywhere"></span></p>
     </div></div>
     </div>
@@ -1183,7 +1183,7 @@ async function buildPdf(){
     doc.text(e.p, M, y); doc.text(String(e.page), W-M-30, y, {align:"right"}); doc.text(String(e.n), W-M, y, {align:"right"});
   });
   doc.setFontSize(8.5); doc.setTextColor(...MUTED);
-  doc.text("Les photos en pleine qualité sont dans le même dossier que ce rapport.", M, H-M-10, {maxWidth: W-2*M});
+  doc.text("Les photos en pleine qualité sont dans le fichier ZIP joint au mail.", M, H-M-10, {maxWidth: W-2*M});
   foot(1);
   /* pages photos : grille 2 x 2 */
   const gap = 6, top = M + 13, bottom = H - M - 8, capH = 6;
@@ -1226,11 +1226,13 @@ async function buildParts(){
   const N = groups.length, out = [];
   for(let i = 0; i < N; i++){
     const z = new JSZip(); const dir = z.folder(n.folder);
-    if(i===0 && pdf) dir.file("Rapport.pdf", pdf);
     groups[i].forEach(x => dir.file(x.name, x.p.blob, {binary:true}));
     const blob = await z.generateAsync({type:"blob", compression:"STORE"});
     const name = N>1 ? n.zip.replace(/\.zip$/, " - partie " + (i+1) + " sur " + N + ".zip") : n.zip;
-    out.push({files: [new File([blob], name, {type:"application/zip"})], count: groups[i].length,
+    /* Le rapport PDF est joint à côté du ZIP : il s'ouvre directement sur tous les téléphones (Android ne montre pas l'intérieur d'un ZIP). */
+    const files = [new File([blob], name, {type:"application/zip"})];
+    if(i===0 && pdf) files.unshift(new File([pdf], n.zip.replace(/\.zip$/, " - Rapport.pdf"), {type:"application/pdf"}));
+    out.push({files, count: groups[i].length,
       subject: n.subject + (N>1 ? " (" + (i+1) + "/" + N + ")" : ""), body: body(groups[i].length, i, N, i===0 && !!pdf)});
   }
   return out;
@@ -1241,8 +1243,9 @@ async function buildParts(){
 function body(k, i, N, pdf){
   const n = names(); const tech = LS.get("tech",DEFAUT_TECH); const c = state.photos.length;
   const what = N>1 ? ["Envoi trop lourd pour un seul mail : mail " + (i+1) + " sur " + N + ".",
-                      k + (k>1 ? " photos" : " photo") + (pdf ? " et le rapport PDF" : "") + " dans le ZIP joint, " + c + " photos en tout."]
-                   : [c + (c>1 ? " photos" : " photo") + " (rapport PDF et photos dans le ZIP joint)."];
+                      (pdf ? "Rapport PDF joint (toutes les photos, 4 par page). " : "") + k + (k>1 ? " photos" : " photo") + " en pleine qualité dans le ZIP joint, " + c + " photos en tout."]
+                   : pdf ? ["Rapport PDF joint : " + c + (c>1 ? " photos" : " photo") + ", 4 par page.", "Photos en pleine qualité dans le ZIP joint."]
+                         : [c + (c>1 ? " photos" : " photo") + " en pleine qualité dans le ZIP joint."];
   const lines = [
     "Bonjour,",
     "",
@@ -1336,7 +1339,7 @@ function showSend(chef){
   sentParts = new Set();
   const size = allFiles().reduce((s,f) => s+f.size, 0), N = parts.length;
   $("#sendTo").value = chef; $("#sendSubj").value = parts[0].subject;
-  $("#sendInfo").textContent = (N===1 ? (parts[0].files.length===1 ? parts[0].files[0].name : parts[0].files.length + " photos") : N + " mails") + " · " + fmt(size);
+  $("#sendInfo").textContent = (N===1 ? parts[0].files.map(f => f.name.endsWith(".pdf") ? "Rapport PDF" : f.name).join(" + ") : N + " mails") + " · " + fmt(size);
   $("#splitNote").hidden = N===1;
   $("#splitNote").textContent = "Trop lourd pour un seul mail (25 Mo au plus) : l'envoi est découpé en " + N + " mails. Envoie-les l'un après l'autre, le rapport PDF est dans le premier.";
   $("#nativeSend").hidden = !NATIVE; $("#webSend").hidden = NATIVE || DESKTOP; $("#pcSend").hidden = !DESKTOP;
@@ -1352,10 +1355,10 @@ function showSend(chef){
     const sz = N>1 ? " · " + fmt(pt.files.reduce((s,f) => s+f.size, 0)) : "";
     mkBtn($("#nativeBtns"), "btnNative"+sfx, "primary big", "mail", (N>1 ? "Mail" + partLabel(i) : "Choisir ma boîte mail") + sz, () => sendNative(i));
     mkBtn($("#shareBtns"), "btnShare"+sfx, "primary big", "mail", (N>1 ? "Mail" + partLabel(i) : canShare ? "Choisir ma boîte mail" : "Enregistrer puis ouvrir le mail") + sz, () => share(i));
-    mkBtn($("#dlBtns"), "btnDl"+sfx, "big", "download", "Enregistrer le ZIP" + partLabel(i), () => download(i));
+    mkBtn($("#dlBtns"), "btnDl"+sfx, "big", "download", (pt.files.length>1 ? "Enregistrer le rapport et le ZIP" : "Enregistrer le ZIP") + partLabel(i), () => download(i));
     if(IOS) mkBtn($("#mailBtns"), "btnGmail"+sfx, "big", "mail", "Ouvrir dans Gmail" + partLabel(i), () => openGmailApp(i));
     mkBtn($("#mailBtns"), "btnMail"+sfx, "big", "mail", (IOS ? "Ouvrir dans Mail" : "Ouvrir le mail pré-rempli") + partLabel(i), () => openMail(i));
-    mkBtn($("#pcDlBtns"), "btnPcDl"+sfx, "primary big", "download", "Enregistrer le ZIP" + partLabel(i) + sz, () => download(i, "btnPcDl"));
+    mkBtn($("#pcDlBtns"), "btnPcDl"+sfx, "primary big", "download", (pt.files.length>1 ? "Enregistrer le rapport et le ZIP" : "Enregistrer le ZIP") + partLabel(i) + sz, () => download(i, "btnPcDl"));
     if(N>1){ const t = document.createElement("p"); t.className = "part-t"; t.textContent = "Mail" + partLabel(i); $("#pcMailBtns").appendChild(t); }
     const row = document.createElement("div"); row.className = "mailers"; row.id = "pcMail" + sfx;
     [["gmail","Gmail"],["outlook","Outlook"],["other","Autre"]].forEach(([k, label]) => {
@@ -1426,9 +1429,10 @@ async function download(i, btnId){
     }
     const url = URL.createObjectURL(f); const a = document.createElement("a"); a.href = url; a.download = f.name;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+    if(files.length > 1) await new Promise(r => setTimeout(r, 600));  /* un à la fois, sinon le navigateur peut en bloquer un */
   }
-  toast(files.length===1 ? "ZIP enregistré dans Téléchargements" : "Photos enregistrées");
-  const dl = document.getElementById((btnId || "btnDl") + (i ? i : "")); dl.classList.add("done"); dl.classList.remove("primary"); dl.innerHTML = ic("check") + "ZIP" + partLabel(i) + " enregistré";
+  toast(files.length===1 ? "ZIP enregistré dans Téléchargements" : "Rapport et ZIP enregistrés dans Téléchargements");
+  const dl = document.getElementById((btnId || "btnDl") + (i ? i : "")); dl.classList.add("done"); dl.classList.remove("primary"); dl.innerHTML = ic("check") + (files.length>1 ? "Fichiers" : "ZIP") + partLabel(i) + (files.length>1 ? " enregistrés" : " enregistré");
 }
 async function nextLogement(){
   if(resend){ await markSent(resend.id); resend = null; $("#dlgDone").close(); toast("Renvoi noté"); return; }
@@ -1587,7 +1591,7 @@ async function fillFromPosition(){
    écrit par edl-photos-app/scripts/prepare-www.mjs) l'ouvre à la place de celle livrée dans l'APK. Hors réseau, la dernière
    version gardée continue de marcher. Les photos ne bougent pas (même stockage).
    On ne recharge jamais pendant une modification ou un envoi : les photos et le formulaire sont gardés sur le téléphone. */
-const APP_VERSION = "edl-photos-v39";  /* à changer en même temps que CACHE dans sw.js */
+const APP_VERSION = "edl-photos-v40";  /* à changer en même temps que CACHE dans sw.js */
 const LIVE_URL = "https://yakimoto22.github.io/apps-entreprise/edl-photos/";
 const vnum = v => parseInt(String(v).replace(/\D+/g, ""), 10) || 0;
 let updating = false;
