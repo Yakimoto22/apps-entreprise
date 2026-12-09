@@ -115,8 +115,30 @@ dialog.edit{overflow:hidden;overscroll-behavior:contain;touch-action:none;width:
 body.lock{overflow:hidden;position:fixed;left:0;right:0}
 .edit canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;max-width:100%;max-height:100%;touch-action:none;border-radius:6px;background:#222}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
-.sw{width:34px;height:34px;border-radius:50%;padding:0;border:3px solid transparent}
-.sw.on{border-color:#fff;box-shadow:0 0 0 2px #111113 inset}
+.edit-in{position:relative}
+.sw{width:40px;height:40px;border-radius:50%;padding:0;border:3px solid transparent;box-shadow:0 0 0 1px rgba(255,255,255,.25) inset}
+.sw.on{border-color:#fff;box-shadow:0 0 0 2px #1c1c1f inset;transform:scale(1.08)}
+/* Bouton du crayon : aperçu du trait (couleur et épaisseur) */
+.tools .t .pv{display:inline-flex;align-items:center;width:26px;height:20px}
+.tools .t .pv i{display:block;width:100%;border-radius:99px;background:#ef4444}
+.tools .t .chev{width:16px;height:16px;transition:transform .25s var(--spring)}
+.tools .t[aria-expanded="true"]{background:#3a3a3f}
+.tools .t[aria-expanded="true"] .chev{transform:rotate(180deg)}
+/* Panneau : toutes les épaisseurs et couleurs */
+.pen-panel{position:absolute;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));z-index:3;
+  background:#1c1c1f;border:1px solid #3a3a3f;border-radius:16px;padding:12px;box-shadow:0 18px 50px rgba(0,0,0,.55);
+  transform-origin:50% 100%;animation:panelIn .28s var(--spring)}
+.pen-panel.out{animation:panelOut .16s ease-in forwards}
+@keyframes panelIn{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes panelOut{to{opacity:0;transform:translateY(8px) scale(.97)}}
+.pp-t{margin:0 0 8px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#a1a1aa}
+.pp-t:not(:first-child){margin-top:12px}
+.pp-sizes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.pp-sizes button{flex-direction:column;gap:6px;min-height:58px;padding:8px 2px;background:#26262a;border-color:#3a3a3f;color:#fff;font-size:12px;font-weight:500}
+.pp-sizes button.on{background:#fff;color:#111113;border-color:#fff}
+.pp-sizes button i{display:block;width:70%;border-radius:99px}
+.pp-colors{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;justify-items:center}
+.pp-colors .sw{width:100%;max-width:40px;height:auto;aspect-ratio:1}
 .tools .t{padding:8px 10px;font-size:14px;background:#26262a;color:#fff;border-color:#3a3a3f}
 .tools .t.on{background:#fff;color:#111113}
 .edit input[type=text]{background:#26262a;color:#fff;border-color:#3a3a3f}
@@ -543,11 +565,17 @@ details.alt summary{font-size:15px;line-height:1.5;padding:4px 0}
     <div class="stage" id="stage"><canvas id="cv"></canvas></div>
     <div class="tools" role="toolbar" aria-label="Crayon">
       <button type="button" class="t on" id="tPen" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#i-pencil"/></svg>Crayon</button>
-      <span id="swatches" style="display:flex;gap:6px"></span>
-      <button type="button" class="t" id="tSize">Trait moyen</button>
+      <button type="button" class="t" id="tStyle" aria-haspopup="true" aria-expanded="false" aria-controls="penPanel">
+        <span class="pv" aria-hidden="true"><i id="pvLine"></i></span><span id="tStyleLbl">Moyen</span><svg class="ic chev" aria-hidden="true"><use href="#i-chevron"/></svg></button>
       <button type="button" class="t" id="tUndo"><svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg>Annuler</button>
       <button type="button" class="t" id="tRot"><svg class="ic" aria-hidden="true"><use href="#i-rotate"/></svg>Tourner</button>
       <button type="button" class="t" id="tClear"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>Tout effacer</button>
+    </div>
+    <div class="pen-panel" id="penPanel" hidden role="dialog" aria-label="Réglages du crayon">
+      <p class="pp-t">Épaisseur</p>
+      <div class="pp-sizes" id="ppSizes"></div>
+      <p class="pp-t">Couleur</p>
+      <div class="pp-colors" id="swatches"></div>
     </div>
     <input type="text" id="editName" placeholder="Titre de la photo (option) : fuite sous l'évier…" maxlength="80" autocomplete="off" aria-label="Titre de la photo">
     <div class="edit-acts">
@@ -1036,15 +1064,47 @@ document.addEventListener("pointercancel", pressStop);
 document.addEventListener("dragstart", e => { if(e.target.closest && e.target.closest(".ph")) e.preventDefault(); });
 
 /* ---------- modifier une photo : crayon, titre, refaire ---------- */
-const COLORS = [["#ef4444","Rouge"],["#22c55e","Vert"],["#facc15","Jaune"],["#3b82f6","Bleu"],["#ffffff","Blanc"]];
-const SIZES = [[.006,"Trait fin"],[.011,"Trait moyen"],[.02,"Trait épais"]];
-const ed = {p:null, base:null, img:null, ink:[], color:COLORS[0][0], size:1, drawing:null, newBase:false, t:0};
+const COLORS = [["#ef4444","Rouge"],["#f97316","Orange"],["#facc15","Jaune"],["#22c55e","Vert"],["#3b82f6","Bleu"],["#ffffff","Blanc"],["#111111","Noir"]];
+/* épaisseur (part de la largeur de la photo), nom, épaisseur de l'aperçu en px */
+const SIZES = [[.004,"Très fin",2],[.007,"Fin",4],[.011,"Moyen",6],[.017,"Épais",9],[.026,"Très épais",13]];
+const pen0 = LS.get("pen", {c: COLORS[0][0], s: 2});  /* dernier crayon utilisé, gardé sur le téléphone */
+const ed = {p:null, base:null, img:null, ink:[], color: COLORS.some(x => x[0]===pen0.c) ? pen0.c : COLORS[0][0],
+  size: SIZES[pen0.s] ? pen0.s : 2, drawing:null, newBase:false, t:0};
 function renderSwatches(){
   const box = $("#swatches"); box.textContent = "";
   COLORS.forEach(([c,label]) => { const b = document.createElement("button"); b.type = "button"; b.className = "sw" + (c===ed.color ? " on" : "");
-    b.style.background = c; b.setAttribute("aria-label", label); b.onclick = () => { ed.color = c; renderSwatches(); }; box.appendChild(b); });
-  $("#tSize").textContent = SIZES[ed.size][1];
+    b.style.background = c; b.setAttribute("aria-label", label); b.title = label; b.setAttribute("aria-pressed", c===ed.color);
+    b.onclick = () => { ed.color = c; savePen(); renderSwatches(); }; box.appendChild(b); });
+  const sz = $("#ppSizes"); sz.textContent = "";
+  SIZES.forEach(([, label, px], k) => { const b = document.createElement("button"); b.type = "button"; b.className = k===ed.size ? "on" : "";
+    b.setAttribute("aria-pressed", k===ed.size);
+    const i = document.createElement("i"); i.style.height = px + "px"; i.style.background = ed.color==="#111111" && k!==ed.size ? "#e5e5e5" : ed.color;
+    if(k===ed.size && ed.color==="#ffffff") i.style.background = "#111113";
+    b.append(i, label); b.onclick = () => { ed.size = k; savePen(); renderSwatches(); }; sz.appendChild(b); });
+  $("#tStyleLbl").textContent = SIZES[ed.size][1];
+  const l = $("#pvLine"); l.style.height = Math.min(SIZES[ed.size][2], 10) + "px"; l.style.background = ed.color;
+  l.style.boxShadow = ed.color==="#111111" ? "0 0 0 1px #777" : "";
 }
+function savePen(){ LS.set("pen", {c: ed.color, s: ed.size}); }
+function penPanel(show){
+  const pp = $("#penPanel"), btn = $("#tStyle");
+  if(show === undefined) show = pp.hidden || pp.classList.contains("out");
+  btn.setAttribute("aria-expanded", show);
+  if(show){
+    clearTimeout(pp._t); pp.classList.remove("out"); pp.hidden = false;
+    const ein = $("#dlgEdit .edit-in"), tools = $("#dlgEdit .tools");
+    pp.style.bottom = (ein.clientHeight - tools.offsetTop + 8) + "px";
+  } else if(!pp.hidden){
+    pp.classList.add("out"); pp._t = setTimeout(() => { pp.hidden = true; pp.classList.remove("out"); }, 160);
+  }
+}
+$("#tStyle").onclick = e => { e.stopPropagation(); penPanel(); };
+$("#dlgEdit").addEventListener("pointerdown", e => {
+  if($("#penPanel").hidden || e.target.closest("#penPanel, #tStyle")) return;
+  penPanel(false);
+  if(e.target.id === "cv"){ e.stopPropagation(); e.preventDefault(); }  /* le toucher qui ferme le panneau ne dessine pas */
+}, true);
+$("#dlgEdit").addEventListener("close", () => { const pp = $("#penPanel"); pp.hidden = true; pp.classList.remove("out"); $("#tStyle").setAttribute("aria-expanded", false); });
 async function loadEditorImage(blob){
   const {img, url} = await loadImage(blob); ed.img = img; ed.imgUrl && URL.revokeObjectURL(ed.imgUrl); ed.imgUrl = url;
   const cv = $("#cv"); cv.width = img.naturalWidth; cv.height = img.naturalHeight; fitCanvas(); redraw();
@@ -1080,7 +1140,6 @@ function lockScroll(on){
 $("#dlgEdit").addEventListener("close", () => lockScroll(false));
 function endStroke(){ if(ed.drawing){ ed.ink.push(ed.drawing); ed.drawing = null; redraw(); } }
 $("#cv").addEventListener("pointerup", endStroke); $("#cv").addEventListener("pointercancel", endStroke);
-$("#tSize").onclick = () => { ed.size = (ed.size+1) % SIZES.length; renderSwatches(); };
 $("#tUndo").onclick = () => { ed.ink.pop(); redraw(); };
 $("#tClear").onclick = () => { ed.ink = []; redraw(); };
 /* Tourner d'un quart de tour vers la droite : la photo et les traits déjà dessinés */
@@ -1592,7 +1651,7 @@ async function fillFromPosition(){
    écrit par edl-photos-app/scripts/prepare-www.mjs) l'ouvre à la place de celle livrée dans l'APK. Hors réseau, la dernière
    version gardée continue de marcher. Les photos ne bougent pas (même stockage).
    On ne recharge jamais pendant une modification ou un envoi : les photos et le formulaire sont gardés sur le téléphone. */
-const APP_VERSION = "edl-photos-v41";  /* à changer en même temps que CACHE dans sw.js */
+const APP_VERSION = "edl-photos-v42";  /* à changer en même temps que CACHE dans sw.js */
 const LIVE_URL = "https://yakimoto22.github.io/apps-entreprise/edl-photos/";
 const vnum = v => parseInt(String(v).replace(/\D+/g, ""), 10) || 0;
 let updating = false;
