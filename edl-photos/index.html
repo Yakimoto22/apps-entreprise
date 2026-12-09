@@ -79,7 +79,13 @@ dialog.menu.closing::backdrop,dialog.sheet.closing::backdrop{animation:fadeOut .
 /* Menu d'une photo (appui long) */
 dialog.menu{margin:auto auto 0;width:100%;max-width:520px;max-height:88vh;border-radius:18px 18px 0 0;border-bottom:0;
   padding:8px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px;position:relative}
+.grab::before{content:"";position:absolute;inset:-14px -60px}  /* zone de prise plus large que le trait */
+dialog.sheet .grab{margin:-6px auto 10px}
+.grab,.sheet-top,.pm-head{touch-action:none;cursor:grab}
+dialog{overscroll-behavior:contain}
+html.modal-open,html.modal-open body{overflow:hidden}
+dialog.swiped::backdrop{animation:fadeOut .22s ease-in forwards}
 .pm-head{display:flex;gap:14px;align-items:center;padding-bottom:14px;border-bottom:1px solid var(--line)}
 .pm-head img{width:72px;height:72px;border-radius:10px;object-fit:cover;flex:none;background:var(--chip)}
 .pm-head b{display:block;font-size:17px}
@@ -381,6 +387,7 @@ details.alt summary{font-size:15px;line-height:1.5;padding:4px 0}
 </div></div>
 
 <dialog id="dlgJobs" class="sheet" aria-labelledby="hJobs">
+  <div class="grab" aria-hidden="true"></div>
   <div class="sheet-top"><h2 id="hJobs">Logements en cours</h2>
     <button type="button" class="ghost icon" id="btnJobsClose" aria-label="Fermer"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <p class="hint" style="margin:4px 0 12px">Chaque logement garde ses photos. Touche un logement pour le reprendre là où tu l'as laissé.</p>
@@ -389,7 +396,7 @@ details.alt summary{font-size:15px;line-height:1.5;padding:4px 0}
 </dialog>
 
 <dialog id="dlgPieces" class="sheet" aria-labelledby="hPieces">
-  <div class="sheet-head"><div class="sheet-top"><h2 id="hPieces">Choisir la pièce</h2>
+  <div class="sheet-head"><div class="grab" aria-hidden="true"></div><div class="sheet-top"><h2 id="hPieces">Choisir la pièce</h2>
     <button type="button" class="ghost icon" id="btnPiecesClose" aria-label="Fermer"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <div class="search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
     <input type="search" id="pieceSearch" placeholder="Rechercher…" autocomplete="off" enterkeyhint="done" aria-label="Rechercher une pièce ou un équipement"></div></div>
@@ -505,7 +512,7 @@ details.alt summary{font-size:15px;line-height:1.5;padding:4px 0}
 </dialog>
 
 <dialog id="dlgRecap" class="sheet recap" aria-labelledby="hRecap">
-  <div class="sheet-head"><div class="sheet-top"><h2 id="hRecap">Bilan avant l'envoi</h2>
+  <div class="sheet-head"><div class="grab" aria-hidden="true"></div><div class="sheet-top"><h2 id="hRecap">Bilan avant l'envoi</h2>
     <button type="button" class="ghost icon" id="btnRecapClose" aria-label="Fermer"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div></div>
   <div class="recap-log" id="recapLog"></div>
   <h3>Photos par pièce</h3>
@@ -1558,7 +1565,7 @@ async function fillFromPosition(){
    écrit par edl-photos-app/scripts/prepare-www.mjs) l'ouvre à la place de celle livrée dans l'APK. Hors réseau, la dernière
    version gardée continue de marcher. Les photos ne bougent pas (même stockage).
    On ne recharge jamais pendant une modification ou un envoi : les photos et le formulaire sont gardés sur le téléphone. */
-const APP_VERSION = "edl-photos-v36";  /* à changer en même temps que CACHE dans sw.js */
+const APP_VERSION = "edl-photos-v37";  /* à changer en même temps que CACHE dans sw.js */
 const LIVE_URL = "https://yakimoto22.github.io/apps-entreprise/edl-photos/";
 const vnum = v => parseInt(String(v).replace(/\D+/g, ""), 10) || 0;
 let updating = false;
@@ -1716,7 +1723,7 @@ $("#btnNext").onclick = nextLogement;
   const still = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
   D.close = function(v){
     if(!this.open || this.classList.contains("closing")) return;
-    if(still()){ nClose.call(this, v); return; }
+    if(still() || this.classList.contains("swiped")){ nClose.call(this, v); return; }
     this.classList.add("closing");
     const end = () => { clearTimeout(this._cl); this.removeEventListener("animationend", onEnd);
       if(this.classList.contains("closing")){ this.classList.remove("closing"); nClose.call(this, v); } };
@@ -1725,14 +1732,49 @@ $("#btnNext").onclick = nextLogement;
   };
   D.showModal = function(){
     if(this.classList.contains("closing")){ clearTimeout(this._cl); this.classList.remove("closing"); if(this.open) return; }
-    nShow.call(this);
+    nShow.call(this); document.documentElement.classList.add("modal-open");
   };
+  document.querySelectorAll("dialog").forEach(d => d.addEventListener("close", () => {
+    if(!document.querySelector("dialog[open]")) document.documentElement.classList.remove("modal-open"); }));
   /* formulaires « method=dialog » (Réglages) : même fermeture douce */
   document.querySelectorAll('dialog form[method="dialog"]').forEach(f => f.addEventListener("submit", e => {
     if(e.defaultPrevented) return; e.preventDefault(); f.closest("dialog").close(e.submitter ? e.submitter.value : ""); }));
   /* Échap / geste retour : même fermeture douce */
   document.querySelectorAll("dialog").forEach(d => d.addEventListener("cancel", e => { if(!e.defaultPrevented){ e.preventDefault(); d.close(); } }));
 })();
+
+/* ---------- Fenêtres du bas : on les fait glisser vers le bas pour les fermer ---------- */
+document.querySelectorAll("dialog.sheet, dialog.menu").forEach(d => {
+  let st = null;
+  d.addEventListener("pointerdown", e => {
+    const h = e.target.closest(".grab, .sheet-top, .pm-head");
+    if(!h || e.target.closest("button, input, a") || e.button > 0) return;
+    st = {y: e.clientY, t: performance.now(), dy: 0, v: 0, id: e.pointerId};
+    d.style.transition = "none"; d.style.animation = "none";
+    try{ d.setPointerCapture(e.pointerId); }catch(_){}
+  });
+  d.addEventListener("pointermove", e => {
+    if(!st || e.pointerId !== st.id) return;
+    const now = performance.now(), raw = e.clientY - st.y;
+    const dy = raw > 0 ? raw : raw / 4;                 /* vers le haut : résiste */
+    st.v = (dy - st.dy) / Math.max(1, now - st.t); st.t = now; st.dy = dy;
+    d.style.transform = "translateY(" + dy + "px)";
+  });
+  const end = e => {
+    if(!st || e.pointerId !== st.id) return;
+    const {dy, v} = st; st = null;
+    if(dy > Math.min(120, d.offsetHeight * .25) || (v > .5 && dy > 20)){
+      d.style.transition = "transform .22s cubic-bezier(.4,0,1,1)"; d.style.transform = "translateY(100%)";
+      d.classList.add("swiped");
+      setTimeout(() => { d.close(); }, 200);
+    } else {
+      d.style.transition = "transform .35s cubic-bezier(.32,.72,0,1)"; d.style.transform = "";
+      setTimeout(() => { d.style.transition = ""; d.style.animation = ""; }, 360);
+    }
+  };
+  d.addEventListener("pointerup", end); d.addEventListener("pointercancel", end);
+  d.addEventListener("close", () => { d.style.transform = ""; d.style.transition = ""; d.style.animation = ""; d.classList.remove("swiped"); });
+});
 </script>
 <!--APP-END-->
 </body>
