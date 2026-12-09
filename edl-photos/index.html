@@ -362,7 +362,7 @@ details.alt summary{font-size:15px;line-height:1.5;padding:4px 0}
 
   <section class="card" aria-labelledby="hPh">
     <h2 id="hPh">Photos <small id="phCount"></small></h2>
-    <button type="button" class="picker" id="btnPiece" aria-haspopup="dialog"><span class="pk-l">Pièce</span><span class="pk-v" id="pieceCur">Entrée</span><svg class="ic" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+    <button type="button" class="picker" id="btnPiece" aria-haspopup="dialog"><span class="pk-l" id="pieceKind">Pièce</span><span class="pk-v" id="pieceCur">Entrée</span><svg class="ic" aria-hidden="true"><use href="#i-chevron"/></svg></button>
     <div class="row" id="autreRow" hidden>
       <label>Nom de la pièce<input type="text" id="autreNom" placeholder="Chambre 3, garage…"></label>
     </div>
@@ -811,6 +811,7 @@ function renderPieces(){
   add.innerHTML = ic("plus"); add.append(propose ? "Ajouter « " + raw + " » à la liste" : "Ajouter un élément à la liste");
   add.hidden = !$("#addForm").hidden;
   $("#pieceCur").textContent = pieceName();
+  $("#pieceKind").textContent = equipList().includes(state.piece) ? "Équipement" : "Pièce";
   $("#autreRow").hidden = state.piece!=="Autre";
 }
 /* Logement : formulaire tant qu'il manque la rue ou le logement, puis résumé sur une ligne. */
@@ -1591,7 +1592,7 @@ async function fillFromPosition(){
    écrit par edl-photos-app/scripts/prepare-www.mjs) l'ouvre à la place de celle livrée dans l'APK. Hors réseau, la dernière
    version gardée continue de marcher. Les photos ne bougent pas (même stockage).
    On ne recharge jamais pendant une modification ou un envoi : les photos et le formulaire sont gardés sur le téléphone. */
-const APP_VERSION = "edl-photos-v40";  /* à changer en même temps que CACHE dans sw.js */
+const APP_VERSION = "edl-photos-v41";  /* à changer en même temps que CACHE dans sw.js */
 const LIVE_URL = "https://yakimoto22.github.io/apps-entreprise/edl-photos/";
 const vnum = v => parseInt(String(v).replace(/\D+/g, ""), 10) || 0;
 let updating = false;
