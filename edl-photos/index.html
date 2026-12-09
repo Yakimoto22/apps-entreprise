@@ -239,6 +239,9 @@ fieldset.must legend{font-size:15px;font-weight:600;color:var(--ink);padding:0 6
 .step .big{margin-top:8px}
 .partbtns{display:flex;flex-direction:column;gap:8px}
 .partbtns .big{margin-top:8px}
+.contact{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);text-decoration:none;padding:8px 4px}
+.contact:hover{color:var(--ink)}
+.contact .ic{width:16px;height:16px}
 .mailers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
 .mailers button{min-height:48px;padding:0 8px;font-size:15px}
 .mailers.done button{opacity:.6}
@@ -357,7 +360,10 @@ details.alt summary{font-size:15px;line-height:1.5;padding:4px 0}
       <p class="hint">Avant l'envoi, l'appli te prévient s'il manque une photo de l'une d'elles.</p>
       <div class="must-grid" id="mustList"></div>
     </fieldset>
-    <div class="acts"><button value="ok" class="primary">Enregistrer</button></div>
+    <div class="acts" style="justify-content:space-between;align-items:center">
+      <a class="contact" href="mailto:yan.dauce@outlook.fr?subject=EDL%20Photos" title="yan.dauce@outlook.fr"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg>Contactez-moi</a>
+      <button value="ok" class="primary">Enregistrer</button>
+    </div>
   </form>
 </dialog>
 
@@ -1434,7 +1440,7 @@ async function fillFromPosition(){
    écrit par edl-photos-app/scripts/prepare-www.mjs) l'ouvre à la place de celle livrée dans l'APK. Hors réseau, la dernière
    version gardée continue de marcher. Les photos ne bougent pas (même stockage).
    On ne recharge jamais pendant une modification ou un envoi : les photos et le formulaire sont gardés sur le téléphone. */
-const APP_VERSION = "edl-photos-v28";  /* à changer en même temps que CACHE dans sw.js */
+const APP_VERSION = "edl-photos-v29";  /* à changer en même temps que CACHE dans sw.js */
 const LIVE_URL = "https://yakimoto22.github.io/apps-entreprise/edl-photos/";
 const vnum = v => parseInt(String(v).replace(/\D+/g, ""), 10) || 0;
 let updating = false;
