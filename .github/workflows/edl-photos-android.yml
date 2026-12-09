@@ -1,5 +1,10 @@
 # Construit l'application Android EDL Photos (APK) et la publie dans la version « android »
 # du dépôt : https://github.com/Yakimoto22/apps-entreprise/releases/latest/download/EDL-Photos.apk
+#
+# Signature : version finale (release), signée avec la clé de l'appli (edl-photos-app/signature/release.p12),
+# protégée par le mot de passe rangé dans le secret ANDROID_KEY_PASSWORD (Settings → Secrets and variables → Actions).
+# La première construction avec ce secret crée la clé et l'enregistre dans le dépôt (inutilisable sans le mot de passe).
+# Sans le secret, l'APK reste signé avec la clé de test (signature/debug.keystore), comme avant.
 name: EDL Photos Android
 
 on:
@@ -11,12 +16,18 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: edl-photos-android
+  cancel-in-progress: false
+
 jobs:
   apk:
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: edl-photos-app
+    env:
+      KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -30,13 +41,51 @@ jobs:
         run: npm ci
       - name: Projet Android
         run: npm run android
-      - name: Signature (même clé à chaque version, pour pouvoir mettre à jour sans désinstaller)
-        run: mkdir -p ~/.android && cp signature/debug.keystore ~/.android/debug.keystore
-      - name: Construction de l'APK
+      - name: Construction (version finale)
         working-directory: edl-photos-app/android
-        run: ./gradlew assembleDebug --no-daemon
-      - name: Renommage
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk EDL-Photos.apk
+        run: ./gradlew assembleRelease --no-daemon
+      - name: Clé de signature
+        run: |
+          if [ -z "$KEY_PASSWORD" ]; then
+            echo "::warning::Secret ANDROID_KEY_PASSWORD absent : APK signé avec la clé de test."
+            echo "KS=signature/debug.keystore" >> "$GITHUB_ENV"; echo "KS_ALIAS=androiddebugkey" >> "$GITHUB_ENV"
+            echo "KS_PASS=android" >> "$GITHUB_ENV"; echo "SIGNED_WITH=clé de test" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          if [ ${#KEY_PASSWORD} -lt 16 ]; then echo "::error::Le mot de passe ANDROID_KEY_PASSWORD doit faire au moins 16 caractères."; exit 1; fi
+          if [ ! -f signature/release.p12 ]; then
+            keytool -genkeypair -keystore signature/release.p12 -storetype PKCS12 -storepass "$KEY_PASSWORD" \
+              -alias edlphotos -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=EDL Photos, C=FR"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add signature/release.p12
+            git commit -m "EDL Photos : clé de signature Android (protégée par mot de passe)"
+            git push
+          fi
+          echo "KS=signature/release.p12" >> "$GITHUB_ENV"; echo "KS_ALIAS=edlphotos" >> "$GITHUB_ENV"
+          echo "KS_PASS=$KEY_PASSWORD" >> "$GITHUB_ENV"; echo "SIGNED_WITH=clé de l'appli" >> "$GITHUB_ENV"
+          echo "::add-mask::$KEY_PASSWORD"
+      - name: Signature et empreintes
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/zipalign" -p -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
+          "$BT/apksigner" sign --ks "$KS" --ks-key-alias "$KS_ALIAS" --ks-pass env:KS_PASS --out EDL-Photos.apk aligned.apk
+          "$BT/apksigner" verify --print-certs EDL-Photos.apk | tee certs.txt
+          CERT=$(grep -m1 'SHA-256 digest' certs.txt | sed 's/.*: //')
+          SHA=$(sha256sum EDL-Photos.apk | cut -d' ' -f1)
+          VERSION=$(grep -m1 versionName android/app/build.gradle | sed 's/.*"\(.*\)".*/\1/')
+          cat > notes.md <<NOTES
+          Application Android **EDL Photos** – version ${VERSION}.
+
+          **Installer** : sur le téléphone, télécharger EDL-Photos.apk, l'ouvrir, autoriser l'installation depuis le navigateur, puis Installer.
+          Si Play Protect affiche « Application inconnue », c'est parce qu'elle n'est pas publiée sur le Play Store : choisir « Plus de détails » puis « Installer quand même ».
+          Ensuite, l'appli se met à jour toute seule quand elle a internet.
+
+          **Vérifier le fichier** (facultatif)
+          - Empreinte SHA-256 de l'APK : \`${SHA}\`
+          - Empreinte SHA-256 du certificat de signature (${SIGNED_WITH}) : \`${CERT}\`
+          NOTES
+          sed -i 's/^          //' notes.md
       - uses: actions/upload-artifact@v4
         with:
           name: EDL-Photos-apk
@@ -46,8 +95,6 @@ jobs:
         with:
           tag_name: android
           name: EDL Photos – Android
-          body: |
-            Application Android EDL Photos (Proxiserve).
-            Sur le téléphone : télécharger EDL-Photos.apk, l'ouvrir, autoriser l'installation, installer.
+          body_path: edl-photos-app/notes.md
           files: edl-photos-app/EDL-Photos.apk
           make_latest: true

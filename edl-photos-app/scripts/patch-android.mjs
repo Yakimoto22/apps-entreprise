@@ -32,4 +32,12 @@ for (const d of readdirSync(res).filter(d => d.startsWith("mipmap-"))) {
   }
 }
 rmSync(join(res, "mipmap-anydpi-v26"), { recursive: true, force: true });
-console.log("android adapté");
+
+// Numéro de version : augmente à chaque construction (numéro de la construction GitHub)
+const run = parseInt(process.env.GITHUB_RUN_NUMBER || "1", 10);
+const gradlePath = join(root, "android/app/build.gradle");
+let g = readFileSync(gradlePath, "utf8");
+if (!/versionCode \d+/.test(g) || !/versionName "[^"]*"/.test(g)) throw new Error("versionCode/versionName introuvables dans build.gradle");
+g = g.replace(/versionCode \d+/, "versionCode " + run).replace(/versionName "[^"]*"/, `versionName "1.${run}"`);
+writeFileSync(gradlePath, g);
+console.log("android adapté (version 1." + run + ")");
