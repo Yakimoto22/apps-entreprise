@@ -708,8 +708,10 @@ async function deleteJobPhotos(id){
 }
 function jobTitle(j){ const f = (j && j.f) || {}; const st = clean([f.numRue, f.rue].filter(Boolean).join(" ")) || "Adresse à remplir";
   return st + (f.log ? " – Log " + clean(f.log) : ""); }
+/* Logement vide (aucune adresse, aucune photo) : pas affiché dans la liste ni compté. */
+function blankJob(j, photos){ const f = (j && j.f) || {}; return !photos && !["numRue","rue","log","etage","ville"].some(k => clean(f[k])); }
 function renderJobsBtn(){
-  const n = jobs().length;
+  const n = jobs().filter(j => !blankJob(j, j.id===state.job ? state.photos.length : 1)).length;
   $("#jobsLabel").innerHTML = "";
   if(n > 1){ $("#jobsLabel").append("En cours "); const b = document.createElement("span"); b.className = "nb"; b.textContent = n; $("#jobsLabel").append(b); }
   else $("#jobsLabel").textContent = "Autre logement";
@@ -718,7 +720,9 @@ async function openJobs(){
   saveDraft();
   const counts = {}; (await idb("readonly", st => st.getAll()) || []).forEach(p => counts[p.job] = (counts[p.job]||0) + 1);
   const ul = $("#jobList"); ul.textContent = "";
-  jobs().sort((a,b) => b.t - a.t).forEach(j => {
+  const shown = jobs().filter(j => !blankJob(j, counts[j.id]||0)).sort((a,b) => b.t - a.t);
+  if(!shown.length){ const li = document.createElement("li"); li.className = "hint"; li.textContent = "Aucun logement en cours."; ul.appendChild(li); }
+  shown.forEach(j => {
     const li = document.createElement("li");
     const b = document.createElement("button"); b.type = "button"; b.className = "job" + (j.id===state.job ? " on" : "");
     if(j.id===state.job){ const t = document.createElement("span"); t.className = "tag"; t.textContent = "Affiché"; b.appendChild(t); }
@@ -1630,7 +1634,7 @@ async function fillFromPosition(){
    écrit par edl-photos-app/scripts/prepare-www.mjs) l'ouvre à la place de celle livrée dans l'APK. Hors réseau, la dernière
    version gardée continue de marcher. Les photos ne bougent pas (même stockage).
    On ne recharge jamais pendant une modification ou un envoi : les photos et le formulaire sont gardés sur le téléphone. */
-const APP_VERSION = "edl-photos-v43";  /* à changer en même temps que CACHE dans sw.js */
+const APP_VERSION = "edl-photos-v44";  /* à changer en même temps que CACHE dans sw.js */
 const LIVE_URL = "https://yakimoto22.github.io/apps-entreprise/edl-photos/";
 const vnum = v => parseInt(String(v).replace(/\D+/g, ""), 10) || 0;
 let updating = false;
