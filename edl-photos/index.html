@@ -1227,23 +1227,25 @@ async function buildParts(){
   }
   return out;
 }
-/* Texte du mail, une information par ligne. */
+/* Texte du mail, une information par ligne. Chaque ligne finit par un point et une espace :
+   si une messagerie supprime les retours à la ligne (Gmail sur iPhone, depuis le partage),
+   le texte reste lisible au lieu de coller les mots (« Bonjour,EDL du… »). */
 function body(k, i, N, pdf){
   const n = names(); const tech = LS.get("tech",DEFAUT_TECH); const c = state.photos.length;
-  const what = N>1 ? ["Envoi trop lourd pour un seul mail : mail " + (i+1) + " sur " + N,
-                      k + (k>1 ? " photos" : " photo") + (pdf ? " et le rapport PDF" : "") + " dans le ZIP joint, " + c + " photos en tout"]
-                   : [c + (c>1 ? " photos" : " photo") + " (rapport PDF et photos dans le ZIP joint)"];
+  const what = N>1 ? ["Envoi trop lourd pour un seul mail : mail " + (i+1) + " sur " + N + ".",
+                      k + (k>1 ? " photos" : " photo") + (pdf ? " et le rapport PDF" : "") + " dans le ZIP joint, " + c + " photos en tout."]
+                   : [c + (c>1 ? " photos" : " photo") + " (rapport PDF et photos dans le ZIP joint)."];
   const lines = [
     "Bonjour,",
     "",
-    "EDL du " + frDate() + " :",
-    n.street + (n.f.ville ? ", " + n.f.ville : ""),
-    "Logement " + n.log + (n.f.etage ? " – Étage " + n.f.etage : ""),
+    "État des lieux du " + frDate() + ".",
+    "Adresse : " + n.street + (n.f.ville ? ", " + n.f.ville : "") + ".",
+    "Logement " + n.log + (n.f.etage ? ", étage " + n.f.etage : "") + ".",
     ...what,
     "",
-    (tech ? tech + " – " : "") + "Technicien " + ENTREPRISE
+    (tech ? tech + ", t" : "T") + "echnicien " + ENTREPRISE + "."
   ];
-  return lines.join("\r\n");
+  return lines.join(" \r\n");
 }
 
 /* ---------- envoi ---------- */
@@ -1382,8 +1384,7 @@ async function share(i){
   const pt = parts[i];
   if(navigator.canShare && navigator.canShare({files: pt.files})){
     try{
-      /* Gmail sur iPhone fusionne les retours à la ligne classiques en espaces ; le séparateur de ligne Unicode (U+2028) passe. */
-      await navigator.share({files: pt.files, title: pt.subject, text: pt.body.replace(/\r\n/g, "\u2028")});
+      await navigator.share({files: pt.files, title: pt.subject, text: pt.body.replace(/\r\n/g, "\n")});
       partDone(i);
     }catch(e){
       if(e.name==="AbortError") return;
@@ -1565,7 +1566,7 @@ async function fillFromPosition(){
    écrit par edl-photos-app/scripts/prepare-www.mjs) l'ouvre à la place de celle livrée dans l'APK. Hors réseau, la dernière
    version gardée continue de marcher. Les photos ne bougent pas (même stockage).
    On ne recharge jamais pendant une modification ou un envoi : les photos et le formulaire sont gardés sur le téléphone. */
-const APP_VERSION = "edl-photos-v37";  /* à changer en même temps que CACHE dans sw.js */
+const APP_VERSION = "edl-photos-v38";  /* à changer en même temps que CACHE dans sw.js */
 const LIVE_URL = "https://yakimoto22.github.io/apps-entreprise/edl-photos/";
 const vnum = v => parseInt(String(v).replace(/\D+/g, ""), 10) || 0;
 let updating = false;
