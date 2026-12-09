@@ -468,7 +468,7 @@ details.alt summary{font-size:15px;line-height:1.5;padding:4px 0}
     <div id="webSend" style="display:flex;flex-direction:column;gap:22px">
     <div class="step"><span class="num">1</span><div class="step-b">
       <p class="step-t">Choisis ta boîte mail</p>
-      <p class="step-d">Mail, Gmail, Outlook… Le ZIP et le texte sont déjà dans le mail.</p>
+      <p class="step-d" id="shareDesc">Mail, Gmail, Outlook… Le ZIP et le texte sont déjà dans le mail.</p>
       <div class="partbtns" id="shareBtns"></div>
     </div></div>
     <div class="step"><span class="num">2</span><div class="step-b">
@@ -480,13 +480,13 @@ details.alt summary{font-size:15px;line-height:1.5;padding:4px 0}
       <p class="step-t">Appuie sur Envoyer</p>
     </div></div>
     <details class="alt">
-      <summary>Autre méthode : destinataire et objet remplis, ZIP à joindre soi-même</summary>
+      <summary id="altSum">Autre méthode : destinataire et objet remplis, ZIP à joindre soi-même</summary>
       <ol class="steps" style="padding-top:10px">
         <li><b>Enregistre le ZIP</b> sur le téléphone.
           <div class="partbtns" id="dlBtns"></div></li>
         <li><b>Ouvre le mail pré-rempli.</b>
           <div class="partbtns" id="mailBtns"></div></li>
-        <li><b>Joins le ZIP</b> avec le trombone (pièce jointe) : le fichier <span id="zipName" style="font-family:var(--mono);font-size:13px;word-break:break-all"></span> (Fichiers → Téléchargements sur iPhone).</li>
+        <li><b>Joins le ZIP</b> avec le trombone (pièce jointe) : le fichier <span id="zipName" style="font-weight:600;overflow-wrap:anywhere"></span> (Fichiers → Téléchargements sur iPhone).</li>
       </ol>
     </details>
     </div>
@@ -503,7 +503,7 @@ details.alt summary{font-size:15px;line-height:1.5;padding:4px 0}
     </div></div>
     <div class="step"><span class="num">3</span><div class="step-b">
       <p class="step-t">Glisse le ZIP dans le mail, puis Envoyer</p>
-      <p class="step-d">Depuis Téléchargements, ou avec le trombone (pièce jointe) : <span id="pcZipName" style="font-family:var(--mono);font-size:13px;word-break:break-all"></span></p>
+      <p class="step-d">Depuis Téléchargements, ou avec le trombone (pièce jointe) : <span id="pcZipName" style="font-weight:600;overflow-wrap:anywhere"></span></p>
     </div></div>
     </div>
     <input type="hidden" id="sendSubj">
@@ -731,10 +731,18 @@ function names(){
   const street = clean([f.numRue, f.rue].filter(Boolean).join(" ")) || "Rue inconnue";
   const log = clean(f.log) || "-";
   const root = street + (f.ville ? " (" + clean(f.ville) + ")" : "");
-  const folder = "EDL " + street + (f.ville ? " " + clean(f.ville) : "") + " - Log " + log + " - " + today();
+  /* Nom lisible, repris par Gmail comme objet : « EDL Ville Goudelin Dinan – Log 106 – 09-12-2026 » */
+  const fname = x => clean(x).replace(/[\\/:*?"<>|()\[\]{}#%&]+/g, " ").replace(/\s+/g, " ").trim();
+  const v = fname(f.ville || ""), st = fname(street);
+  const place = st + (v && !st.toLowerCase().includes(v.toLowerCase()) ? " " + v : "");
+  const d = new Date(), date = String(d.getDate()).padStart(2,"0") + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + d.getFullYear();
+  const base = "EDL " + place + " – Log " + (fname(log) || "-") + " – " + date;
+  /* fichier : sans accents ni tiret long (sinon certains navigateurs l'enregistrent sous « download ») */
+  const ascii = base.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[–—]/g, "-").replace(/[^\x20-\x7E]/g, "");
+  const folder = ascii;
   const short = "Log" + slug(log);
-  const zip = "EDL_" + slug(street) + "_" + short + "_" + today() + ".zip";
-  const subject = "EDL photos – " + (LS.get("tech",DEFAUT_TECH) || "Technicien");
+  const zip = ascii + ".zip";
+  const subject = base;
   return {f, street, log, folder, short, zip, subject};
 }
 
@@ -1221,7 +1229,7 @@ async function buildParts(){
     if(i===0 && pdf) dir.file("Rapport.pdf", pdf);
     groups[i].forEach(x => dir.file(x.name, x.p.blob, {binary:true}));
     const blob = await z.generateAsync({type:"blob", compression:"STORE"});
-    const name = N>1 ? n.zip.replace(/\.zip$/, "_partie" + (i+1) + "sur" + N + ".zip") : n.zip;
+    const name = N>1 ? n.zip.replace(/\.zip$/, " - partie " + (i+1) + " sur " + N + ".zip") : n.zip;
     out.push({files: [new File([blob], name, {type:"application/zip"})], count: groups[i].length,
       subject: n.subject + (N>1 ? " (" + (i+1) + "/" + N + ")" : ""), body: body(groups[i].length, i, N, i===0 && !!pdf)});
   }
@@ -1239,7 +1247,7 @@ function body(k, i, N, pdf){
     "Bonjour,",
     "",
     "État des lieux du " + frDate() + ".",
-    "Adresse : " + n.street + (n.f.ville ? ", " + n.f.ville : "") + ".",
+    "Adresse : " + n.street + (n.f.ville && !n.street.toLowerCase().includes(clean(n.f.ville).toLowerCase()) ? ", " + n.f.ville : "") + ".",
     "Logement " + n.log + (n.f.etage ? ", étage " + n.f.etage : "") + ".",
     ...what,
     "",
@@ -1300,6 +1308,14 @@ async function openSend(skipMissing){
 const allFiles = () => parts.flatMap(pt => pt.files);
 /* Ordinateur : le partage de fichiers du téléphone n'y marche pas (Windows refuse les ZIP).
    On enregistre le ZIP et on ouvre Gmail, Outlook ou le logiciel de mail avec le mail déjà rempli. */
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+/* Gmail sur iPhone retire les retours à la ligne du texte reçu par « Partager ». Ouvert par son lien,
+   il garde la mise en page ; le ZIP se joint alors avec le trombone. */
+function openGmailApp(i){
+  const pt = parts[i], e = encodeURIComponent;
+  location.href = "googlegmail:///co?to=" + e($("#sendTo").value.trim()) + "&subject=" + e(pt.subject) + "&body=" + e(pt.body.replace(/ \r\n/g, "\n"));
+  setTimeout(() => partDone(i), 800);
+}
 const DESKTOP = !NATIVE && matchMedia("(pointer:fine)").matches && !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
 function webmailUrl(kind, pt){
   const to = $("#sendTo").value.trim(), e = encodeURIComponent;
@@ -1324,6 +1340,10 @@ function showSend(chef){
   $("#splitNote").hidden = N===1;
   $("#splitNote").textContent = "Trop lourd pour un seul mail (25 Mo au plus) : l'envoi est découpé en " + N + " mails. Envoie-les l'un après l'autre, le rapport PDF est dans le premier.";
   $("#nativeSend").hidden = !NATIVE; $("#webSend").hidden = NATIVE || DESKTOP; $("#pcSend").hidden = !DESKTOP;
+  if(IOS){
+    $("#shareDesc").textContent = "Mail, Outlook… Le ZIP et le texte sont déjà dans le mail. Avec Gmail, le texte arrive sur une seule ligne : utilise plutôt la méthode Gmail plus bas.";
+    $("#altSum").textContent = "Avec Gmail sur iPhone : texte bien mis en page, ZIP à joindre avec le trombone";
+  }
   $("#pcZipName").textContent = allFiles().map(f => f.name).join(", ");
   $("#zipName").textContent = allFiles().map(f => f.name).join(", ");
   ["#nativeBtns","#shareBtns","#dlBtns","#mailBtns","#pcDlBtns","#pcMailBtns"].forEach(k => $(k).textContent = "");
@@ -1333,7 +1353,8 @@ function showSend(chef){
     mkBtn($("#nativeBtns"), "btnNative"+sfx, "primary big", "mail", (N>1 ? "Mail" + partLabel(i) : "Choisir ma boîte mail") + sz, () => sendNative(i));
     mkBtn($("#shareBtns"), "btnShare"+sfx, "primary big", "mail", (N>1 ? "Mail" + partLabel(i) : canShare ? "Choisir ma boîte mail" : "Enregistrer puis ouvrir le mail") + sz, () => share(i));
     mkBtn($("#dlBtns"), "btnDl"+sfx, "big", "download", "Enregistrer le ZIP" + partLabel(i), () => download(i));
-    mkBtn($("#mailBtns"), "btnMail"+sfx, "big", "mail", "Ouvrir le mail pré-rempli" + partLabel(i), () => openMail(i));
+    if(IOS) mkBtn($("#mailBtns"), "btnGmail"+sfx, "big", "mail", "Ouvrir dans Gmail" + partLabel(i), () => openGmailApp(i));
+    mkBtn($("#mailBtns"), "btnMail"+sfx, "big", "mail", (IOS ? "Ouvrir dans Mail" : "Ouvrir le mail pré-rempli") + partLabel(i), () => openMail(i));
     mkBtn($("#pcDlBtns"), "btnPcDl"+sfx, "primary big", "download", "Enregistrer le ZIP" + partLabel(i) + sz, () => download(i, "btnPcDl"));
     if(N>1){ const t = document.createElement("p"); t.className = "part-t"; t.textContent = "Mail" + partLabel(i); $("#pcMailBtns").appendChild(t); }
     const row = document.createElement("div"); row.className = "mailers"; row.id = "pcMail" + sfx;
@@ -1566,7 +1587,7 @@ async function fillFromPosition(){
    écrit par edl-photos-app/scripts/prepare-www.mjs) l'ouvre à la place de celle livrée dans l'APK. Hors réseau, la dernière
    version gardée continue de marcher. Les photos ne bougent pas (même stockage).
    On ne recharge jamais pendant une modification ou un envoi : les photos et le formulaire sont gardés sur le téléphone. */
-const APP_VERSION = "edl-photos-v38";  /* à changer en même temps que CACHE dans sw.js */
+const APP_VERSION = "edl-photos-v39";  /* à changer en même temps que CACHE dans sw.js */
 const LIVE_URL = "https://yakimoto22.github.io/apps-entreprise/edl-photos/";
 const vnum = v => parseInt(String(v).replace(/\D+/g, ""), 10) || 0;
 let updating = false;
