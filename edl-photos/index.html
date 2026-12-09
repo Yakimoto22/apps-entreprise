@@ -107,6 +107,9 @@ body.lock{overflow:hidden;position:fixed;left:0;right:0}
 dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:16px;width:min(560px,calc(100% - 24px))}
 dialog::backdrop{background:rgba(10,15,30,.55)}
 dialog .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+/* Deux choix : côte à côte, même largeur, même sur un petit écran. */
+dialog .acts.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+dialog .acts.pair button{min-width:0;padding-left:10px;padding-right:10px;white-space:normal;line-height:1.2}
 .warn{color:var(--danger);font-weight:600}
 .hist{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
 .hist li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
@@ -338,7 +341,7 @@ details.alt summary{font-size:15px;line-height:1.5;padding:4px 0}
       <button type="button" role="radio" data-eq="0">Pièce</button><button type="button" role="radio" data-eq="1">Équipement</button>
     </div>
     <p class="hint" style="margin:0">Il restera dans la liste pour les prochains logements.</p>
-    <div class="acts"><button type="button" class="ghost" id="btnNewCancel">Annuler</button><button type="button" class="primary" id="btnNewOk">Ajouter</button></div>
+    <div class="acts pair"><button type="button" class="ghost" id="btnNewCancel">Annuler</button><button type="button" class="primary" id="btnNewOk">Ajouter</button></div>
   </div>
 </dialog>
 
@@ -381,7 +384,7 @@ details.alt summary{font-size:15px;line-height:1.5;padding:4px 0}
     <h2 style="margin:0;font-size:18px">Adresse mail du chef</h2>
     <p class="hint">Elle sera enregistrée pour les prochains envois. Tu pourras la changer dans Réglages.</p>
     <input type="email" id="chefFirst" placeholder="chef@entreprise.fr" autocomplete="off" required aria-label="Adresse mail du chef">
-    <div class="acts">
+    <div class="acts pair">
       <button type="button" class="ghost" id="btnChefCancel">Annuler</button>
       <button type="submit" class="primary">Continuer</button>
     </div>
@@ -449,7 +452,7 @@ details.alt summary{font-size:15px;line-height:1.5;padding:4px 0}
     <p class="hint" style="margin:0">Aucune photo pour ces pièces. Touche une pièce pour la photographier.</p>
     <div class="pgrid" id="missingList"></div>
     <p class="hint" style="margin:0">Pas de ça dans ce logement ? Envoie quand même. La liste se change dans Réglages.</p>
-    <div class="acts">
+    <div class="acts pair">
       <button type="button" class="ghost" id="btnMissingSend">Envoyer quand même</button>
       <button type="button" class="primary" id="btnMissingShoot">Prendre les photos</button>
     </div>
@@ -460,7 +463,7 @@ details.alt summary{font-size:15px;line-height:1.5;padding:4px 0}
   <div style="display:flex;flex-direction:column;gap:12px">
     <h2 style="margin:0;font-size:18px">Le mail est parti ?</h2>
     <p class="hint" id="doneHint">Si oui, on vide les photos pour passer au logement suivant. La rue et la ville restent remplies. L'envoi reste dans « Derniers envois » pendant 7 jours.</p>
-    <div class="acts">
+    <div class="acts pair">
       <button type="button" class="ghost" id="btnKeep">Non, garder</button>
       <button type="button" class="primary" id="btnNext">Oui, logement suivant</button>
     </div>
@@ -1452,7 +1455,7 @@ async function fillFromPosition(){
    écrit par edl-photos-app/scripts/prepare-www.mjs) l'ouvre à la place de celle livrée dans l'APK. Hors réseau, la dernière
    version gardée continue de marcher. Les photos ne bougent pas (même stockage).
    On ne recharge jamais pendant une modification ou un envoi : les photos et le formulaire sont gardés sur le téléphone. */
-const APP_VERSION = "edl-photos-v30";  /* à changer en même temps que CACHE dans sw.js */
+const APP_VERSION = "edl-photos-v31";  /* à changer en même temps que CACHE dans sw.js */
 const LIVE_URL = "https://yakimoto22.github.io/apps-entreprise/edl-photos/";
 const vnum = v => parseInt(String(v).replace(/\D+/g, ""), 10) || 0;
 let updating = false;
