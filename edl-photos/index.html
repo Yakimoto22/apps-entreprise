@@ -161,6 +161,9 @@ body.lock{overflow:hidden;position:fixed;left:0;right:0}
   padding:10px 14px;border-radius:10px;font-size:14px;max-width:calc(100% - 32px);z-index:9;box-shadow:0 6px 24px rgba(0,0,0,.25)}
 dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:16px;width:min(560px,calc(100% - 24px))}
 dialog::backdrop{background:rgba(10,15,30,.55)}
+/* Appli, pas page web : un appui long ne sélectionne pas les textes (seuls les champs restent sélectionnables). */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 /* Tirer pour actualiser */
 html{overscroll-behavior-y:none}
 .ptr{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:50%;z-index:30;width:40px;height:40px;border-radius:50%;
@@ -1648,7 +1651,7 @@ async function fillFromPosition(){
    écrit par edl-photos-app/scripts/prepare-www.mjs) l'ouvre à la place de celle livrée dans l'APK. Hors réseau, la dernière
    version gardée continue de marcher. Les photos ne bougent pas (même stockage).
    On ne recharge jamais pendant une modification ou un envoi : les photos et le formulaire sont gardés sur le téléphone. */
-const APP_VERSION = "edl-photos-v45";  /* à changer en même temps que CACHE dans sw.js */
+const APP_VERSION = "edl-photos-v46";  /* à changer en même temps que CACHE dans sw.js */
 const LIVE_URL = "https://yakimoto22.github.io/apps-entreprise/edl-photos/";
 const vnum = v => parseInt(String(v).replace(/\D+/g, ""), 10) || 0;
 let updating = false;
