@@ -1,0 +1,25 @@
+{
+  "name": "EDL Photos TEST",
+  "short_name": "EDL Test",
+  "description": "Photos d'états des lieux envoyées au chef, rangées par rue, bâtiment et logement.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f3f4",
+  "theme_color": "#f3f3f4",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

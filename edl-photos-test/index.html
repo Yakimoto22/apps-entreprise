@@ -1,0 +1,1994 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f3f4">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#151517">
+<meta name="color-scheme" content="light dark">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<!--APP-START-->
+<title>EDL Photos TEST</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout : une colonne de « fiches » de chantier, barre d'envoi fixée en bas. Couleurs Proxiserve : rouge du logo, gris du texte. */
+:root{
+  --bg:#f3f3f4; --card:#ffffff; --ink:#2b2b2e; --muted:#6c6b70; --line:#dcdcdf;
+  --accent:#de4539; --accent-ink:#ffffff; --ok:#1f8a4c; --danger:#b3261e; --chip:#ececee;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#151517; --card:#1f1f22; --ink:#f1f1f2; --muted:#a3a2a8; --line:#333336;
+  --accent:#ec5446; --accent-ink:#ffffff; --ok:#3fbf75; --danger:#ff7b70; --chip:#2a2a2e; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#151517; --card:#1f1f22; --ink:#f1f1f2; --muted:#a3a2a8; --line:#333336;
+  --accent:#ec5446; --accent-ink:#ffffff; --ok:#3fbf75; --danger:#ff7b70; --chip:#2a2a2e; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--sans);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+main{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:14px;padding-block:14px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header.top h1{font-size:20px;margin:0;letter-spacing:-.01em;text-wrap:balance}
+header.top h1{display:flex;align-items:center;gap:10px}
+header.top h1 .logo{height:34px;width:auto;background:#fff;border-radius:6px;padding:3px 5px;display:block}
+header.top h1 .app{font-size:15px;font-weight:600;color:var(--muted);border-left:1px solid var(--line);padding-left:10px;white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.card h2{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:90px 1fr;gap:10px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);font-weight:500;min-width:0}
+input[type=text],input[type=email],input[type=number],textarea,select{font:16px var(--sans);color:var(--ink);background:var(--bg);
+  border:1px solid var(--line);border-radius:8px;padding:10px 11px;width:100%;min-width:0}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+textarea{resize:vertical;min-height:44px}
+button{font:600 15px var(--sans);border-radius:10px;border:1px solid var(--line);background:var(--chip);color:var(--ink);padding:11px 12px;cursor:pointer}
+button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+button.ghost{background:transparent}
+button:disabled{opacity:.45;cursor:not-allowed}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{padding:7px 11px;font-size:14px;font-weight:500;border-radius:999px}
+.piece-group{display:flex;flex-direction:column;gap:8px}
+.piece-group h3{margin:0;font-size:14px;display:flex;justify-content:space-between}
+.piece-group h3 small{color:var(--muted);font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.ph{position:relative;border-radius:8px;overflow:hidden;background:var(--chip);aspect-ratio:1;max-width:100%}
+.ph{cursor:pointer;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
+.ph .ttl{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.62);color:#fff;font-size:11px;padding:2px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph .ink{position:absolute;bottom:4px;right:4px;font-size:13px;line-height:1}
+.ph{transition:transform .18s ease,box-shadow .18s ease}
+.ph.pressing{transform:scale(.94)}
+.ph.held{transform:scale(.96);box-shadow:0 0 0 3px var(--accent)}
+/* Fenêtres du bas : montent en douceur */
+dialog.sheet[open],dialog.menu[open]{animation:sheetUp .38s var(--spring)}
+dialog.sheet[open]::backdrop,dialog.menu[open]::backdrop{animation:fadeIn .26s ease}
+dialog.menu:focus,#dlgSettings:focus{outline:none}
+dialog.menu.closing,dialog.sheet.closing{animation:sheetDown .22s cubic-bezier(.4,0,1,1) forwards}
+dialog.menu.closing::backdrop,dialog.sheet.closing::backdrop{animation:fadeOut .22s ease-in forwards}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes sheetDown{from{transform:none}to{transform:translateY(100%)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes fadeOut{from{opacity:1}to{opacity:0}}
+/* Menu d'une photo (appui long) */
+dialog.menu{margin:auto auto 0;width:100%;max-width:520px;max-height:88vh;border-radius:18px 18px 0 0;border-bottom:0;
+  padding:8px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px;position:relative}
+.grab::before{content:"";position:absolute;inset:-14px -60px}  /* zone de prise plus large que le trait */
+dialog.sheet .grab{margin:-6px auto 10px}
+.grab,.sheet-top,.pm-head{touch-action:none;cursor:grab}
+dialog{overscroll-behavior:contain}
+html.modal-open,html.modal-open body{overflow:hidden}
+dialog.swiped::backdrop{animation:fadeOut .22s ease-in forwards}
+.pm-head{display:flex;gap:14px;align-items:center;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.pm-head img{width:72px;height:72px;border-radius:10px;object-fit:cover;flex:none;background:var(--chip)}
+.pm-head b{display:block;font-size:17px}
+.pm-head span{display:block;font-size:14px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+.pm-acts{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column}
+.pm-acts button{width:100%;justify-content:flex-start;gap:14px;min-height:58px;padding:0 6px;border:0;border-radius:10px;background:transparent;font-size:17px;font-weight:500;text-align:left}
+.pm-acts button:active{background:var(--bg)}
+.pm-acts button .ic{width:22px;height:22px;color:var(--muted);flex:none}
+.pm-acts button .go{margin-left:auto;transform:rotate(-90deg);width:18px;height:18px}
+.pm-acts button.danger,.pm-acts button.danger .ic{color:var(--accent)}
+.pm-acts button.danger.sure{background:var(--accent);color:var(--accent-ink);font-weight:600;padding:0 14px}
+.pm-acts button.danger.sure .ic{color:var(--accent-ink)}
+.pm-cancel{width:100%;margin-top:8px}
+.pm-view{animation:fadeIn .2s ease}
+.pm-top{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.pm-top h2{margin:0;font-size:18px}
+.pm-top .icon{width:44px;height:44px;padding:0}
+#pmPieces{max-height:min(52vh,460px);overflow-y:auto;margin-top:10px;padding:2px}
+#pmPieces .pk.cur{opacity:.45}
+dialog.edit{overflow:hidden;overscroll-behavior:contain;touch-action:none;width:100%;max-width:100%;height:100%;max-height:100%;margin:0;border:0;border-radius:0;padding:0;background:#111113;color:#fff}
+.edit-in{height:100%;display:flex;flex-direction:column;
+  padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));gap:8px}
+.edit-top{display:flex;align-items:center;gap:8px}
+.edit-top b{flex:1;font-size:16px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.edit .stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:6px}
+.edit input,.edit button{touch-action:manipulation}
+body.lock{overflow:hidden;position:fixed;left:0;right:0}
+.edit canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;max-width:100%;max-height:100%;touch-action:none;border-radius:6px;background:#222;transform-origin:0 0;will-change:transform}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+.edit-in{position:relative}
+.sw{width:40px;height:40px;border-radius:50%;padding:0;border:3px solid transparent;box-shadow:0 0 0 1px rgba(255,255,255,.25) inset}
+.sw.on{border-color:#fff;box-shadow:0 0 0 2px #1c1c1f inset;transform:scale(1.08)}
+/* Bouton du crayon : aperçu du trait (couleur et épaisseur) */
+.tools .t .pv{display:inline-flex;align-items:center;width:26px;height:20px}
+.tools .t .pv i{display:block;width:100%;border-radius:99px;background:#ef4444}
+.tools .t .chev{width:16px;height:16px;transition:transform .25s var(--spring)}
+.tools .t[aria-expanded="true"]{background:#3a3a3f}
+.tools .t[aria-expanded="true"] .chev{transform:rotate(180deg)}
+/* Panneau : toutes les épaisseurs et couleurs */
+.pen-panel{position:absolute;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));z-index:3;
+  background:#1c1c1f;border:1px solid #3a3a3f;border-radius:16px;padding:12px;box-shadow:0 18px 50px rgba(0,0,0,.55);
+  transform-origin:50% 100%;animation:panelIn .28s var(--spring)}
+.pen-panel.out{animation:panelOut .16s ease-in forwards}
+@keyframes panelIn{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes panelOut{to{opacity:0;transform:translateY(8px) scale(.97)}}
+.pp-t{margin:0 0 8px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#a1a1aa}
+.pp-t:not(:first-child){margin-top:12px}
+.pp-sizes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.pp-sizes button{flex-direction:column;gap:6px;min-height:58px;padding:8px 2px;background:#26262a;border-color:#3a3a3f;color:#fff;font-size:12px;font-weight:500}
+.pp-sizes button.on{background:#fff;color:#111113;border-color:#fff}
+.pp-sizes button i{display:block;width:70%;border-radius:99px}
+.pp-colors{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;justify-items:center}
+.pp-colors .sw{width:100%;max-width:40px;height:auto;aspect-ratio:1}
+.tools .t{padding:8px 10px;font-size:14px;background:#26262a;color:#fff;border-color:#3a3a3f}
+.tools .t.on{background:#fff;color:#111113}
+.edit input[type=text]{background:#26262a;color:#fff;border-color:#3a3a3f}
+.edit-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.edit-acts button{padding:13px 10px}
+.ph .del{position:absolute;top:4px;right:4px;width:30px;height:30px;padding:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;border:0;font-size:16px;line-height:1}
+.ph .n{position:absolute;top:4px;left:4px;background:var(--accent);color:var(--accent-ink);font:500 11px var(--mono);padding:1px 5px;border-radius:4px}
+.empty{color:var(--muted);text-align:center;padding:18px 8px;border:1px dashed var(--line);border-radius:10px}
+.path{font:500 12.5px/1.5 var(--mono);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;overflow-x:auto;white-space:pre}
+.hint{font-size:13px;color:var(--muted);margin:0}
+.switch{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink);flex-direction:row}
+.switch input{width:20px;height:20px;accent-color:var(--ink)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);
+  padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));z-index:5}
+.bar-in{max-width:640px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.bar-in .info{flex:1;min-width:0;font-size:13px;color:var(--muted)}
+.bar-in .info b{color:var(--ink);font-size:15px;font-variant-numeric:tabular-nums}
+.bar-in button.primary{padding:14px 18px;font-size:16px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--card);
+  padding:10px 14px;border-radius:10px;font-size:14px;max-width:calc(100% - 32px);z-index:9;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:16px;width:min(560px,calc(100% - 24px))}
+dialog::backdrop{background:rgba(10,15,30,.55)}
+/* Appli, pas page web : un appui long ne sélectionne pas les textes (seuls les champs restent sélectionnables). */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+/* Tirer pour actualiser */
+html{overscroll-behavior-y:none}
+.ptr{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:50%;z-index:30;width:40px;height:40px;border-radius:50%;
+  background:var(--card);border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;
+  transform:translate(-50%,-56px);opacity:0;pointer-events:none;color:var(--muted)}
+.ptr svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.ptr svg circle{stroke-dasharray:63;stroke-dashoffset:63;transform:rotate(-90deg);transform-origin:center}
+.ptr svg path{opacity:0}
+.ptr.ready{color:var(--accent)}
+.ptr.back{transition:transform .3s var(--spring),opacity .3s ease}
+.ptr.spin svg{animation:ptrSpin .8s linear infinite}
+.ptr.spin svg circle{stroke-dashoffset:44!important}
+@keyframes ptrSpin{to{transform:rotate(360deg)}}
+/* ---------- Animations (façon iPhone : douces, jamais brusques) ---------- */
+:root{--spring:cubic-bezier(.32,.72,0,1);--ease-out:cubic-bezier(.2,.8,.2,1)}
+dialog[open]{animation:popIn .32s var(--spring)}
+dialog[open]::backdrop{animation:fadeIn .28s ease}
+dialog.closing{animation:popOut .18s ease-in forwards}
+dialog.closing::backdrop{animation:fadeOut .2s ease-in forwards}
+dialog.edit[open]{animation:fadeZoom .28s var(--ease-out)}
+dialog.edit.closing{animation:fadeOut .18s ease-in forwards}
+@keyframes popIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+@keyframes popOut{from{opacity:1;transform:none}to{opacity:0;transform:scale(.96)}}
+@keyframes fadeZoom{from{opacity:0;transform:scale(1.03)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes tileIn{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:none}}
+/* boutons : léger enfoncement au toucher */
+button{transition:transform .16s var(--ease-out),background-color .2s ease,color .2s ease,border-color .2s ease,box-shadow .2s ease,opacity .2s ease;-webkit-tap-highlight-color:transparent}
+button:active:not(:disabled){transform:scale(.965)}
+.pkw .rm:active:not(:disabled){transform:translateY(-50%) scale(.88)}
+.pm-acts button:active:not(:disabled){transform:none}
+input,select,textarea{transition:border-color .2s ease,box-shadow .2s ease,background-color .2s ease}
+/* blocs qui apparaissent */
+#logForm:not([hidden]),#logView:not([hidden]),#histCard:not([hidden]),#phHint:not([hidden]),#addForm:not([hidden]),#noPiece:not([hidden]),
+#splitNote:not([hidden]),#autreRow:not([hidden]),#pmMain:not([hidden]),#pmMoveView:not([hidden]){animation:rise .3s var(--ease-out)}
+/* photos : arrivée, départ */
+.ph.enter{animation:tileIn .34s var(--spring) both}
+.ph.leave{transition:transform .2s ease-in,opacity .2s ease-in;transform:scale(.8);opacity:0;pointer-events:none}
+/* message en bas */
+.toast{transition:opacity .25s ease,transform .3s var(--spring)}
+.toast:not(.show){opacity:0;transform:translateX(-50%) translateY(14px) scale(.97)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after,dialog::backdrop{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+dialog .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+/* Deux choix : côte à côte, même largeur, même sur un petit écran. */
+dialog .acts.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+dialog .acts.pair button{min-width:0;padding-left:10px;padding-right:10px;white-space:normal;line-height:1.2}
+.warn{color:var(--danger);font-weight:600}
+.hist{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.hist li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.hist .addr{font-weight:600;overflow-wrap:anywhere}
+.hist .meta{font-size:13px;color:var(--muted)}
+.hist .st{font-size:13px;font-weight:600;color:var(--ok)}
+.hist .st.no{color:var(--danger)}
+.hist .acts{display:flex;gap:8px;justify-content:flex-start}
+.hist .acts button{padding:8px 12px;font-size:14px}
+.copy{display:flex;gap:6px;margin-top:8px}
+.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:14px}
+.steps li{padding-left:4px}
+.steps li::marker{font-weight:700;color:var(--ink)}
+button.big{display:block;width:100%;margin-top:8px;padding:15px 12px;font-size:17px}
+.copy input{flex:1}
+details.alt{border-top:1px solid var(--line);padding-top:10px}
+details.alt summary{cursor:pointer;font-size:14px;color:var(--muted);font-weight:600}
+button.done{background:var(--ok);color:#fff;border-color:transparent}
+/* Interface aérée : textes plus grands, cibles de 48 px, icônes au trait. */
+body{font-size:16px;padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+main{gap:16px;padding-block:16px 24px}
+.card{padding:18px;gap:16px;border-radius:14px}
+.card h2{font-size:17px;text-transform:none;letter-spacing:0;color:var(--ink);font-weight:600;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.card h2 small{font-size:14px;font-weight:500;color:var(--muted)}
+label{font-size:14px;gap:6px}
+input[type=text],input[type=email],select{font-size:17px;padding:12px 13px;min-height:50px;border-radius:10px}
+.row,.row3{gap:12px}
+.row3{grid-template-columns:96px 1fr}
+.hint{font-size:14px}
+button{min-height:48px;font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button.big{display:flex;width:100%}
+button.dark{background:var(--ink);color:var(--card);border-color:transparent}
+button.icon{padding:0;width:52px}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.chips button,.tray .chips button{min-height:40px}
+.sw{min-height:0}
+header.top{padding-top:4px}
+/* Logement : formulaire, puis résumé sur une ligne une fois validé */
+.logview{display:flex;align-items:center;gap:12px}
+.logview .ic{width:22px;height:22px;color:var(--accent)}
+.lv-txt{flex:1;min-width:0}
+.lv-addr{font-size:17px;font-weight:600;overflow-wrap:anywhere}
+.lv-meta{font-size:15px;color:var(--muted);margin-top:2px}
+#btnLogEdit{min-height:40px;padding:0 12px;font-size:15px;background:transparent}
+#btnLogEdit .ic{width:18px;height:18px}
+#logForm{display:flex;flex-direction:column;gap:14px}
+#btnGeo{width:100%;background:transparent;border-style:dashed}
+#btnGeo .ic{color:var(--accent)}
+/* Choix de la pièce */
+.picker{width:100%;justify-content:flex-start;gap:12px;min-height:58px;background:var(--bg);border:1px solid var(--line);padding:0 14px;border-radius:10px}
+.picker .pk-l{color:var(--muted);font-weight:500;font-size:14px}
+.picker .pk-v{flex:1;text-align:left;font-size:18px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+dialog.sheet{margin:auto auto 0;width:100%;max-width:640px;max-height:88vh;min-height:min(88vh,640px);border-radius:16px 16px 0 0;border-bottom:0;
+  padding:16px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.sheet-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.sheet-top h2{margin:0;font-size:18px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.jobs-btn{min-height:40px;padding:0 12px;font-size:14px;font-weight:600;background:transparent}
+.jobs-btn .ic{width:18px;height:18px;color:var(--accent)}
+.jobs-btn .nb{font:600 12px var(--mono);background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:1px 7px}
+.jobs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.jobs li{display:flex;align-items:stretch;gap:6px}
+.jobs .job{flex:1;min-width:0;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;text-align:left;padding:10px 14px;background:var(--bg);font-weight:500}
+.jobs .job b{font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.jobs .job small{font-size:14px;color:var(--muted)}
+.jobs .job.on{background:var(--bg);color:var(--ink);border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.jobs .job .tag{font-size:12px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.05em}
+.jobs .del{width:48px;padding:0;background:transparent;color:var(--muted)}
+.addel{margin-top:16px;background:transparent;border-style:dashed}
+.addel .ic{color:var(--accent)}
+.addform{margin-top:16px;border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.addform-t{margin:0;font-size:16px;font-weight:600}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:var(--bg);font-weight:500}
+.seg button[aria-checked="true"]{background:var(--ink);color:var(--card);font-weight:600}
+.pkw{position:relative;display:flex}
+.pkw .pk{flex:1;padding-right:44px}
+.pkw .rm{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:36px;height:36px;min-height:0;padding:0;border:0;background:transparent;color:var(--muted)}
+.pkw .rm .ic{width:16px;height:16px}
+.pk.on + .rm{color:var(--card)}
+.pkw .pk .cnt{margin-right:2px}
+.sheet-head{position:sticky;top:-16px;background:var(--card);z-index:1;padding-top:16px;margin-top:-16px}
+.search{position:relative;margin:8px 0 2px}
+.search .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.search input{width:100%;font:17px var(--sans);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:50px;padding:12px 13px 12px 42px;-webkit-appearance:none;appearance:none}
+dialog.sheet h3{margin:14px 0 8px;font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pk{justify-content:space-between;text-align:left;min-height:52px;font-weight:500;padding:0 12px;border-radius:10px}
+.pk.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.pk .cnt{font:600 13px var(--mono);background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:2px 8px;min-width:26px;text-align:center}
+/* Photos : 2 par ligne */
+.grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.ph{border-radius:10px}
+.ph .del{width:36px;height:36px;min-height:0;display:flex;align-items:center;justify-content:center}
+.ph .del .ic{width:18px;height:18px}
+.ph .n{font-size:12px;padding:2px 6px}
+.ph .ttl{font-size:13px;padding:4px 8px}
+.piece-group{gap:10px}
+.piece-group h3{font-size:16px}
+.piece-group h3 small{font-size:14px}
+/* Barre du bas : galerie, photo, envoi */
+.bar-in{display:grid;grid-template-columns:52px 1fr auto;gap:10px}
+.bar-in button{min-height:54px;font-size:16px}
+.bar-in #btnSend{padding:0 18px}
+.bar .sm{display:none}
+@media (max-width:420px){.bar .lg{display:none}.bar .sm{display:inline}}
+.toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+/* Historique */
+.hist li{padding:14px;gap:6px}
+.hist .addr{font-size:16px}
+.hist .meta{font-size:14px}
+.hist .st{font-size:14px;display:flex;align-items:center;gap:8px}
+.hist .st::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.hist .acts{margin-top:4px}
+.hist .acts button{min-height:44px;font-size:15px}
+/* Écran d'envoi : étapes numérotées, adresse en entier */
+#dlgSend,#dlgChef,#dlgDone,#dlgSettings,#dlgTech{padding:22px 20px}
+/* Bilan avant l'envoi */
+.recap-log{margin:8px 0 4px;padding:12px 14px;background:var(--bg);border:1px solid var(--line);border-radius:12px}
+.recap-log b{display:block;font-size:16px;overflow-wrap:anywhere}
+.recap-log span{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+.recap-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.recap-list li{padding:10px 0;border-top:1px solid var(--line)}
+.recap-list li:first-child{border-top:0}
+.recap-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:16px;font-weight:600}
+.recap-row small{font:500 14px var(--sans);color:var(--muted);white-space:nowrap}
+.recap-th{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px;scrollbar-width:none}
+.recap-th img{width:64px;height:64px;object-fit:cover;border-radius:8px;flex:none;background:var(--chip)}
+.sheet-foot{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom,0px));background:var(--card);margin:16px 0 calc(-16px - env(safe-area-inset-bottom,0px));
+  padding:12px 0 calc(16px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);z-index:1}
+#dlgSend .hint{font-size:14px;overflow-wrap:anywhere}
+.step{display:flex;gap:14px;align-items:flex-start}
+.step .num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--card);font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;margin-top:-2px}
+.step-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.step-t{margin:0;font-size:17px;font-weight:600;line-height:1.35}
+.step-d{margin:0;font-size:15px;color:var(--muted);line-height:1.5}
+.step .big{margin-top:8px}
+.partbtns{display:flex;flex-direction:column;gap:8px}
+.partbtns .big{margin-top:8px}
+.contact{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);text-decoration:none;padding:8px 4px}
+.contact:hover{color:var(--ink)}
+.contact .ic{width:16px;height:16px}
+.mailers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.mailers button{min-height:48px;padding:0 8px;font-size:15px}
+.mailers.done button{opacity:.6}
+.part-t{margin:10px 0 0;font-size:14px;font-weight:600;color:var(--muted)}
+.split-note{margin:0;padding:12px 14px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:15px;line-height:1.5}
+.addr-box{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.addr-box input{font-size:17px;min-height:52px}
+.addr-box button{width:100%}
+details.alt{padding-top:16px}
+details.alt summary{font-size:15px;line-height:1.5;padding:4px 0}
+.steps{gap:18px}
+.steps li{line-height:1.5}
+@media (max-width:380px){.row{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ---------- Copie de TEST : améliorations d'après les skills apple-design et mobile-native ---------- */
+/* Pas de flash gris au toucher, pas de grossissement du texte en paysage. */
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+/* Réponse immédiate au toucher (pas d'attente du double appui). */
+button,a,[role="button"],.ph{touch-action:manipulation}
+/* Survol seulement avec une souris : sur téléphone, il resterait collé après un appui. */
+.contact:hover{color:var(--muted)}
+@media (hover:hover) and (pointer:fine){.contact:hover{color:var(--ink)}}
+/* Hauteur visible réelle (la barre d'adresse du navigateur n'est plus comptée). */
+dialog.sheet,dialog.menu{max-height:88dvh}
+dialog.sheet{min-height:min(88dvh,640px)}
+/* Barre du bas en verre dépoli : les photos glissent dessous au lieu d'être coupées net. */
+.bar{background:color-mix(in srgb,var(--card) 78%,transparent);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)}
+@media (prefers-reduced-transparency:reduce){.bar{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}}
+/* Message avec bouton « Annuler » (photo supprimée par erreur). */
+.toast{display:flex;align-items:center;gap:14px}
+.toast:has(.undo) span{white-space:nowrap}
+.toast .undo{min-height:36px;padding:0 12px;border:0;border-radius:8px;background:color-mix(in srgb,var(--card) 18%,transparent);color:var(--card);font-weight:600;font-size:15px;flex:none}
+/* Aucune photo : on dit quoi faire. */
+.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+/* Repère : c'est la copie d'essai (posé sur le coin du logo, pour ne pas élargir l'en-tête). */
+header.top h1{position:relative}
+.test-badge{position:absolute;left:-6px;top:-8px;font:700 10px/1 var(--sans);letter-spacing:.06em;color:#fff;background:#7c3aed;border-radius:5px;padding:3px 5px}
+</style>
+</head><body><!--BODY-->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4z"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/></symbol><symbol id="i-move" viewBox="0 0 24 24"><path d="M5 9h14l-4-4"/><path d="M19 15H5l4 4"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></symbol></svg>
+<main>
+  <header class="top">
+    <h1><img class="logo" src="logo.png" alt="Proxiserve" width="140" height="34"><span class="app">EDL Photos</span><span class="test-badge">TEST</span></h1>
+    <button class="ghost" id="btnSettings" type="button" aria-label="Réglages"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg>Réglages</button>
+  </header>
+
+  <section class="card" aria-labelledby="hLog">
+    <div class="card-head"><h2 id="hLog">Logement</h2>
+      <button type="button" class="jobs-btn" id="btnJobs"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg><span id="jobsLabel">Autre logement</span></button></div>
+    <div class="logview" id="logView" hidden>
+      <svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg>
+      <div class="lv-txt"><div class="lv-addr" id="lvAddr"></div><div class="lv-meta" id="lvMeta"></div></div>
+      <button type="button" id="btnLogEdit"><svg class="ic" aria-hidden="true"><use href="#i-pencil"/></svg>Modifier</button>
+    </div>
+    <div id="logForm">
+    <button type="button" id="btnGeo"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span>Remplir avec ma position</span></button>
+    <div class="row3">
+      <label>N°<input type="text" id="numRue" inputmode="numeric" placeholder="12" autocomplete="off"></label>
+      <label>Rue<input type="text" id="rue" placeholder="rue Victor Hugo" autocomplete="off"></label>
+    </div>
+    <div class="row">
+      <label>Logement<input type="text" id="log" placeholder="24" autocomplete="off"></label>
+      <label>Étage (option)<input type="text" id="etage" placeholder="3" autocomplete="off"></label>
+    </div>
+    <label>Ville (option)<input type="text" id="ville" placeholder="Lyon" autocomplete="off"></label>
+    <button type="button" class="primary" id="btnLogOk">Valider le logement</button>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="hPh">
+    <h2 id="hPh">Photos <small id="phCount"></small></h2>
+    <button type="button" class="picker" id="btnPiece" aria-haspopup="dialog"><span class="pk-l" id="pieceKind">Pièce</span><span class="pk-v" id="pieceCur">Entrée</span><svg class="ic" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+    <div class="row" id="autreRow" hidden>
+      <label>Nom de la pièce<input type="text" id="autreNom" placeholder="Chambre 3, garage…"></label>
+    </div>
+    <input type="file" id="fileCam" accept="image/*" capture="environment" hidden>
+    <input type="file" id="fileGal" accept="image/*" multiple hidden>
+    <div id="list"></div>
+    <p class="hint" id="phHint" hidden>Touche une photo pour l'annoter. Appui long : modifier, déplacer ou supprimer.</p>
+  </section>
+
+  <section class="card" aria-labelledby="hHist" id="histCard" hidden>
+    <h2 id="hHist">Derniers envois</h2>
+    <p class="hint">Gardés 7 jours sur ce téléphone. Si le chef n'a rien reçu, appuie sur « Renvoyer ».</p>
+    <ul class="hist" id="hist"></ul>
+  </section>
+
+</main>
+
+<div class="bar"><div class="bar-in">
+  <button type="button" class="icon" id="btnGal" aria-label="Importer depuis la galerie"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg></button>
+  <button type="button" class="primary" id="btnCam"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg><span class="lg">Prendre une photo</span><span class="sm">Photo</span></button>
+  <button type="button" class="dark" id="btnSend"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg>Envoyer</button>
+</div></div>
+
+<dialog id="dlgJobs" class="sheet" aria-labelledby="hJobs">
+  <div class="grab" aria-hidden="true"></div>
+  <div class="sheet-top"><h2 id="hJobs">Logements en cours</h2>
+    <button type="button" class="ghost icon" id="btnJobsClose" aria-label="Fermer"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <p class="hint" style="margin:4px 0 12px">Chaque logement garde ses photos. Touche un logement pour le reprendre là où tu l'as laissé.</p>
+  <ul class="jobs" id="jobList"></ul>
+  <button type="button" class="big addel" id="btnNewJob"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Nouveau logement</button>
+</dialog>
+
+<dialog id="dlgPieces" class="sheet" aria-labelledby="hPieces">
+  <div class="sheet-head"><div class="grab" aria-hidden="true"></div><div class="sheet-top"><h2 id="hPieces">Choisir la pièce</h2>
+    <button type="button" class="ghost icon" id="btnPiecesClose" aria-label="Fermer"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+    <input type="search" id="pieceSearch" placeholder="Rechercher…" autocomplete="off" enterkeyhint="done" aria-label="Rechercher une pièce ou un équipement"></div></div>
+  <h3 id="hgPieces">Pièces</h3><div class="pgrid" id="gPieces"></div>
+  <h3 id="hgEquip">Équipements</h3><div class="pgrid" id="gEquip"></div>
+  <p class="hint" id="noPiece" hidden style="margin:12px 0 0">Rien ne correspond. Tu peux l'ajouter à la liste :</p>
+  <button type="button" class="big addel" id="btnNewEl"></button>
+  <div class="addform" id="addForm" hidden>
+    <p class="addform-t">Nouvel élément</p>
+    <label>Nom<input type="text" id="newName" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="Garage, interphone, boîte aux lettres…"></label>
+    <div class="seg" role="radiogroup" aria-label="Ranger dans">
+      <button type="button" role="radio" data-eq="0">Pièce</button><button type="button" role="radio" data-eq="1">Équipement</button>
+    </div>
+    <p class="hint" style="margin:0">Il restera dans la liste pour les prochains logements.</p>
+    <div class="acts pair"><button type="button" class="ghost" id="btnNewCancel">Annuler</button><button type="button" class="primary" id="btnNewOk">Ajouter</button></div>
+  </div>
+</dialog>
+
+<dialog id="dlgSettings" tabindex="-1">
+  <form method="dialog" style="display:flex;flex-direction:column;gap:12px">
+    <h2 style="margin:0;font-size:18px">Réglages</h2>
+    <label>Adresse mail du chef<input type="email" id="chefMail" placeholder="chef@entreprise.fr" autocomplete="off"></label>
+    <label>Ton nom (technicien)<input type="text" id="tech" placeholder="Karim D." autocomplete="name"></label>
+    <label class="switch"><input type="checkbox" id="stamp" checked> Inscrire date, heure et logement sur chaque photo</label>
+    <label>Taille des photos
+      <select id="quality">
+        <option value="1280">Légère (1280 px)</option>
+        <option value="1920" selected>Normale (1920 px)</option>
+        <option value="2560">Haute (2560 px)</option>
+      </select>
+    </label>
+    <div class="acts" style="justify-content:space-between;align-items:center">
+      <a class="contact" href="mailto:yan.dauce@outlook.fr?subject=EDL%20Photos" title="yan.dauce@outlook.fr"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg>Contactez-moi</a>
+      <button value="ok" class="primary">Enregistrer</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgTech">
+  <form id="formTech" style="display:flex;flex-direction:column;gap:12px">
+    <h2 style="margin:0;font-size:18px">Bienvenue</h2>
+    <p class="hint">Ton nom apparaît dans les mails envoyés au chef. Tu pourras le changer dans Réglages.</p>
+    <label>Ton nom (prénom et nom)<input type="text" id="techFirst" placeholder="Prénom Nom" autocomplete="name" required></label>
+    <div class="acts"><button type="submit" class="primary">Continuer</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgChef">
+  <form id="formChef" style="display:flex;flex-direction:column;gap:12px">
+    <h2 style="margin:0;font-size:18px">Adresse mail du chef</h2>
+    <p class="hint">Elle sera enregistrée pour les prochains envois. Tu pourras la changer dans Réglages.</p>
+    <input type="email" id="chefFirst" placeholder="chef@entreprise.fr" autocomplete="off" required aria-label="Adresse mail du chef">
+    <div class="acts pair">
+      <button type="button" class="ghost" id="btnChefCancel">Annuler</button>
+      <button type="submit" class="primary">Continuer</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgSend">
+  <div style="display:flex;flex-direction:column;gap:18px">
+    <h2 style="margin:0;font-size:18px">Envoyer au chef</h2>
+    <p class="hint" id="sendInfo"></p>
+    <p class="split-note" id="splitNote" hidden></p>
+    <div id="nativeSend" hidden style="display:flex;flex-direction:column;gap:10px">
+      <p style="margin:0">Choisis ta boîte mail : le destinataire, l'objet, le texte et le ZIP sont déjà remplis. Il ne reste qu'à appuyer sur <b>Envoyer</b>.</p>
+      <div class="partbtns" id="nativeBtns"></div>
+    </div>
+    <div id="webSend" style="display:flex;flex-direction:column;gap:22px">
+    <div class="step"><span class="num">1</span><div class="step-b">
+      <p class="step-t">Choisis ta boîte mail</p>
+      <p class="step-d" id="shareDesc">Mail, Gmail, Outlook… Le ZIP et le texte sont déjà dans le mail.</p>
+      <div class="partbtns" id="shareBtns"></div>
+    </div></div>
+    <div class="step"><span class="num">2</span><div class="step-b">
+      <p class="step-t">Colle l'adresse du chef dans « À »</p>
+      <p class="step-d">Elle est déjà copiée : appui long dans « À », puis « Coller ».</p>
+      <div class="addr-box"><input type="text" id="sendTo" readonly aria-label="Adresse du chef"><button type="button" id="btnCopy"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>Copier</button></div>
+    </div></div>
+    <div class="step"><span class="num">3</span><div class="step-b">
+      <p class="step-t">Appuie sur Envoyer</p>
+    </div></div>
+    <details class="alt">
+      <summary id="altSum">Autre méthode : destinataire et objet remplis, ZIP à joindre soi-même</summary>
+      <ol class="steps" style="padding-top:10px">
+        <li><b>Enregistre les fichiers</b> (rapport PDF et ZIP) sur le téléphone.
+          <div class="partbtns" id="dlBtns"></div></li>
+        <li><b>Ouvre le mail pré-rempli.</b>
+          <div class="partbtns" id="mailBtns"></div></li>
+        <li><b>Joins-les</b> avec le trombone (pièce jointe) : <span id="zipName" style="font-weight:600;overflow-wrap:anywhere"></span> (Fichiers → Téléchargements sur iPhone).</li>
+      </ol>
+    </details>
+    </div>
+    <div id="pcSend" hidden style="display:flex;flex-direction:column;gap:22px">
+    <div class="step"><span class="num">1</span><div class="step-b">
+      <p class="step-t">Enregistre les fichiers</p>
+      <p class="step-d">Le rapport PDF et le ZIP des photos vont dans le dossier Téléchargements de l'ordinateur. Si le navigateur demande d'autoriser plusieurs téléchargements, accepte.</p>
+      <div class="partbtns" id="pcDlBtns"></div>
+    </div></div>
+    <div class="step"><span class="num">2</span><div class="step-b">
+      <p class="step-t">Ouvre ta messagerie</p>
+      <p class="step-d">Le destinataire, l'objet et le texte sont déjà remplis.</p>
+      <div class="partbtns" id="pcMailBtns"></div>
+    </div></div>
+    <div class="step"><span class="num">3</span><div class="step-b">
+      <p class="step-t">Glisse les fichiers dans le mail, puis Envoyer</p>
+      <p class="step-d">Depuis Téléchargements, ou avec le trombone (pièce jointe) : <span id="pcZipName" style="font-weight:600;overflow-wrap:anywhere"></span></p>
+    </div></div>
+    </div>
+    <input type="hidden" id="sendSubj">
+    <div class="acts"><button type="button" class="ghost" id="btnCancel">Fermer</button></div>
+  </div>
+</dialog>
+
+<dialog id="dlgRecap" class="sheet recap" aria-labelledby="hRecap">
+  <div class="sheet-head"><div class="grab" aria-hidden="true"></div><div class="sheet-top"><h2 id="hRecap">Bilan avant l'envoi</h2>
+    <button type="button" class="ghost icon" id="btnRecapClose" aria-label="Fermer"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div></div>
+  <div class="recap-log" id="recapLog"></div>
+  <h3>Photos par pièce</h3>
+  <ul class="recap-list" id="recapList"></ul>
+  <div class="sheet-foot acts pair">
+    <button type="button" class="ghost" id="btnRecapMore">Continuer les ajouts</button>
+    <button type="button" class="primary" id="btnRecapSend"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg>Envoyer</button>
+  </div>
+</dialog>
+
+<dialog id="dlgDone">
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <h2 style="margin:0;font-size:18px">Le mail est parti ?</h2>
+    <p class="hint" id="doneHint">Si oui, on vide les photos pour passer au logement suivant. La rue et la ville restent remplies. L'envoi reste dans « Derniers envois » pendant 7 jours.</p>
+    <div class="acts pair">
+      <button type="button" class="ghost" id="btnKeep">Non, garder</button>
+      <button type="button" class="primary" id="btnNext">Oui, logement suivant</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dlgEdit" class="edit">
+  <div class="edit-in">
+    <div class="edit-top">
+      <b id="editTitle">Photo</b>
+      <button type="button" class="t ghost" id="btnEditClose" style="color:#fff">Fermer</button>
+    </div>
+    <div class="stage" id="stage"><canvas id="cv"></canvas></div>
+    <div class="tools" role="toolbar" aria-label="Crayon">
+      <button type="button" class="t" id="tStyle" aria-haspopup="true" aria-expanded="false" aria-controls="penPanel">
+        <span class="pv" aria-hidden="true"><i id="pvLine"></i></span><span id="tStyleLbl">Moyen</span><svg class="ic chev" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+      <button type="button" class="t" id="tUndo"><svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg>Annuler</button>
+    </div>
+    <div class="pen-panel" id="penPanel" hidden role="dialog" aria-label="Réglages du crayon">
+      <p class="pp-t">Épaisseur</p>
+      <div class="pp-sizes" id="ppSizes"></div>
+      <p class="pp-t">Couleur</p>
+      <div class="pp-colors" id="swatches"></div>
+    </div>
+    <input type="text" id="editName" placeholder="Titre de la photo (option) : fuite sous l'évier…" maxlength="80" autocomplete="off" aria-label="Titre de la photo">
+    <div class="edit-acts">
+      <button type="button" id="btnRedo"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>Refaire la photo</button>
+      <button type="button" class="primary" id="btnEditSave">Enregistrer</button>
+    </div>
+  </div>
+</dialog>
+<input type="file" id="fileRedo" accept="image/*" capture="environment" hidden>
+<dialog id="dlgPhoto" class="menu" aria-label="Photo" tabindex="-1">
+  <div class="grab" aria-hidden="true"></div>
+  <div class="pm-view" id="pmMain">
+    <div class="pm-head"><img id="pmImg" alt=""><div><b id="pmTitle"></b><span id="pmSub"></span></div></div>
+    <ul class="pm-acts">
+      <li><button type="button" id="pmEdit"><svg class="ic" aria-hidden="true"><use href="#i-pencil"/></svg>Modifier<svg class="ic go" aria-hidden="true"><use href="#i-chevron"/></svg></button></li>
+      <li><button type="button" id="pmMove"><svg class="ic" aria-hidden="true"><use href="#i-move"/></svg>Déplacer vers une autre pièce<svg class="ic go" aria-hidden="true"><use href="#i-chevron"/></svg></button></li>
+      <li><button type="button" id="pmDel" class="danger"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg><span>Supprimer</span></button></li>
+    </ul>
+    <button type="button" class="big pm-cancel" id="pmCancel">Annuler</button>
+  </div>
+  <div class="pm-view" id="pmMoveView" hidden>
+    <div class="pm-top"><button type="button" class="ghost icon" id="pmBack" aria-label="Retour"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button><h2>Déplacer vers…</h2></div>
+    <div class="search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+      <input type="search" id="pmSearch" placeholder="Rechercher une pièce…" autocomplete="off" enterkeyhint="done" aria-label="Rechercher une pièce"></div>
+    <div class="pgrid" id="pmPieces"></div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" hidden></div>
+<div class="ptr" id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 7v5l3 2"/></svg></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const ic = n => '<svg class="ic" aria-hidden="true"><use href="#i-' + n + '"/></svg>';
+/* Dans l'application installée (Android / iPhone), le mail s'ouvre tout rempli, ZIP joint compris. */
+const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+/* Entreprise : changer ici le nom pour une autre société. */
+const ENTREPRISE = "Proxiserve";
+/* Valeurs par défaut (modifiables dans Réglages sur chaque téléphone). */
+const DEFAUT_MAIL = "";  /* vide : l'adresse du chef est demandée au premier envoi */
+const DEFAUT_TECH = "";  /* vide : le nom est demandé au premier lancement */
+const PIECES = ["Entrée","Séjour","Cuisine","Chambre 1","Chambre 2","Salle de bain","WC","Couloir","Balcon","Cave","Façade","Autre",
+  "Ampoules","Prises","Douilles","Mousseurs","Poignée de porte","Joints","Flexible douche","Douchette",
+  "Chaudière","Chauffe-eau","Radiateurs","Robinetterie","VMC","Compteur gaz"];
+const state = { piece:"Entrée", photos:[], job:null }; // photo: {id, piece, base, ink, title, t, o, blob, url}
+
+/* ---------- stockage local (réglages + brouillon + photos) ---------- */
+const LS = {
+  get(k, d){ try{ const v = localStorage.getItem("edlt."+k); return v==null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem("edlt."+k, JSON.stringify(v)); }catch(e){} }
+};
+let dbp = null;
+function db(){
+  if(dbp) return dbp;
+  dbp = new Promise((res) => {
+    try{
+      const r = indexedDB.open("edl-photos-test", 2);
+      r.onupgradeneeded = () => {
+        const d = r.result;
+        if(!d.objectStoreNames.contains("photos")) d.createObjectStore("photos", {keyPath:"id"});
+        if(!d.objectStoreNames.contains("history")) d.createObjectStore("history", {keyPath:"id"});  /* envois des 7 derniers jours */
+      };
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => res(null);
+    }catch(e){ res(null); }
+  });
+  return dbp;
+}
+async function idb(mode, fn, store){
+  const d = await db(); if(!d) return null;
+  return new Promise((res) => {
+    try{
+      const tx = d.transaction(store||"photos", mode); const st = tx.objectStore(store||"photos");
+      const out = fn(st); tx.oncomplete = () => res(out && out.result); tx.onerror = () => res(null);
+    }catch(e){ res(null); }
+  });
+}
+
+/* ---------- formulaire ---------- */
+const FIELDS = ["numRue","rue","log","etage","ville"];
+function form(){ const o={}; FIELDS.forEach(f => o[f] = $("#"+f).value.trim()); return o; }
+/* ---------- logements en cours : chacun garde son adresse, sa pièce et ses photos ---------- */
+function jobs(){ return LS.get("jobs", []); }
+function newId(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function saveDraft(){
+  const list = jobs(); let j = list.find(x => x.id===state.job);
+  if(!j){ j = {id: state.job}; list.push(j); }
+  Object.assign(j, {f: form(), piece: state.piece, autre: $("#autreNom").value, t: Date.now()});
+  LS.set("jobs", list); LS.set("job", state.job); renderJobsBtn();
+}
+function fillForm(j){
+  FIELDS.forEach(f => $("#"+f).value = (j.f && j.f[f]) || "");
+  $("#autreNom").value = j.autre || ""; state.piece = j.piece || "Entrée";
+}
+async function loadPhotos(){
+  state.photos.forEach(p => URL.revokeObjectURL(p.url)); state.photos = [];
+  const saved = await idb("readonly", st => st.getAll()) || [];
+  saved.filter(p => p.job===state.job).forEach(p => {
+    if(!p.base){ p.base = p.blob; p.stamped = true; p.ink = []; p.title = ""; }  /* photos d'avant l'éditeur */
+    p.url = URL.createObjectURL(p.blob); state.photos.push(p);
+  });
+  sortPhotos(); seq = Math.max(seq, ...state.photos.map(p => p.o||0));
+}
+function showJob(){
+  renderPieces(); renderList(); renderJobsBtn();
+  const f = form(); showLog(!(f.rue && f.log));
+}
+/* Un logement quitté sans photo ni numéro ne sert à rien : on l'oublie. */
+function dropIfEmpty(){
+  if(state.photos.length || form().log) return;
+  LS.set("jobs", jobs().filter(x => x.id!==state.job));
+}
+async function switchJob(id){
+  if(id===state.job){ $("#dlgJobs").close(); return; }
+  saveDraft(); dropIfEmpty();
+  state.job = id; LS.set("job", id); fillForm(jobs().find(x => x.id===id) || {});
+  await loadPhotos(); showJob(); $("#dlgJobs").close();
+  toast("Logement repris : " + jobTitle(jobs().find(x => x.id===id)));
+}
+async function newJob(){
+  saveDraft(); const f = form(); dropIfEmpty();
+  const id = newId(), list = jobs();
+  list.push({id, f:{numRue:f.numRue, rue:f.rue, ville:f.ville, log:"", etage:""}, piece:"Entrée", autre:"", t:Date.now()});
+  LS.set("jobs", list); state.job = id; LS.set("job", id); fillForm(list[list.length-1]);
+  await loadPhotos(); showJob(); $("#dlgJobs").close(); showLog(true); $("#log").focus();
+  toast("Nouveau logement. La rue est gardée, change-la si besoin.");
+}
+async function deleteJobPhotos(id){
+  const ids = (await idb("readonly", st => st.getAll()) || []).filter(p => p.job===id).map(p => p.id);
+  if(ids.length) await idb("readwrite", st => { ids.forEach(k => st.delete(k)); });
+}
+function jobTitle(j){ const f = (j && j.f) || {}; const st = clean([f.numRue, f.rue].filter(Boolean).join(" ")) || "Adresse à remplir";
+  return st + (f.log ? " – Log " + clean(f.log) : ""); }
+/* Logement vide (aucune adresse, aucune photo) : pas affiché dans la liste ni compté. */
+function blankJob(j, photos){ const f = (j && j.f) || {}; return !photos && !["numRue","rue","log","etage","ville"].some(k => clean(f[k])); }
+function renderJobsBtn(){
+  const n = jobs().filter(j => !blankJob(j, j.id===state.job ? state.photos.length : 1)).length;
+  $("#jobsLabel").innerHTML = "";
+  if(n > 1){ $("#jobsLabel").append("En cours "); const b = document.createElement("span"); b.className = "nb"; b.textContent = n; $("#jobsLabel").append(b); }
+  else $("#jobsLabel").textContent = "Autre logement";
+}
+async function openJobs(){
+  saveDraft();
+  const counts = {}; (await idb("readonly", st => st.getAll()) || []).forEach(p => counts[p.job] = (counts[p.job]||0) + 1);
+  const ul = $("#jobList"); ul.textContent = "";
+  const shown = jobs().filter(j => !blankJob(j, counts[j.id]||0)).sort((a,b) => b.t - a.t);
+  if(!shown.length){ const li = document.createElement("li"); li.className = "hint"; li.textContent = "Aucun logement en cours."; ul.appendChild(li); }
+  shown.forEach(j => {
+    const li = document.createElement("li");
+    const b = document.createElement("button"); b.type = "button"; b.className = "job" + (j.id===state.job ? " on" : "");
+    if(j.id===state.job){ const t = document.createElement("span"); t.className = "tag"; t.textContent = "Affiché"; b.appendChild(t); }
+    const ti = document.createElement("b"); ti.textContent = jobTitle(j);
+    const c = counts[j.id]||0, sm = document.createElement("small");
+    sm.textContent = (c ? c + (c>1 ? " photos" : " photo") : "Aucune photo") + " · modifié " + when(j.t);
+    b.append(ti, sm); b.onclick = () => switchJob(j.id);
+    const del = document.createElement("button"); del.type = "button"; del.className = "del"; del.innerHTML = ic("trash");
+    del.setAttribute("aria-label", "Supprimer " + jobTitle(j));
+    del.onclick = async () => {
+      if(!confirm("Supprimer ce logement" + (c ? " et ses " + c + (c>1 ? " photos" : " photo") : "") + " ?\n" + jobTitle(j))) return;
+      await deleteJobPhotos(j.id);
+      LS.set("jobs", jobs().filter(x => x.id!==j.id));
+      if(j.id===state.job){
+        const rest = jobs().sort((a,b) => b.t - a.t);
+        if(rest.length){ state.job = rest[0].id; fillForm(rest[0]); }
+        else { state.job = newId(); fillForm({}); saveDraft(); }
+        LS.set("job", state.job); await loadPhotos(); showJob();
+      }
+      renderJobsBtn(); openJobs();
+    };
+    li.append(b, del); ul.appendChild(li);
+  });
+  if(!$("#dlgJobs").open) $("#dlgJobs").showModal();
+}
+
+function clean(s){ return (s||"").normalize("NFC").replace(/[\\/:*?"<>|#%]+/g,"-").replace(/\s+/g," ").trim(); }
+function slug(s){ return clean(s).normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,""); }
+function today(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function frDate(){ return new Date().toLocaleDateString("fr-FR"); }
+function pieceName(){ return state.piece==="Autre" ? (clean($("#autreNom").value) || "Autre") : state.piece; }
+
+function names(){
+  const f = form();
+  const street = clean([f.numRue, f.rue].filter(Boolean).join(" ")) || "Rue inconnue";
+  const log = clean(f.log) || "-";
+  const root = street + (f.ville ? " (" + clean(f.ville) + ")" : "");
+  /* Nom lisible, repris par Gmail comme objet : « EDL Ville Goudelin Dinan – Log 106 – 09-12-2026 » */
+  const fname = x => clean(x).replace(/[\\/:*?"<>|()\[\]{}#%&]+/g, " ").replace(/\s+/g, " ").trim();
+  const v = fname(f.ville || ""), st = fname(street);
+  const place = st + (v && !st.toLowerCase().includes(v.toLowerCase()) ? " " + v : "");
+  const d = new Date(), date = String(d.getDate()).padStart(2,"0") + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + d.getFullYear();
+  const base = "EDL " + place + " – Log " + (fname(log) || "-") + " – " + date;
+  /* fichier : sans accents ni tiret long (sinon certains navigateurs l'enregistrent sous « download ») */
+  const ascii = base.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[–—]/g, "-").replace(/[^\x20-\x7E]/g, "");
+  const folder = ascii;
+  const short = "Log" + slug(log);
+  const zip = ascii + ".zip";
+  const subject = base;
+  return {f, street, log, folder, short, zip, subject};
+}
+
+/* nom de chaque photo : Log24_Cuisine_01.jpg, numéroté par pièce */
+function photoFiles(){
+  const n = names(); const per = {}; const order = [];
+  state.photos.forEach(p => { if(!order.includes(p.piece)) order.push(p.piece); });
+  const sorted = order.flatMap(pc => state.photos.filter(p => p.piece===pc));
+  return sorted.map(p => {
+    per[p.piece] = (per[p.piece]||0) + 1;
+    const num = String(per[p.piece]).padStart(2,"0");
+    const name = slug(p.piece) + "_" + num + (p.title ? "_" + slug(p.title).slice(0,40) : "") + ".jpg";
+    return {p, name, num};
+  });
+}
+
+
+/* ---------- pièces ---------- */
+const EQUIPEMENTS = ["Ampoules","Prises","Douilles","Mousseurs","Poignée de porte","Joints","Flexible douche","Douchette",
+  "Chaudière","Chauffe-eau","Radiateurs","Robinetterie","VMC","Compteur gaz"];
+/* Recherche : sans accents ni majuscules, avec quelques mots du terrain. */
+const MOTS = {"Ampoules":"lumiere lampe eclairage","Prises":"electrique courant","Douilles":"lampe luminaire","Mousseurs":"regulateur aerateur brise jet",
+  "Poignée de porte":"porte clenche","Joints":"silicone","Flexible douche":"tuyau","Douchette":"pommeau","Robinetterie":"robinet mitigeur evier lavabo",
+  "Salle de bain":"sdb salle d eau douche baignoire","WC":"toilettes","Séjour":"salon","Chauffe-eau":"ballon cumulus","VMC":"ventilation aeration",
+  "Radiateurs":"chauffage","Chaudière":"chauffage gaz","Compteur gaz":"gaz","Balcon":"terrasse loggia","Cave":"cellier","Façade":"exterieur"};
+const norm = t => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+function pieceMatches(p, q){ if(!q) return true; const hay = " " + norm(p + " " + (MOTS[p]||"")) + " ";
+  return q.split(" ").every(w => hay.includes(" " + w) ); }
+/* Éléments ajoutés par le technicien (gardés sur le téléphone) : {n: nom, eq: équipement ?} */
+function customs(){ return LS.get("custom", []).filter(c => c && c.n); }
+function roomList(){ const base = PIECES.filter(p => !EQUIPEMENTS.includes(p) && p!=="Autre");
+  return base.concat(customs().filter(c => !c.eq).map(c => c.n), ["Autre"]); }
+function equipList(){ return EQUIPEMENTS.concat(customs().filter(c => c.eq).map(c => c.n)); }
+function allNames(){ return roomList().concat(equipList()); }
+function isCustom(p){ return customs().some(c => c.n===p); }
+function renderPieces(){
+  const count = {}, names = allNames();
+  state.photos.forEach(ph => { const k = names.includes(ph.piece) ? ph.piece : "Autre"; count[k] = (count[k]||0) + 1; });
+  const fill = (box, list) => {
+    box.textContent = "";
+    list.forEach(p => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "pk" + (p===state.piece ? " on" : "");
+      const t = document.createElement("span"); t.textContent = p; b.appendChild(t);
+      if(count[p]){ const c = document.createElement("span"); c.className = "cnt"; c.textContent = count[p];
+        c.setAttribute("aria-label", count[p] + (count[p]>1 ? " photos" : " photo")); b.appendChild(c); }
+      b.onclick = () => { state.piece = p; renderPieces(); saveDraft(); $("#dlgPieces").close(); if(p==="Autre") $("#autreNom").focus(); };
+      if(!isCustom(p)){ box.appendChild(b); return; }
+      const w = document.createElement("div"); w.className = "pkw";
+      const rm = document.createElement("button"); rm.type = "button"; rm.className = "rm"; rm.innerHTML = ic("x");
+      rm.setAttribute("aria-label", "Retirer « " + p + " » de la liste");
+      rm.onclick = () => {
+        if(!confirm("Retirer « " + p + " » de la liste ?\nLes photos déjà prises restent.")) return;
+        LS.set("custom", customs().filter(c => c.n!==p)); renderPieces();
+      };
+      w.append(b, rm); box.appendChild(w);
+    });
+  };
+  const raw = $("#pieceSearch").value.trim(), q = norm(raw);
+  const rooms = roomList().filter(p => (!q || p!=="Autre") && pieceMatches(p, q));
+  const equip = equipList().filter(p => pieceMatches(p, q));
+  fill($("#gPieces"), rooms); fill($("#gEquip"), equip);
+  $("#hgPieces").hidden = !rooms.length; $("#hgEquip").hidden = !equip.length;
+  $("#noPiece").hidden = !!(rooms.length || equip.length);
+  /* Élément absent de la liste : bouton d'ajout, avec le texte tapé s'il n'existe pas */
+  const add = $("#btnNewEl"), propose = q && !names.some(p => norm(p)===q) && !(rooms.length || equip.length);
+  add.innerHTML = ic("plus"); add.append(propose ? "Ajouter « " + raw + " » à la liste" : "Ajouter un élément à la liste");
+  add.hidden = !$("#addForm").hidden;
+  $("#pieceCur").textContent = pieceName();
+  $("#pieceKind").textContent = equipList().includes(state.piece) ? "Équipement" : "Pièce";
+  $("#autreRow").hidden = state.piece!=="Autre";
+}
+/* Logement : formulaire tant qu'il manque la rue ou le logement, puis résumé sur une ligne. */
+function showLog(edit){
+  $("#logForm").hidden = !edit; $("#logView").hidden = edit;
+  if(!edit){
+    const n = names();
+    $("#lvAddr").textContent = n.street + (n.f.ville ? ", " + clean(n.f.ville) : "");
+    $("#lvMeta").textContent = "Logement " + n.log + (n.f.etage ? " · Étage " + clean(n.f.etage) : "");
+  }
+}
+function validateLog(){
+  const f = form();
+  if(!f.rue || !f.log){
+    showLog(true); toast("Remplis la rue et le logement.");
+    $(!f.rue ? "#rue" : "#log").focus(); return false;
+  }
+  showLog(false); return true;
+}
+
+/* ---------- photos ---------- */
+function loadImage(file){
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file); const img = new Image();
+    img.onload = () => res({img, url}); img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("image illisible")); };
+    img.src = url;
+  });
+}
+async function process(file){
+  const max = +LS.get("quality", 1920);
+  const {img, url} = await loadImage(file);
+  let w = img.naturalWidth, h = img.naturalHeight; const k = Math.min(1, max/Math.max(w,h));
+  w = Math.round(w*k); h = Math.round(h*k);
+  const c = document.createElement("canvas"); c.width=w; c.height=h;
+  c.getContext("2d").drawImage(img,0,0,w,h); URL.revokeObjectURL(url);
+  return await new Promise(r => c.toBlob(r, "image/jpeg", .88));
+}
+/* dessine les traits du crayon (coordonnées 0..1, épaisseur en part de la largeur) */
+function drawInk(g, ink, w, h){
+  g.lineCap = "round"; g.lineJoin = "round";
+  ink.forEach(st => {
+    g.strokeStyle = st.c; g.lineWidth = st.s * w;
+    g.beginPath();
+    st.p.forEach((pt,i) => i ? g.lineTo(pt[0]*w, pt[1]*h) : g.moveTo(pt[0]*w, pt[1]*h));
+    if(st.p.length===1) g.lineTo(st.p[0][0]*w+.01, st.p[0][1]*h);
+    g.stroke();
+  });
+}
+/* image finale = photo + crayon + bandeau (date, adresse, pièce, titre) */
+async function compose(p){
+  const {img, url} = await loadImage(p.base);
+  const w = img.naturalWidth, h = img.naturalHeight;
+  const c = document.createElement("canvas"); c.width=w; c.height=h;
+  const g = c.getContext("2d"); g.drawImage(img,0,0); URL.revokeObjectURL(url);
+  drawInk(g, p.ink||[], w, h);
+  if(LS.get("stamp", true) && !p.stamped){
+    const n = names(); const d = new Date(p.t);
+    const l1 = ENTREPRISE + " · " + d.toLocaleDateString("fr-FR") + " " + d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}) + " · EDL";
+    const l2 = n.street + " · Log " + n.log + " · " + p.piece;
+    const lines = p.title ? [l1, l2, p.title] : [l1, l2];
+    const fs = Math.max(14, Math.round(Math.max(w,h)/60)); g.font = "600 " + fs + "px sans-serif";
+    const lh = fs*1.3, padd = fs*.5;
+    const bw = Math.min(w, Math.max(...lines.map(t => g.measureText(t).width)) + padd*2);
+    const bh = lines.length*lh + padd*1.2;
+    g.fillStyle = "rgba(0,0,0,.55)"; g.fillRect(0, h-bh, bw, bh);
+    g.fillStyle = "#fff"; g.textBaseline = "top";
+    lines.forEach((t,i) => g.fillText(t, padd, h-bh+padd*.6+i*lh, w-padd*2));
+  }
+  p.blob = await new Promise(r => c.toBlob(r, "image/jpeg", .82));
+  if(p.url) URL.revokeObjectURL(p.url);
+  p.url = URL.createObjectURL(p.blob);
+}
+function savePhoto(p){ p.job = p.job || state.job; idb("readwrite", st => st.put({id:p.id, job:p.job, piece:p.piece, base:p.base, ink:p.ink, title:p.title, t:p.t, o:p.o, stamped:p.stamped, blob:p.blob})); }
+let seq = Date.now();
+function nextO(){ return ++seq; }
+function sortPhotos(){ state.photos.sort((a,b) => (a.o||a.t) - (b.o||b.t)); }
+async function addFiles(list){
+  const files = [...list].filter(f => f.type.startsWith("image/") || /\.(jpe?g|png|heic|webp)$/i.test(f.name));
+  if(!files.length) return;
+  const piece = pieceName();
+  toast(files.length>1 ? "Traitement de " + files.length + " photos…" : "Photo en cours…");
+  let ok = 0;
+  for(const f of files){
+    try{
+      const base = await process(f);
+      const p = {id: Date.now().toString(36)+Math.random().toString(36).slice(2,6), piece, base, ink:[], title:"", t: Date.now(), o: nextO()};
+      await compose(p); state.photos.push(p); savePhoto(p); ok++;
+    }catch(e){ toast("Une photo n'a pas pu être lue (format non pris en charge)."); }
+  }
+  renderList(); if(ok){ toast(ok + (ok>1 ? " photos ajoutées" : " photo ajoutée") + " · " + piece); revealPhoto(state.photos[state.photos.length-1].id);
+    if(navigator.vibrate) try{ navigator.vibrate(8); }catch(_){} }
+}
+/* Fait défiler jusqu'à une photo si elle est cachée (sous la barre du bas ou plus haut). */
+function revealPhoto(id){
+  const el = document.querySelector('.ph[data-id="' + id + '"]'); if(!el) return;
+  const r = el.getBoundingClientRect(), barTop = $(".bar").getBoundingClientRect().top;
+  if(r.top >= 0 && r.bottom <= barTop - 8) return;
+  const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  window.scrollBy({top: r.bottom > barTop - 8 ? r.bottom - barTop + 24 : r.top - 24, behavior: still ? "auto" : "smooth"});
+}
+/* Supprimer une photo se rattrape : le message propose « Annuler » pendant quelques secondes. */
+function removePhoto(id, undo){
+  const el = document.querySelector('.ph[data-id="' + id + '"]');
+  if(el && !el.classList.contains("leave")){ el.classList.add("leave"); setTimeout(() => removePhoto(id, undo), 200); return; }
+  const i = state.photos.findIndex(p => p.id===id); if(i<0) return;
+  const p = state.photos[i], job = state.job;
+  URL.revokeObjectURL(p.url); state.photos.splice(i,1);
+  idb("readwrite", st => st.delete(id)); renderList();
+  if(undo !== false) toast("Photo supprimée", "Annuler", () => {
+    if(state.job !== job || state.photos.some(x => x.id===id)) return;
+    p.url = URL.createObjectURL(p.blob); state.photos.push(p); sortPhotos(); savePhoto(p);
+    seen.delete(id); renderList(); revealPhoto(id); toast("Photo remise");
+  });
+}
+function fmt(b){ return b>1048576 ? (b/1048576).toFixed(1).replace(".",",")+" Mo" : Math.max(1,Math.round(b/1024))+" Ko"; }
+function totalSize(){ return state.photos.reduce((s,p) => s+p.blob.size, 0); }
+let seen = new Map();  /* photos déjà affichées (et leur pièce) : seules les nouvelles apparaissent en douceur */
+function renderList(){
+  const box = $("#list"); box.textContent = "";
+  if(!state.photos.length){
+    const e = document.createElement("div"); e.className="empty"; e.innerHTML = "<b>Aucune photo pour l'instant</b>Choisis la pièce, puis appuie sur « Photo » en bas de l'écran.";
+    box.appendChild(e);
+  } else {
+    const files = photoFiles(); const groups = {};
+    files.forEach(x => (groups[x.p.piece] = groups[x.p.piece] || []).push(x));
+    const wrap = document.createElement("div"); wrap.style.cssText = "display:flex;flex-direction:column;gap:14px";
+    let nEnter = 0;
+    Object.keys(groups).forEach(piece => {
+      const gdiv = document.createElement("div"); gdiv.className = "piece-group"; gdiv.dataset.drop = piece;
+      const h = document.createElement("h3"); h.textContent = piece;
+      const sm = document.createElement("small"); sm.textContent = groups[piece].length + " photo" + (groups[piece].length>1?"s":"");
+      h.appendChild(sm); gdiv.appendChild(h);
+      const grid = document.createElement("div"); grid.className = "grid";
+      groups[piece].forEach((x,i) => {
+        const d = document.createElement("div"); d.className = "ph"; d.tabIndex = 0; d.setAttribute("role","button"); d.dataset.id = x.p.id;
+        if(seen.get(x.p.id) !== piece){ d.classList.add("enter"); d.style.animationDelay = Math.min(nEnter++, 8)*30 + "ms"; }
+        d.setAttribute("aria-label", piece + " " + (i+1) + (x.p.title ? ", " + x.p.title : "") + " : toucher pour modifier");
+        const im = document.createElement("img"); im.src = x.p.url; im.alt = piece + " " + (i+1); im.loading = "lazy";
+        const n = document.createElement("span"); n.className = "n"; n.textContent = String(i+1).padStart(2,"0");
+        const del = document.createElement("button"); del.type="button"; del.className = "del"; del.innerHTML = ic("x"); del.setAttribute("aria-label","Supprimer cette photo");
+        del.onclick = e => { e.stopPropagation(); removePhoto(x.p.id); };
+        del.addEventListener("pointerdown", e => e.stopPropagation());
+        d.append(im, n, del);
+        if(x.p.title){ const t = document.createElement("span"); t.className = "ttl"; t.textContent = x.p.title; d.appendChild(t); }
+        d.addEventListener("pointerdown", e => pressStart(e, x.p, d));
+        d.addEventListener("contextmenu", e => { e.preventDefault(); if(e.pointerType!=="touch" && !press && !$("#dlgPhoto").open) openPhotoMenu(x.p, d); });
+        d.addEventListener("keydown", e => { if(e.key==="Enter" || e.key===" "){ e.preventDefault(); openEditor(x.p); } });
+        grid.appendChild(d);
+      });
+      gdiv.appendChild(grid); wrap.appendChild(gdiv);
+    });
+    box.appendChild(wrap);
+  }
+  seen = new Map(state.photos.map(p => [p.id, p.piece]));
+  const c = state.photos.length;
+  const s = totalSize();
+  $("#phCount").textContent = c ? c + (c>1 ? " photos" : " photo") + " · " + fmt(s) + (s>20*1048576 ? " · trop lourd pour un mail" : "") : "";
+  $("#phHint").hidden = !c;
+  $("#btnSend").disabled = !c;
+  renderPieces();
+ 
+}
+
+/* ---------- appui long sur une photo : menu Modifier / Déplacer / Supprimer ---------- */
+let press = null;
+const HOLD = 450;
+function pressStart(e, p, el){
+  if(e.button > 0) return;
+  el.classList.add("pressing");
+  press = {p, el, x:e.clientX, y:e.clientY, id:e.pointerId, timer: setTimeout(() => {
+    el.classList.remove("pressing"); press = null;
+    if(navigator.vibrate) try{ navigator.vibrate(12); }catch(_){}
+    openPhotoMenu(p, el);
+  }, HOLD)};
+}
+function pressStop(){ if(press){ clearTimeout(press.timer); press.el.classList.remove("pressing"); press = null; } }
+function allPieces(){
+  const names = allNames().filter(pc => pc!=="Autre");
+  const extra = state.photos.map(p => p.piece).filter(pc => !names.includes(pc));
+  return names.concat([...new Set(extra)]);
+}
+let pm = null;  /* photo dont le menu est ouvert */
+function openPhotoMenu(p, el){
+  const same = state.photos.filter(x => x.piece===p.piece), k = same.indexOf(p) + 1;
+  pm = {p, el}; el && el.classList.add("held");
+  $("#pmImg").src = p.url;
+  $("#pmTitle").textContent = p.piece + " " + String(k).padStart(2,"0");
+  $("#pmSub").textContent = (p.title ? p.title + " · " : "") + new Date(p.t).toLocaleString("fr-FR", {weekday:"short", day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"});
+  resetDel(); $("#pmMain").hidden = false; $("#pmMoveView").hidden = true;
+  const d = $("#dlgPhoto"); d.classList.remove("closing"); d.showModal(); d.focus();
+}
+/* Fermeture animée (le menu redescend) */
+function closePhotoMenu(then){
+  const d = $("#dlgPhoto"); if(!d.open){ then && then(); return; }
+  if(then) d.addEventListener("close", () => then(), {once:true});
+  d.close();
+}
+$("#dlgPhoto").addEventListener("close", () => { if(pm && pm.el) pm.el.classList.remove("held"); pm = null; resetDel(); });
+let delTimer;
+function resetDel(){ clearTimeout(delTimer); const b = $("#pmDel"); b.classList.remove("sure"); b.querySelector("span").textContent = "Supprimer"; }
+$("#pmEdit").onclick = () => { const p = pm.p; closePhotoMenu(() => openEditor(p)); };
+$("#pmCancel").onclick = () => closePhotoMenu();
+/* Supprimer : deux appuis, pour ne pas perdre une photo par erreur */
+$("#pmDel").onclick = () => {
+  const b = $("#pmDel");
+  if(!b.classList.contains("sure")){ b.classList.add("sure"); b.querySelector("span").textContent = "Toucher encore pour supprimer"; delTimer = setTimeout(resetDel, 3500); return; }
+  const p = pm.p; closePhotoMenu(() => removePhoto(p.id));
+};
+function renderMovePieces(){
+  const q = $("#pmSearch").value.trim(), box = $("#pmPieces"); box.textContent = "";
+  const cnt = {}; state.photos.forEach(x => cnt[x.piece] = (cnt[x.piece]||0) + 1);
+  allPieces().filter(pc => pieceMatches(pc, q)).forEach(pc => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "pk" + (pc===pm.p.piece ? " cur" : "");
+    b.append(pc); if(cnt[pc]){ const c = document.createElement("span"); c.className = "cnt"; c.textContent = cnt[pc]; b.appendChild(c); }
+    if(pc===pm.p.piece) b.disabled = true; else b.onclick = () => movePhoto(pc);
+    box.appendChild(b);
+  });
+  if(!box.children.length){ const e = document.createElement("p"); e.className = "hint"; e.textContent = "Aucune pièce ne correspond."; box.appendChild(e); }
+}
+$("#pmMove").onclick = () => { $("#pmSearch").value = ""; renderMovePieces(); $("#pmMain").hidden = true; $("#pmMoveView").hidden = false; $("#pmPieces").scrollTop = 0; };
+$("#pmBack").onclick = () => { $("#pmMoveView").hidden = true; $("#pmMain").hidden = false; };
+$("#pmSearch").addEventListener("input", renderMovePieces);
+async function movePhoto(to){
+  const p = pm.p;
+  closePhotoMenu(async () => {
+    p.piece = to; p.o = nextO(); sortPhotos();
+    await compose(p); savePhoto(p); renderList();
+    toast("Photo déplacée dans « " + to + " »");
+  });
+}
+document.addEventListener("pointermove", e => {
+  if(press && e.pointerId===press.id && Math.hypot(e.clientX-press.x, e.clientY-press.y) > 10) pressStop();
+});
+document.addEventListener("pointerup", e => {
+  if(press && e.pointerId===press.id){ const p = press.p; pressStop(); openEditor(p); }
+});
+document.addEventListener("pointercancel", pressStop);
+document.addEventListener("dragstart", e => { if(e.target.closest && e.target.closest(".ph")) e.preventDefault(); });
+
+/* ---------- modifier une photo : crayon, titre, refaire ---------- */
+const COLORS = [["#ef4444","Rouge"],["#f97316","Orange"],["#facc15","Jaune"],["#22c55e","Vert"],["#3b82f6","Bleu"],["#ffffff","Blanc"],["#111111","Noir"]];
+/* épaisseur (part de la largeur de la photo), nom, épaisseur de l'aperçu en px */
+const SIZES = [[.004,"Très fin",2],[.007,"Fin",4],[.011,"Moyen",6],[.017,"Épais",9],[.026,"Très épais",13]];
+const pen0 = LS.get("pen", {c: COLORS[0][0], s: 2});  /* dernier crayon utilisé, gardé sur le téléphone */
+const ed = {p:null, base:null, img:null, ink:[], color: COLORS.some(x => x[0]===pen0.c) ? pen0.c : COLORS[0][0],
+  size: SIZES[pen0.s] ? pen0.s : 2, drawing:null, newBase:false, t:0};
+function renderSwatches(){
+  const box = $("#swatches"); box.textContent = "";
+  COLORS.forEach(([c,label]) => { const b = document.createElement("button"); b.type = "button"; b.className = "sw" + (c===ed.color ? " on" : "");
+    b.style.background = c; b.setAttribute("aria-label", label); b.title = label; b.setAttribute("aria-pressed", c===ed.color);
+    b.onclick = () => { ed.color = c; savePen(); renderSwatches(); }; box.appendChild(b); });
+  const sz = $("#ppSizes"); sz.textContent = "";
+  SIZES.forEach(([, label, px], k) => { const b = document.createElement("button"); b.type = "button"; b.className = k===ed.size ? "on" : "";
+    b.setAttribute("aria-pressed", k===ed.size);
+    const i = document.createElement("i"); i.style.height = px + "px"; i.style.background = ed.color==="#111111" && k!==ed.size ? "#e5e5e5" : ed.color;
+    if(k===ed.size && ed.color==="#ffffff") i.style.background = "#111113";
+    b.append(i, label); b.onclick = () => { ed.size = k; savePen(); renderSwatches(); }; sz.appendChild(b); });
+  $("#tStyleLbl").textContent = SIZES[ed.size][1];
+  const l = $("#pvLine"); l.style.height = Math.min(SIZES[ed.size][2], 10) + "px"; l.style.background = ed.color;
+  l.style.boxShadow = ed.color==="#111111" ? "0 0 0 1px #777" : "";
+}
+function savePen(){ LS.set("pen", {c: ed.color, s: ed.size}); }
+function penPanel(show){
+  const pp = $("#penPanel"), btn = $("#tStyle");
+  if(show === undefined) show = pp.hidden || pp.classList.contains("out");
+  btn.setAttribute("aria-expanded", show);
+  if(show){
+    clearTimeout(pp._t); pp.classList.remove("out"); pp.hidden = false;
+    const ein = $("#dlgEdit .edit-in"), tools = $("#dlgEdit .tools");
+    pp.style.bottom = (ein.clientHeight - tools.offsetTop + 8) + "px";
+  } else if(!pp.hidden){
+    pp.classList.add("out"); pp._t = setTimeout(() => { pp.hidden = true; pp.classList.remove("out"); }, 160);
+  }
+}
+$("#tStyle").onclick = e => { e.stopPropagation(); penPanel(); };
+$("#dlgEdit").addEventListener("pointerdown", e => {
+  if($("#penPanel").hidden || e.target.closest("#penPanel, #tStyle")) return;
+  penPanel(false);
+  if(e.target.id === "cv"){ e.stopPropagation(); e.preventDefault(); }  /* le toucher qui ferme le panneau ne dessine pas */
+}, true);
+$("#dlgEdit").addEventListener("close", () => { const pp = $("#penPanel"); pp.hidden = true; pp.classList.remove("out"); $("#tStyle").setAttribute("aria-expanded", false); });
+async function loadEditorImage(blob){
+  const {img, url} = await loadImage(blob); ed.img = img; ed.imgUrl && URL.revokeObjectURL(ed.imgUrl); ed.imgUrl = url;
+  const cv = $("#cv"); cv.width = img.naturalWidth; cv.height = img.naturalHeight; resetZoom(); fitCanvas(); redraw();
+}
+function fitCanvas(){
+  const cv = $("#cv"), st = $("#stage"); if(!ed.img) return;
+  const k = Math.min(st.clientWidth / cv.width, st.clientHeight / cv.height);
+  cv.style.width = Math.floor(cv.width*k) + "px"; cv.style.height = Math.floor(cv.height*k) + "px";
+}
+function redraw(){
+  const cv = $("#cv"), g = cv.getContext("2d");
+  g.clearRect(0,0,cv.width,cv.height); g.drawImage(ed.img, 0, 0);
+  drawInk(g, ed.ink.concat(ed.drawing ? [ed.drawing] : []), cv.width, cv.height);
+}
+async function openEditor(p){
+  ed.p = p; ed.base = p.base; ed.ink = (p.ink||[]).map(s => ({c:s.c, s:s.s, p:s.p.slice()})); ed.newBase = false; ed.t = p.t;
+  $("#editTitle").textContent = p.piece; $("#editName").value = p.title || "";
+  renderSwatches(); lockScroll(true); $("#dlgEdit").showModal();
+  await loadEditorImage(p.base);
+}
+function pt(e){ const r = $("#cv").getBoundingClientRect(); return [Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)), Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))]; }
+/* Zoom à deux doigts : un doigt dessine, deux doigts zooment et déplacent la photo (sans dessiner) */
+const zm = {z:1, x:0, y:0, ptrs:new Map(), pinch:null, block:false};
+function applyZoom(){
+  const cv = $("#cv"), W = cv.offsetWidth, H = cv.offsetHeight;
+  zm.z = Math.min(6, Math.max(1, zm.z));
+  zm.x = Math.min(0, Math.max(W*(1-zm.z), zm.x)); zm.y = Math.min(0, Math.max(H*(1-zm.z), zm.y));
+  cv.style.transform = zm.z === 1 ? "" : `translate(${zm.x}px,${zm.y}px) scale(${zm.z})`;
+}
+function resetZoom(){ zm.z = 1; zm.x = zm.y = 0; zm.pinch = null; zm.ptrs.clear(); zm.block = false; applyZoom(); }
+function pinchInfo(){
+  const [a, b] = [...zm.ptrs.values()];
+  return {d: Math.hypot(a.x-b.x, a.y-b.y) || 1, mx: (a.x+b.x)/2, my: (a.y+b.y)/2};
+}
+function startPinch(){
+  const r = $("#cv").getBoundingClientRect(), i = pinchInfo();
+  zm.pinch = {d0: i.d, z0: zm.z, bx: r.left - zm.x, by: r.top - zm.y,
+              cx: (i.mx - r.left) / zm.z, cy: (i.my - r.top) / zm.z};  /* point de la photo sous les doigts */
+}
+$("#cv").addEventListener("pointerdown", e => {
+  e.preventDefault(); try{ $("#cv").setPointerCapture(e.pointerId); }catch(_){}
+  zm.ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if(zm.ptrs.size >= 2){
+    ed.drawing = null; zm.block = true; redraw();  /* le trait commencé par le premier doigt est annulé */
+    if(zm.ptrs.size === 2) startPinch();
+    return;
+  }
+  if(zm.block) return;
+  ed.drawing = {c:ed.color, s:SIZES[ed.size][0], p:[pt(e)]}; redraw();
+});
+$("#cv").addEventListener("pointermove", e => {
+  if(zm.ptrs.has(e.pointerId)) zm.ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if(zm.pinch && zm.ptrs.size >= 2){
+    e.preventDefault();
+    const i = pinchInfo(), P = zm.pinch;
+    zm.z = Math.min(6, Math.max(1, P.z0 * i.d / P.d0));
+    zm.x = i.mx - P.bx - P.cx*zm.z; zm.y = i.my - P.by - P.cy*zm.z;
+    applyZoom(); return;
+  }
+  if(!ed.drawing) return; e.preventDefault();
+  const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; evs.forEach(v => ed.drawing.p.push(pt(v))); redraw(); });
+function endPtr(e){
+  zm.ptrs.delete(e.pointerId);
+  if(zm.ptrs.size < 2) zm.pinch = null; else startPinch();
+  if(zm.ptrs.size === 0){ zm.block = false; if(zm.z < 1.05){ zm.z = 1; applyZoom(); } }
+}
+["gesturestart","gesturechange"].forEach(ev => document.addEventListener(ev, e => { if($("#dlgEdit").open) e.preventDefault(); }));
+/* iPhone : empêcher la page de défiler pendant qu'on dessine */
+["touchstart","touchmove"].forEach(ev => $("#cv").addEventListener(ev, e => e.preventDefault(), {passive:false}));
+$("#dlgEdit").addEventListener("touchmove", e => { if(!e.target.closest("input")) e.preventDefault(); }, {passive:false});
+let lockY = 0;
+function lockScroll(on){
+  if(on){ lockY = window.scrollY; document.body.style.top = -lockY + "px"; document.body.classList.add("lock"); }
+  else { document.body.classList.remove("lock"); document.body.style.top = ""; window.scrollTo(0, lockY); }
+}
+$("#dlgEdit").addEventListener("close", () => lockScroll(false));
+function endStroke(){ if(ed.drawing){ ed.ink.push(ed.drawing); ed.drawing = null; redraw(); } }
+$("#cv").addEventListener("pointerup", e => { endStroke(); endPtr(e); }); $("#cv").addEventListener("pointercancel", e => { endStroke(); endPtr(e); });
+$("#tUndo").onclick = () => { ed.ink.pop(); redraw(); };
+$("#btnRedo").onclick = () => $("#fileRedo").click();
+$("#fileRedo").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; if(!f) return;
+  try{ ed.base = await process(f); ed.newBase = true; ed.t = Date.now(); ed.ink = []; await loadEditorImage(ed.base); toast("Nouvelle photo prise. Appuie sur Enregistrer pour la garder."); }
+  catch(_){ toast("La photo n'a pas pu être lue."); }
+};
+$("#btnEditClose").onclick = () => $("#dlgEdit").close();
+$("#btnEditSave").onclick = async () => {
+  const p = ed.p; p.ink = ed.ink; p.title = $("#editName").value.trim();
+  if(ed.base !== p.base) p.base = ed.base;  /* photo refaite ou tournée */
+  if(ed.newBase){ p.t = ed.t; p.stamped = false; }
+  await compose(p); savePhoto(p); $("#dlgEdit").close(); renderList(); toast("Photo enregistrée");
+};
+window.addEventListener("resize", () => { fitCanvas(); resetZoom(); });
+
+/* ---------- rapport PDF (A4, fiche + 4 photos par page) ---------- */
+/* photo allégée pour le PDF (les photos pleine qualité sont à côté dans le dossier) */
+async function lighter(blob){
+  const {img, url} = await loadImage(blob);
+  const k = Math.min(1, 1280/Math.max(img.naturalWidth, img.naturalHeight));
+  const c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth*k); c.height = Math.round(img.naturalHeight*k);
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+  const b = await new Promise(r => c.toBlob(r, "image/jpeg", .72));
+  return {blob: b, w: c.width, h: c.height};
+}
+let logoCache;
+async function logoData(){
+  if(logoCache !== undefined) return logoCache;
+  try{
+    const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 3000);
+    const r = await fetch("logo.png", {signal: ctl.signal}).finally(() => clearTimeout(tm)); if(!r.ok) throw 0;
+    const b = await r.blob(); const {img, url} = await loadImage(b); URL.revokeObjectURL(url);
+    logoCache = {data: new Uint8Array(await b.arrayBuffer()), r: img.naturalWidth/img.naturalHeight};
+  }catch(e){ logoCache = null; }
+  return logoCache;
+}
+async function buildPdf(){
+  const n = names(); const files = photoFiles(); const tech = LS.get("tech",DEFAUT_TECH);
+  const {jsPDF} = window.jspdf;
+  const doc = new jsPDF({unit:"mm", format:"a4", compress:true});
+  const W = 210, H = 297, M = 12, INK = [43,43,46], MUTED = [108,107,112], LINE = [220,220,223], RED = [222,69,57];
+  const logo = await logoData();
+  const adr = n.street + (n.f.ville ? ", " + n.f.ville : "");
+  const where = n.street + " · Log " + n.log;
+  const total = 1 + Math.ceil(files.length/4);
+  const now = new Date();
+  const hm = d => d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}).replace(":"," h ");
+  function head(){
+    if(logo) doc.addImage(logo.data, "PNG", M, M, 7*logo.r, 7, "logo", "FAST");
+    else { doc.setFont("helvetica","bold"); doc.setFontSize(11); doc.setTextColor(...RED); doc.text(ENTREPRISE, M, M+5); }
+    doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.setTextColor(...MUTED); doc.text("Rapport photos – EDL", W-M, M+5, {align:"right"});
+    doc.setDrawColor(...RED); doc.setLineWidth(.6); doc.line(M, M+9, W-M, M+9);
+  }
+  function foot(i){
+    doc.setDrawColor(...LINE); doc.setLineWidth(.2); doc.line(M, H-M-4, W-M, H-M-4);
+    doc.setFont("helvetica","normal"); doc.setFontSize(8); doc.setTextColor(...MUTED);
+    doc.text(where, M, H-M); doc.text("Page " + i + " / " + total, W-M, H-M, {align:"right"});
+  }
+  /* page 1 : fiche */
+  head();
+  let y = M + 22;
+  doc.setFont("helvetica","bold"); doc.setFontSize(20); doc.setTextColor(...INK); doc.text("Rapport photos – État des lieux", M, y);
+  y += 7; doc.setFont("helvetica","normal"); doc.setFontSize(11); doc.setTextColor(...MUTED); doc.text("Contrôle du logement avant location", M, y);
+  function block(title, rows){
+    y += 13; doc.setFont("helvetica","bold"); doc.setFontSize(9); doc.setTextColor(...MUTED); doc.text(title.toUpperCase(), M, y);
+    y += 2; doc.setDrawColor(...LINE); doc.setLineWidth(.2); doc.line(M, y, W-M, y);
+    rows.forEach(([k,v]) => { y += 7; doc.setFont("helvetica","normal"); doc.setFontSize(11); doc.setTextColor(...MUTED); doc.text(k, M, y);
+      doc.setFont("helvetica","bold"); doc.setTextColor(...INK); doc.text(String(v), M+40, y); });
+  }
+  const logRows = [["Adresse", adr], ["Logement", n.log]];
+  if(n.f.etage) logRows.push(["Étage", n.f.etage]);
+  block("Logement", logRows);
+  block("Visite", [["Date", now.toLocaleDateString("fr-FR") + " à " + hm(now)], ["Technicien", tech || "-"], ["Photos", files.length]]);
+  /* sommaire par pièce */
+  const pcs = []; files.forEach((x,i) => { let e = pcs.find(z => z.p===x.p.piece); if(!e){ e = {p:x.p.piece, n:0, page:2+Math.floor(i/4)}; pcs.push(e); } e.n++; });
+  y += 13; doc.setFont("helvetica","bold"); doc.setFontSize(9); doc.setTextColor(...MUTED);
+  doc.text("PHOTOS PAR PIÈCE", M, y); doc.text("PAGE", W-M-30, y, {align:"right"}); doc.text("PHOTOS", W-M, y, {align:"right"});
+  y += 2; doc.line(M, y, W-M, y);
+  pcs.forEach(e => {
+    if(y > H-M-30) return;
+    y += 7; doc.setFont("helvetica","normal"); doc.setFontSize(11); doc.setTextColor(...INK);
+    doc.text(e.p, M, y); doc.text(String(e.page), W-M-30, y, {align:"right"}); doc.text(String(e.n), W-M, y, {align:"right"});
+  });
+  doc.setFontSize(8.5); doc.setTextColor(...MUTED);
+  doc.text("Les photos en pleine qualité sont dans le fichier ZIP joint au mail.", M, H-M-10, {maxWidth: W-2*M});
+  foot(1);
+  /* pages photos : grille 2 x 2 */
+  const gap = 6, top = M + 13, bottom = H - M - 8, capH = 6;
+  const cw = (W - 2*M - gap)/2, ch = (bottom - top - gap)/2, ih = ch - capH;
+  for(let i=0; i<files.length; i++){
+    if(i % 4 === 0){ doc.addPage(); head(); foot(2 + i/4); }
+    const x = files[i], k = i % 4, cx = M + (k%2)*(cw+gap), cy = top + Math.floor(k/2)*(ch+gap);
+    doc.setFillColor(238,241,245); doc.rect(cx, cy, cw, ih, "F");
+    try{
+      const small = await lighter(x.p.blob); const w = small.w, h = small.h;
+      const sc = Math.min(cw/w, ih/h), dw = w*sc, dh = h*sc;
+      const data = new Uint8Array(await small.blob.arrayBuffer());
+      doc.addImage(data, "JPEG", cx + (cw-dw)/2, cy + (ih-dh)/2, dw, dh, x.p.id, "NONE");
+    }catch(e){
+      doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.setTextColor(...MUTED);
+      doc.text("Aperçu indisponible (photo dans le ZIP)", cx + cw/2, cy + ih/2, {align:"center"});
+    }
+    const num = x.num;
+    doc.setFont("helvetica","bold"); doc.setFontSize(10); doc.setTextColor(...INK);
+    doc.text(x.p.piece + " " + num + (x.p.title ? " – " + x.p.title : ""), cx, cy + ih + 4.5, {maxWidth: cw - 14});
+    doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.setTextColor(...MUTED);
+    doc.text(hm(new Date(x.p.t)), cx + cw, cy + ih + 4.5, {align:"right"});
+  }
+  return doc.output("blob");
+}
+/* Les messageries refusent souvent plus de 25 Mo : au-delà de 18 Mo, l'envoi est découpé en plusieurs mails.
+   Chaque ZIP contient le même dossier : décompressés au même endroit, ils se rassemblent. Le rapport PDF est dans le premier. */
+let PART_MAX = 18*1048576;
+async function buildParts(){
+  const n = names(); const files = photoFiles(), total = files.length;
+  if(!window.JSZip) return [{files: files.map(x => new File([x.p.blob], x.name, {type:"image/jpeg"})), subject: n.subject, body: body(total, 0, 1, false), count: total}];
+  let pdf = null;
+  if(window.jspdf){ try{ pdf = await buildPdf(); }catch(e){ console.warn("Rapport PDF impossible", e); toast("Rapport PDF impossible : les photos partent sans lui."); } }
+  const groups = [[]]; let size = pdf ? pdf.size : 0;
+  files.forEach(x => {
+    const k = x.p.blob.size;
+    if(groups[groups.length-1].length && size + k > PART_MAX){ groups.push([]); size = 0; }
+    groups[groups.length-1].push(x); size += k;
+  });
+  const N = groups.length, out = [];
+  for(let i = 0; i < N; i++){
+    const z = new JSZip(); const dir = z.folder(n.folder);
+    groups[i].forEach(x => dir.file(x.name, x.p.blob, {binary:true}));
+    const blob = await z.generateAsync({type:"blob", compression:"STORE"});
+    const name = N>1 ? n.zip.replace(/\.zip$/, " - partie " + (i+1) + " sur " + N + ".zip") : n.zip;
+    /* Le rapport PDF est joint à côté du ZIP : il s'ouvre directement sur tous les téléphones (Android ne montre pas l'intérieur d'un ZIP). */
+    const files = [new File([blob], name, {type:"application/zip"})];
+    if(i===0 && pdf) files.unshift(new File([pdf], n.zip.replace(/\.zip$/, " - Rapport.pdf"), {type:"application/pdf"}));
+    out.push({files, count: groups[i].length,
+      subject: n.subject + (N>1 ? " (" + (i+1) + "/" + N + ")" : ""), body: body(groups[i].length, i, N, i===0 && !!pdf)});
+  }
+  return out;
+}
+/* Texte du mail, une information par ligne. Chaque ligne finit par un point et une espace :
+   si une messagerie supprime les retours à la ligne (Gmail sur iPhone, depuis le partage),
+   le texte reste lisible au lieu de coller les mots (« Bonjour,EDL du… »). */
+function body(k, i, N, pdf){
+  const n = names(); const tech = LS.get("tech",DEFAUT_TECH); const c = state.photos.length;
+  const what = N>1 ? ["Envoi trop lourd pour un seul mail : mail " + (i+1) + " sur " + N + ".",
+                      (pdf ? "Rapport PDF joint (toutes les photos, 4 par page). " : "") + k + (k>1 ? " photos" : " photo") + " en pleine qualité dans le ZIP joint, " + c + " photos en tout."]
+                   : pdf ? ["Rapport PDF joint : " + c + (c>1 ? " photos" : " photo") + ", 4 par page.", "Photos en pleine qualité dans le ZIP joint."]
+                         : [c + (c>1 ? " photos" : " photo") + " en pleine qualité dans le ZIP joint."];
+  const lines = [
+    "Bonjour,",
+    "",
+    "État des lieux du " + frDate() + ".",
+    "Adresse : " + n.street + (n.f.ville && !n.street.toLowerCase().includes(clean(n.f.ville).toLowerCase()) ? ", " + n.f.ville : "") + ".",
+    "Logement " + n.log + (n.f.etage ? ", étage " + n.f.etage : "") + ".",
+    ...what,
+    "",
+    (tech ? tech + ", t" : "T") + "echnicien " + ENTREPRISE + "."
+  ];
+  return lines.join(" \r\n");
+}
+
+/* ---------- envoi ---------- */
+let parts = null;  /* mails à envoyer : [{files, subject, body, count}], figés à l'ouverture de l'écran d'envoi */
+let sentParts = new Set();
+let sending = null;  /* logement en cours d'envoi (pour l'historique) */
+let resend = null;   /* envoi de l'historique en train d'être renvoyé */
+/* Bilan : ce qui va partir, pièce par pièce, et ce qui manque. On envoie ou on continue d'ajouter. */
+function showRecap(){
+  const n = names(), files = photoFiles(), groups = [];
+  files.forEach(x => { let g = groups.find(z => z.p===x.p.piece); if(!g){ g = {p:x.p.piece, l:[]}; groups.push(g); } g.l.push(x.p); });
+  const c = state.photos.length;
+  $("#recapLog").innerHTML = "";
+  const t = document.createElement("b"); t.textContent = n.street + (n.f.ville ? ", " + n.f.ville : "");
+  const d = document.createElement("span"); d.textContent = "Logement " + n.log + (n.f.etage ? " · Étage " + n.f.etage : "");
+  const m = document.createElement("span"); m.textContent = c + (c>1 ? " photos" : " photo") + " · " + groups.length + (groups.length>1 ? " pièces" : " pièce") + " · " + fmt(totalSize());
+  $("#recapLog").append(t, d, m);
+  const ul = $("#recapList"); ul.textContent = "";
+  groups.forEach(g => {
+    const li = document.createElement("li"), row = document.createElement("div"); row.className = "recap-row";
+    const nm = document.createElement("span"); nm.textContent = g.p;
+    const k = document.createElement("small"); k.textContent = g.l.length + (g.l.length>1 ? " photos" : " photo");
+    row.append(nm, k);
+    const th = document.createElement("div"); th.className = "recap-th";
+    g.l.forEach(p => { const im = document.createElement("img"); im.src = p.url; im.alt = ""; im.loading = "lazy"; th.appendChild(im); });
+    li.append(row, th); ul.appendChild(li);
+  });
+  $("#dlgRecap").showModal(); $("#dlgRecap").scrollTop = 0;
+}
+
+let preparing = false;
+async function openSend(skipMissing){
+  const f = form();
+  if(!validateLog()) return;
+  if(!LS.get("tech","")){ askTech(() => openSend(skipMissing)); return; }
+  if(skipMissing!==true){ showRecap(); return; }
+  const chef = LS.get("chef",DEFAUT_MAIL);
+  if(!chef){ $("#chefFirst").value = ""; $("#dlgChef").showModal(); return; }
+  if(preparing) return;
+  preparing = true; const btn = $("#btnSend"); btn.disabled = true;
+  toast("Préparation du fichier…");
+  try{ parts = await buildParts(); }
+  catch(e){ toast("La préparation a échoué : " + (e && e.message || e) + ". Réessaie."); return; }
+  finally{ preparing = false; btn.disabled = false; }
+  const n = names();
+  resend = null;
+  sending = {id: n.zip, street: n.street + (n.f.ville ? ", " + clean(n.f.ville) : ""), log: n.log, etage: clean(n.f.etage),
+    count: state.photos.length};
+  showSend(chef);
+}
+/* Écran d'envoi, pour un nouvel envoi comme pour un renvoi depuis l'historique. Un bouton par mail. */
+const allFiles = () => parts.flatMap(pt => pt.files);
+/* Ordinateur : le partage de fichiers du téléphone n'y marche pas (Windows refuse les ZIP).
+   On enregistre le ZIP et on ouvre Gmail, Outlook ou le logiciel de mail avec le mail déjà rempli. */
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+/* Gmail sur iPhone retire les retours à la ligne du texte reçu par « Partager ». Ouvert par son lien,
+   il garde la mise en page ; le ZIP se joint alors avec le trombone. */
+function openGmailApp(i){
+  const pt = parts[i], e = encodeURIComponent;
+  location.href = "googlegmail:///co?to=" + e($("#sendTo").value.trim()) + "&subject=" + e(pt.subject) + "&body=" + e(pt.body.replace(/ \r\n/g, "\n"));
+  setTimeout(() => partDone(i), 800);
+}
+const DESKTOP = !NATIVE && matchMedia("(pointer:fine)").matches && !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+function webmailUrl(kind, pt){
+  const to = $("#sendTo").value.trim(), e = encodeURIComponent;
+  if(kind==="gmail") return "https://mail.google.com/mail/?view=cm&fs=1&to=" + e(to) + "&su=" + e(pt.subject) + "&body=" + e(pt.body);
+  return "https://outlook.office.com/mail/deeplink/compose?to=" + e(to) + "&subject=" + e(pt.subject) + "&body=" + e(pt.body);
+}
+function openWebmail(kind, i){
+  if(kind==="other"){ openMail(i); return; }
+  window.open(webmailUrl(kind, parts[i]), "_blank", "noopener");
+  setTimeout(() => partDone(i), 800);
+}
+function partLabel(i){ return parts.length>1 ? " " + (i+1) + "/" + parts.length : ""; }
+function mkBtn(box, id, cls, icon, text, fn){
+  const b = document.createElement("button"); b.type = "button"; b.id = id; b.className = cls; b.innerHTML = ic(icon); b.append(text);
+  b.onclick = fn; box.appendChild(b); return b;
+}
+function showSend(chef){
+  sentParts = new Set();
+  const size = allFiles().reduce((s,f) => s+f.size, 0), N = parts.length;
+  $("#sendTo").value = chef; $("#sendSubj").value = parts[0].subject;
+  $("#sendInfo").textContent = (N===1 ? parts[0].files.map(f => f.name.endsWith(".pdf") ? "Rapport PDF" : f.name).join(" + ") : N + " mails") + " · " + fmt(size);
+  $("#splitNote").hidden = N===1;
+  $("#splitNote").textContent = "Trop lourd pour un seul mail (25 Mo au plus) : l'envoi est découpé en " + N + " mails. Envoie-les l'un après l'autre, le rapport PDF est dans le premier.";
+  $("#nativeSend").hidden = !NATIVE; $("#webSend").hidden = NATIVE || DESKTOP; $("#pcSend").hidden = !DESKTOP;
+  if(IOS){
+    $("#shareDesc").textContent = "Mail, Outlook… Le ZIP et le texte sont déjà dans le mail. Avec Gmail, le texte arrive sur une seule ligne : utilise plutôt la méthode Gmail plus bas.";
+    $("#altSum").textContent = "Avec Gmail sur iPhone : texte bien mis en page, ZIP à joindre avec le trombone";
+  }
+  $("#pcZipName").textContent = allFiles().map(f => f.name).join(", ");
+  $("#zipName").textContent = allFiles().map(f => f.name).join(", ");
+  ["#nativeBtns","#shareBtns","#dlBtns","#mailBtns","#pcDlBtns","#pcMailBtns"].forEach(k => $(k).textContent = "");
+  parts.forEach((pt, i) => {
+    const sfx = i ? String(i) : "", canShare = !!(navigator.canShare && navigator.canShare({files: pt.files}));
+    const sz = N>1 ? " · " + fmt(pt.files.reduce((s,f) => s+f.size, 0)) : "";
+    mkBtn($("#nativeBtns"), "btnNative"+sfx, "primary big", "mail", (N>1 ? "Mail" + partLabel(i) : "Choisir ma boîte mail") + sz, () => sendNative(i));
+    mkBtn($("#shareBtns"), "btnShare"+sfx, "primary big", "mail", (N>1 ? "Mail" + partLabel(i) : canShare ? "Choisir ma boîte mail" : "Enregistrer puis ouvrir le mail") + sz, () => share(i));
+    mkBtn($("#dlBtns"), "btnDl"+sfx, "big", "download", (pt.files.length>1 ? "Enregistrer le rapport et le ZIP" : "Enregistrer le ZIP") + partLabel(i), () => download(i));
+    if(IOS) mkBtn($("#mailBtns"), "btnGmail"+sfx, "big", "mail", "Ouvrir dans Gmail" + partLabel(i), () => openGmailApp(i));
+    mkBtn($("#mailBtns"), "btnMail"+sfx, "big", "mail", (IOS ? "Ouvrir dans Mail" : "Ouvrir le mail pré-rempli") + partLabel(i), () => openMail(i));
+    mkBtn($("#pcDlBtns"), "btnPcDl"+sfx, "primary big", "download", (pt.files.length>1 ? "Enregistrer le rapport et le ZIP" : "Enregistrer le ZIP") + partLabel(i) + sz, () => download(i, "btnPcDl"));
+    if(N>1){ const t = document.createElement("p"); t.className = "part-t"; t.textContent = "Mail" + partLabel(i); $("#pcMailBtns").appendChild(t); }
+    const row = document.createElement("div"); row.className = "mailers"; row.id = "pcMail" + sfx;
+    [["gmail","Gmail"],["outlook","Outlook"],["other","Autre"]].forEach(([k, label]) => {
+      const b = document.createElement("button"); b.type = "button"; b.textContent = label; b.onclick = () => openWebmail(k, i);
+      if(k==="other") b.title = "Ouvre le logiciel de mail de l'ordinateur (Outlook installé, Mail, Thunderbird…)";
+      row.appendChild(b);
+    });
+    $("#pcMailBtns").appendChild(row);
+  });
+  $("#dlgSend").showModal();
+}
+/* Un mail est prêt (boîte mail ouverte). Quand tous le sont, on passe à « Le mail est parti ? ». */
+function partDone(i){
+  sentParts.add(i);
+  ["btnShare","btnNative","btnMail"].forEach(k => { const b = document.getElementById(k + (i ? i : "")); if(b){ b.classList.add("done"); b.classList.remove("primary"); b.innerHTML = ic("check") + "Mail" + partLabel(i) + " préparé"; } });
+  const row = document.getElementById("pcMail" + (i ? i : "")); if(row) row.classList.add("done");
+  if(sentParts.size >= parts.length){ afterSend(); return; }
+  const next = parts.findIndex((_, k) => !sentParts.has(k));
+  toast("Mail" + partLabel(i) + " préparé. Envoie maintenant le mail" + partLabel(next) + ".");
+}
+async function copyMail(){
+  const v = $("#sendTo").value;
+  try{ await navigator.clipboard.writeText(v); toast("Adresse copiée : " + v); return true; }
+  catch(e){ const i = $("#sendTo"); i.focus(); i.select(); return false; }
+}
+function toB64(blob){ return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(blob); }); }
+async function sendNative(i){
+  const em = window.cordova && window.cordova.plugins && window.cordova.plugins.email;
+  if(!em){ toast("L'envoi par mail n'est pas disponible sur ce téléphone."); return; }
+  const pt = parts[i], btn = document.getElementById("btnNative" + (i ? i : "")), was = btn.innerHTML;
+  btn.disabled = true; btn.textContent = "Préparation…";
+  try{
+    const att = await Promise.all(pt.files.map(async f => "base64:" + f.name + "//" + await toB64(f)));
+    em.open({to: $("#sendTo").value.split(",").map(x => x.trim()).filter(Boolean), subject: pt.subject, body: pt.body,
+      attachments: att, chooserHeader: "Choisir ta boîte mail"}, () => partDone(i));
+  }catch(e){ toast("Le mail n'a pas pu être préparé : " + e.message); }
+  finally{ btn.disabled = false; if(!sentParts.has(i)) btn.innerHTML = was; }
+}
+function openMail(i){
+  const pt = parts[i];
+  const to = $("#sendTo").value.split(",").map(x => encodeURIComponent(x.trim()).replace(/%40/g,"@")).join(",");
+  window.location.href = "mailto:" + to + "?subject=" + encodeURIComponent(pt.subject) + "&body=" + encodeURIComponent(pt.body);
+  setTimeout(() => partDone(i), 800);
+}
+async function share(i){
+  copyMail();
+  const pt = parts[i];
+  if(navigator.canShare && navigator.canShare({files: pt.files})){
+    try{
+      await navigator.share({files: pt.files, title: pt.subject, text: pt.body.replace(/\r\n/g, "\n")});
+      partDone(i);
+    }catch(e){
+      if(e.name==="AbortError") return;
+      toast("Partage refusé par l'appareil : le ZIP est enregistré et le mail s'ouvre, joins-le avec le trombone.");
+      await download(i); openMail(i);
+    }
+    return;
+  }
+  await download(i);
+  openMail(i);
+}
+async function download(i, btnId){
+  const host = window.claude && window.claude.use ? await window.claude.use("downloads").catch(() => null) : null;
+  const files = parts[i].files;
+  for(const f of files){
+    if(host){
+      try{ await host.save({filename: f.name, data: f}); continue; }catch(e){ toast("Enregistrement refusé."); return; }
+    }
+    const url = URL.createObjectURL(f); const a = document.createElement("a"); a.href = url; a.download = f.name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+    if(files.length > 1) await new Promise(r => setTimeout(r, 600));  /* un à la fois, sinon le navigateur peut en bloquer un */
+  }
+  toast(files.length===1 ? "ZIP enregistré dans Téléchargements" : "Rapport et ZIP enregistrés dans Téléchargements");
+  const dl = document.getElementById((btnId || "btnDl") + (i ? i : "")); dl.classList.add("done"); dl.classList.remove("primary"); dl.innerHTML = ic("check") + (files.length>1 ? "Fichiers" : "ZIP") + partLabel(i) + (files.length>1 ? " enregistrés" : " enregistré");
+}
+async function nextLogement(){
+  if(resend){ await markSent(resend.id); resend = null; $("#dlgDone").close(); toast("Renvoi noté"); return; }
+  if(sending){ await markSent(sending.id); sending = null; }
+  state.photos.forEach(p => URL.revokeObjectURL(p.url)); state.photos = [];
+  await deleteJobPhotos(state.job);
+  $("#log").value = ""; $("#etage").value = ""; state.piece = "Entrée";
+  renderPieces(); renderList(); saveDraft(); $("#dlgDone").close(); showLog(true); $("#log").focus();
+  const others = jobs().length - 1;
+  toast("Prêt pour le logement suivant" + (others>0 ? " · " + others + (others>1 ? " autres logements en cours" : " autre logement en cours") : ""));
+}
+
+/* ---------- historique des envois (7 jours) ---------- */
+const KEEP_DAYS = 7, KEEP_MAX = 60;
+/* Le mail vient de s'ouvrir : on garde ce qui a été envoyé, puis on demande si c'est parti. */
+async function afterSend(){
+  $("#dlgSend").close();
+  if(!resend && sending){
+    const old = await idb("readonly", st => st.get(sending.id), "history");
+    const e = Object.assign({}, sending, {t: Date.now(), sent: !!(old && old.sent),
+      parts: parts.map(pt => ({subject: pt.subject, body: pt.body, count: pt.count, files: pt.files.map(f => ({name: f.name, type: f.type, blob: f}))}))});
+    await idb("readwrite", st => st.put(e), "history");
+    renderHistory();
+  }
+  $("#doneHint").textContent = resend ? "Si oui, l'envoi est marqué comme parti dans « Derniers envois »."
+    : "Si oui, on vide les photos pour passer au logement suivant. La rue et la ville restent remplies. L'envoi reste dans « Derniers envois » pendant 7 jours.";
+  $("#btnNext").textContent = resend ? "Oui, c'est parti" : "Oui, logement suivant";
+  $("#btnKeep").textContent = resend ? "Non" : "Non, garder";
+  $("#dlgDone").showModal();
+}
+async function markSent(id){
+  const e = await idb("readonly", st => st.get(id), "history");
+  if(e){ e.sent = true; e.sentAt = Date.now(); await idb("readwrite", st => st.put(e), "history"); }
+  renderHistory();
+}
+async function purgeHistory(){
+  const all = await idb("readonly", st => st.getAll(), "history") || [];
+  const limit = Date.now() - KEEP_DAYS*86400000;
+  const keep = all.sort((a,b) => b.t - a.t).filter((e,i) => e.t >= limit && i < KEEP_MAX).map(e => e.id);
+  const del = all.filter(e => !keep.includes(e.id)).map(e => e.id);
+  if(del.length) await idb("readwrite", st => { del.forEach(id => st.delete(id)); }, "history");
+}
+function when(t){
+  const d = new Date(t);
+  return d.toLocaleDateString("fr-FR", {weekday:"short", day:"2-digit", month:"2-digit"}) + " à " +
+    d.toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit"});
+}
+async function renderHistory(){
+  const all = (await idb("readonly", st => st.getAll(), "history") || []).sort((a,b) => b.t - a.t);
+  const ul = $("#hist"); ul.textContent = "";
+  $("#histCard").hidden = !all.length;
+  all.forEach(e => {
+    const li = document.createElement("li");
+    const size = histFiles(e).reduce((s,f) => s + f.blob.size, 0), np = (e.parts || [1]).length;
+    const addr = document.createElement("div"); addr.className = "addr"; addr.textContent = e.street;
+    const meta = document.createElement("div"); meta.className = "meta";
+    meta.textContent = (e.bat && e.bat!=="-" ? "Bâtiment " + e.bat + " – " : "") + "Logement " + e.log + (e.etage ? " – Étage " + e.etage : "") +
+      " · " + e.count + (e.count>1 ? " photos" : " photo") + " · " + fmt(size) + (np>1 ? " · " + np + " mails" : "");
+    const st = document.createElement("div"); st.className = "st" + (e.sent ? "" : " no");
+    st.textContent = e.sent ? "Envoyé le " + when(e.sentAt || e.t) : "Envoi non confirmé (mail ouvert le " + when(e.t) + ")";
+    const acts = document.createElement("div"); acts.className = "acts";
+    const again = document.createElement("button"); again.type = "button"; again.innerHTML = ic("send") + "Renvoyer";
+    again.onclick = () => resendEntry(e);
+    const del = document.createElement("button"); del.type = "button"; del.className = "ghost"; del.textContent = "Supprimer";
+    del.onclick = async () => {
+      if(!confirm("Supprimer cet envoi du téléphone ?\n" + e.street + " – Log " + e.log)) return;
+      await idb("readwrite", s => s.delete(e.id), "history"); renderHistory();
+    };
+    acts.append(again, del);
+    li.append(addr, meta, st, acts); ul.appendChild(li);
+  });
+}
+function histFiles(e){ return e.parts ? e.parts.flatMap(pt => pt.files) : (e.files || []); }
+function resendEntry(e){
+  const chef = LS.get("chef",DEFAUT_MAIL);
+  if(!chef){ toast("Ajoute l'adresse mail du chef dans Réglages."); openSettings(); return; }
+  resend = e; sending = null;
+  const toFile = f => new File([f.blob], f.name, {type: f.type || "application/zip"});
+  parts = e.parts ? e.parts.map(pt => ({subject: pt.subject, body: pt.body, count: pt.count, files: pt.files.map(toFile)}))
+                  : [{subject: e.subject, body: e.body, count: e.count, files: e.files.map(toFile)}];  /* envois d'avant le découpage */
+  showSend(chef);
+}
+
+/* ---------- réglages ---------- */
+function openSettings(){
+  $("#chefMail").value = LS.get("chef",DEFAUT_MAIL); $("#tech").value = LS.get("tech",DEFAUT_TECH);
+  $("#stamp").checked = LS.get("stamp", true);
+  $("#quality").value = String(LS.get("quality", 1920));
+  $("#dlgSettings").showModal(); $("#dlgSettings").focus();  /* sinon le premier champ prend le focus et le clavier s'ouvre */
+}
+$("#dlgSettings").addEventListener("close", () => {
+  LS.set("chef", $("#chefMail").value.trim()); LS.set("tech", $("#tech").value.trim());
+  LS.set("stamp", $("#stamp").checked); LS.set("quality", +$("#quality").value);
+});
+
+let tt, tt2; function toast(m, act, fn){
+  const t = $("#toast"); clearTimeout(tt); clearTimeout(tt2);
+  const fill = () => { t.textContent = ""; const s = document.createElement("span"); s.textContent = m; t.appendChild(s);
+    if(act){ const b = document.createElement("button"); b.type = "button"; b.className = "undo"; b.textContent = act;
+      b.onclick = () => { clearTimeout(tt); t.classList.remove("show"); tt2 = setTimeout(() => t.hidden = true, 300); fn(); }; t.appendChild(b); } };
+  if(!t.hidden && t.classList.contains("show")){ t.classList.remove("show"); tt2 = setTimeout(() => { fill(); t.classList.add("show"); }, 120); }
+  else { fill(); t.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add("show"))); }
+  tt = setTimeout(() => { t.classList.remove("show"); tt2 = setTimeout(() => t.hidden = true, 300); }, act ? 6000 : Math.max(3200, m.length*55));
+}
+
+/* ---------- adresse d'après la position du téléphone ----------
+   Le GPS donne des coordonnées ; la Base Adresse Nationale (service public, gratuit) donne l'adresse la plus proche.
+   Seules les coordonnées sont envoyées, rien d'autre. Le logement reste à remplir. */
+const GEO_URLS = ["https://data.geopf.fr/geocodage/reverse?index=address&limit=1&", "https://api-adresse.data.gouv.fr/reverse/?limit=1&"];
+function position(){
+  return new Promise((res, rej) => {
+    if(!navigator.geolocation){ rej(new Error("absent")); return; }
+    navigator.geolocation.getCurrentPosition(res, rej, {enableHighAccuracy:true, timeout:20000, maximumAge:30000});
+  });
+}
+async function reverse(lat, lon){
+  for(const u of GEO_URLS){
+    try{
+      const r = await fetch(u + "lat=" + lat.toFixed(6) + "&lon=" + lon.toFixed(6));
+      if(!r.ok) continue;
+      const j = await r.json(); const f = j.features && j.features[0];
+      if(f) return f.properties;
+      return null;
+    }catch(e){}
+  }
+  throw new Error("réseau");
+}
+async function fillFromPosition(){
+  const btn = $("#btnGeo"), lab = btn.querySelector("span");
+  btn.disabled = true; lab.textContent = "Recherche de ta position…";
+  try{
+    let pos;
+    try{ pos = await position(); }
+    catch(e){
+      toast(e && e.code===1 ? "Position refusée. Autorise la localisation pour Safari (Réglages > Confidentialité > Service de localisation)."
+        : "Position introuvable. Réessaie près d'une fenêtre ou dehors.");
+      return;
+    }
+    lab.textContent = "Recherche de l'adresse…";
+    let a;
+    try{ a = await reverse(pos.coords.latitude, pos.coords.longitude); }
+    catch(e){ toast("Pas de réseau pour trouver l'adresse. Remplis-la à la main."); return; }
+    if(!a){ toast("Aucune adresse trouvée ici. Remplis-la à la main."); return; }
+    $("#numRue").value = a.housenumber || "";
+    $("#rue").value = a.street || a.name || "";
+    $("#ville").value = a.city || "";
+    saveDraft(); renderList();
+    toast("Adresse remplie : " + (a.label || [a.housenumber, a.street || a.name, a.city].filter(Boolean).join(" ")) + ". Vérifie le numéro.");
+    $("#log").focus();
+  } finally {
+    btn.disabled = false; lab.textContent = "Remplir avec ma position";
+  }
+}
+
+/* ---------- mise à jour automatique ----------
+   À chaque ouverture (ou retour dans l'appli), on regarde si une nouvelle version est en ligne.
+   Page web (iPhone, PC) : on recharge, le navigateur prend la nouvelle version.
+   Appli Android : on télécharge la nouvelle version, on la garde sur le téléphone, et le lanceur (index.html de l'appli,
+   écrit par edl-photos-app/scripts/prepare-www.mjs) l'ouvre à la place de celle livrée dans l'APK. Hors réseau, la dernière
+   version gardée continue de marcher. Les photos ne bougent pas (même stockage).
+   On ne recharge jamais pendant une modification ou un envoi : les photos et le formulaire sont gardés sur le téléphone. */
+const APP_VERSION = "edl-test-v1";  /* à changer en même temps que CACHE dans sw.js */
+const LIVE_URL = "https://yakimoto22.github.io/apps-entreprise/edl-photos-test/";
+const vnum = v => parseInt(String(v).replace(/\D+/g, ""), 10) || 0;
+let updating = false;
+function reloadWhenIdle(go){
+  const tryIt = () => {
+    if(document.querySelector("dialog[open]") || press){ setTimeout(tryIt, 3000); return; }
+    go();
+  };
+  tryIt();
+}
+/* Même transformation que prepare-www.mjs : bibliothèques livrées dans l'appli, pas de manifeste. */
+function nativeHtml(h){
+  return h.replace("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js", "vendor/jszip.min.js")
+          .replace("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js", "vendor/jspdf.umd.min.js")
+          .replace('<link rel="manifest" href="manifest.webmanifest">\n', "");
+}
+/* force : appelé par « tirer pour actualiser », recharge tout de suite. Renvoie true si une nouvelle version s'installe. */
+async function checkUpdate(force){
+  if(updating) return false;
+  const get = (u) => { const c = new AbortController(); const t = setTimeout(() => c.abort(), 8000);
+    return fetch(u, {cache:"no-store", signal:c.signal}).finally(() => clearTimeout(t)); };
+  try{
+    const base = NATIVE ? LIVE_URL : "";
+    const r = await get(base + "sw.js?t=" + Date.now()); if(!r.ok) return false;
+    const m = (await r.text()).match(/CACHE = "([^"]+)"/);
+    if(!m || vnum(m[1]) <= vnum(APP_VERSION)) return false;
+    if(NATIVE && localStorage.getItem("edlt.live.bad") === m[1]) return false;  /* cette version a déjà planté sur ce téléphone */
+    if(NATIVE){
+      const hr = await get(LIVE_URL + "index.html?t=" + Date.now()); if(!hr.ok) return false;
+      const h = await hr.text();
+      if(!h.includes('APP_VERSION = "' + m[1] + '"') || !h.includes("<!--APP-END-->")) return false;  /* fichier incomplet : on attend */
+      localStorage.setItem("edlt.live.html", nativeHtml(h));
+      localStorage.setItem("edlt.live.v", m[1]);
+      localStorage.removeItem("edlt.live.boot");
+      updating = true;
+      if(force) location.replace("index.html"); else reloadWhenIdle(() => location.replace("index.html"));
+      return true;
+    }
+    updating = true;
+    const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if(reg) await reg.update().catch(() => {});
+    if(force) location.reload(); else reloadWhenIdle(() => location.reload());
+    return true;
+  }catch(e){ return false; }
+}
+
+/* ---------- Tirer vers le bas pour actualiser (haut de la page) ---------- */
+(() => {
+  const ind = $("#ptr"), TH = 78, MAX = 130;
+  let y0 = null, dy = 0, busy = false;
+  const can = () => !busy && window.scrollY <= 0 && !document.querySelector("dialog[open]");
+  function draw(){
+    const k = Math.min(dy / TH, 1);
+    ind.style.transform = "translate(-50%," + (Math.min(dy, MAX) * .6 - 56) + "px) rotate(" + (dy * 2.4) + "deg)";
+    ind.style.opacity = Math.min(1, dy / 40);
+    ind.classList.toggle("ready", dy >= TH);
+    ind.querySelector("circle").style.strokeDashoffset = 63 * (1 - k);
+  }
+  function reset(){ ind.classList.add("back"); dy = 0; draw(); setTimeout(() => ind.classList.remove("back"), 320); }
+  document.addEventListener("touchstart", e => { y0 = can() && e.touches.length === 1 ? e.touches[0].clientY : null; dy = 0; }, {passive:true});
+  document.addEventListener("touchmove", e => {
+    if(y0 === null) return;
+    const raw = e.touches[0].clientY - y0;
+    if(raw <= 0 || window.scrollY > 0){ if(dy){ dy = 0; draw(); } return; }
+    e.preventDefault();
+    dy = raw < TH ? raw : TH + (raw - TH) * .4;  /* résiste après le seuil */
+    draw();
+  }, {passive:false});
+  document.addEventListener("touchend", async () => {
+    if(y0 === null) return; y0 = null;
+    if(dy < TH){ reset(); return; }
+    busy = true; if(navigator.vibrate) try{ navigator.vibrate(10); }catch(_){}
+    ind.classList.add("back", "spin");
+    dy = TH; draw(); ind.style.transform = "translate(-50%,12px)";
+    try{ saveDraft(); }catch(_){}
+    const found = await checkUpdate(true);
+    if(!found){ toast("Actualisation…"); setTimeout(() => location.reload(), 600); }
+  });
+})();
+
+/* ---------- démarrage ---------- */
+FIELDS.concat(["autreNom"]).forEach(f => $("#"+f).addEventListener("input", () => { saveDraft(); if(f!=="autreNom") renderList(); else $("#pieceCur").textContent = pieceName(); }));
+$("#btnCam").onclick = () => $("#fileCam").click();
+$("#btnGal").onclick = () => $("#fileGal").click();
+$("#fileCam").onchange = e => { addFiles(e.target.files); e.target.value = ""; };
+$("#fileGal").onchange = e => { addFiles(e.target.files); e.target.value = ""; };
+$("#btnSettings").onclick = openSettings;
+$("#btnJobs").onclick = openJobs;
+$("#btnJobsClose").onclick = () => $("#dlgJobs").close();
+$("#btnNewJob").onclick = newJob;
+$("#btnPiece").onclick = () => { $("#pieceSearch").value = ""; $("#addForm").hidden = true; renderPieces(); $("#dlgPieces").showModal(); $("#dlgPieces").scrollTop = 0; };
+$("#pieceSearch").addEventListener("input", renderPieces);
+$("#pieceSearch").addEventListener("keydown", e => {  /* Entrée : premier résultat */
+  if(e.key!=="Enter") return; e.preventDefault();
+  const first = document.querySelector("#gPieces .pk, #gEquip .pk"); (first || $("#btnNewEl")).click();
+});
+/* Ajouter un élément à la liste (pièce ou équipement), gardé pour les prochains logements */
+function setSeg(eq){ document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-checked", String(b.dataset.eq===(eq ? "1" : "0")))); }
+function closeAddForm(){ $("#addForm").hidden = true; renderPieces(); }
+$("#btnNewEl").onclick = () => {
+  const raw = $("#pieceSearch").value.trim(), names = allNames();
+  $("#newName").value = raw && !names.some(p => norm(p)===norm(raw)) && !document.querySelector("#gPieces .pk, #gEquip .pk") ? raw.charAt(0).toUpperCase() + raw.slice(1) : "";
+  setSeg(false); $("#addForm").hidden = false; $("#btnNewEl").hidden = true;
+  $("#addForm").scrollIntoView({block:"nearest"}); $("#newName").focus();
+};
+document.querySelectorAll(".seg button").forEach(b => b.onclick = () => setSeg(b.dataset.eq==="1"));
+$("#btnNewCancel").onclick = closeAddForm;
+$("#newName").addEventListener("keydown", e => { if(e.key==="Enter"){ e.preventDefault(); $("#btnNewOk").click(); } });
+$("#btnNewOk").onclick = () => {
+  let n = clean($("#newName").value); if(!n){ toast("Écris le nom de l'élément."); $("#newName").focus(); return; }
+  n = n.charAt(0).toUpperCase() + n.slice(1);
+  const same = allNames().find(p => norm(p)===norm(n));
+  if(same){ n = same; toast("« " + n + " » est déjà dans la liste."); }
+  else {
+    const eq = $(".seg button[aria-checked=true]").dataset.eq==="1";
+    LS.set("custom", customs().concat([{n, eq}]));
+    toast("« " + n + " » ajouté aux " + (eq ? "équipements" : "pièces") + ".");
+  }
+  state.piece = n; $("#addForm").hidden = true; $("#pieceSearch").value = "";
+  renderPieces(); saveDraft(); $("#dlgPieces").close();
+};
+$("#btnPiecesClose").onclick = () => $("#dlgPieces").close();
+$("#btnLogOk").onclick = validateLog;
+$("#btnGeo").onclick = fillFromPosition;
+$("#btnLogEdit").onclick = () => { showLog(true); $("#log").focus(); };
+$("#btnSend").onclick = () => openSend();
+$("#btnRecapSend").onclick = () => { $("#dlgRecap").close(); openSend(true); };
+$("#btnRecapMore").onclick = $("#btnRecapClose").onclick = () => $("#dlgRecap").close();
+
+$("#formChef").addEventListener("submit", e => {
+  e.preventDefault();
+  const v = $("#chefFirst").value.trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){ toast("Cette adresse mail ne semble pas valide."); $("#chefFirst").focus(); return; }
+  LS.set("chef", v); $("#dlgChef").close(); openSend(true);
+});
+$("#btnChefCancel").onclick = () => $("#dlgChef").close();
+let afterTech = null;  /* envoi à reprendre une fois le nom donné */
+function askTech(then){ afterTech = then || null; $("#techFirst").value = ""; $("#dlgTech").showModal(); }
+$("#dlgTech").addEventListener("cancel", e => e.preventDefault());  /* le nom est obligatoire */
+/* Toucher à côté d'une fenêtre la ferme (sauf le nom obligatoire et l'éditeur, pour ne pas perdre un dessin).
+   Il faut que l'appui commence ET finisse dehors : sélectionner du texte en glissant ne ferme rien. */
+document.querySelectorAll("dialog:not(#dlgTech):not(#dlgEdit)").forEach(d => {
+  const out = e => { const r = d.getBoundingClientRect();
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
+  let downOut = false;
+  d.addEventListener("pointerdown", e => { downOut = e.target === d && out(e); });
+  d.addEventListener("click", e => { if(downOut && e.target === d && out(e)) d.close(); downOut = false; });
+});
+$("#formTech").addEventListener("submit", e => {
+  e.preventDefault();
+  const v = clean($("#techFirst").value);
+  if(v.length < 2){ toast("Écris ton prénom et ton nom."); $("#techFirst").focus(); return; }
+  LS.set("tech", v); $("#dlgTech").close(); toast("Bonjour " + v.split(" ")[0] + " !");
+  if(afterTech){ const f = afterTech; afterTech = null; f(); }
+});
+
+$("#btnCopy").onclick = copyMail;
+$("#btnCancel").onclick = () => $("#dlgSend").close();
+$("#btnKeep").onclick = () => $("#dlgDone").close();
+$("#btnNext").onclick = nextLogement;
+
+(async function start(){
+  let list = jobs();
+  if(!list.length){  /* première fois avec plusieurs logements : le brouillon d'avant devient le premier logement */
+    const d = LS.get("draft", null) || {}, f = {};
+    FIELDS.forEach(k => f[k] = d[k] || "");
+    list = [{id: newId(), f, piece: d.piece || "Entrée", autre: d.autre || "", t: Date.now()}]; LS.set("jobs", list);
+  }
+  state.job = LS.get("job", null);
+  if(!list.some(x => x.id===state.job)) state.job = list.sort((a,b) => b.t - a.t)[0].id;
+  LS.set("job", state.job);
+  const orphans = (await idb("readonly", st => st.getAll()) || []).filter(p => !p.job);  /* photos d'avant : au logement affiché */
+  if(orphans.length) await idb("readwrite", st => { orphans.forEach(p => { p.job = state.job; st.put(p); }); });
+  fillForm(list.find(x => x.id===state.job));
+  await loadPhotos(); showJob();
+  if(!LS.get("tech","")) askTech();
+  await purgeHistory(); renderHistory();
+  if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  if(NATIVE){ try{  /* cette version a bien démarré ; si c'est la version de secours après un échec, on écarte la version téléchargée */
+    const boot = localStorage.getItem("edlt.live.boot");
+    if(boot && boot !== APP_VERSION) localStorage.setItem("edlt.live.bad", boot);
+    localStorage.removeItem("edlt.live.boot");
+  }catch(e){} }
+  if(!NATIVE && "serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+  if(NATIVE || ("serviceWorker" in navigator && location.protocol==="https:")){
+    checkUpdate();
+    document.addEventListener("visibilitychange", () => { if(document.visibilityState==="visible") checkUpdate(); });
+  }
+})();
+
+/* ---------- Fenêtres : ouverture et fermeture animées ---------- */
+(() => {
+  const D = HTMLDialogElement.prototype, nClose = D.close, nShow = D.showModal;
+  const still = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
+  D.close = function(v){
+    if(!this.open || this.classList.contains("closing")) return;
+    if(still() || this.classList.contains("swiped")){ nClose.call(this, v); return; }
+    this.style.animation = "";
+    this.classList.add("closing");
+    const end = () => { clearTimeout(this._cl); this.removeEventListener("animationend", onEnd);
+      if(this.classList.contains("closing")){ this.classList.remove("closing"); nClose.call(this, v); } };
+    const onEnd = e => { if(e.target === this) end(); };
+    this.addEventListener("animationend", onEnd); this._cl = setTimeout(end, 320);
+  };
+  D.showModal = function(){
+    if(this.classList.contains("closing")){ clearTimeout(this._cl); this.classList.remove("closing"); if(this.open) return; }
+    nShow.call(this); document.documentElement.classList.add("modal-open");
+  };
+  document.querySelectorAll("dialog").forEach(d => d.addEventListener("close", () => {
+    if(!document.querySelector("dialog[open]")) document.documentElement.classList.remove("modal-open"); }));
+  /* formulaires « method=dialog » (Réglages) : même fermeture douce */
+  document.querySelectorAll('dialog form[method="dialog"]').forEach(f => f.addEventListener("submit", e => {
+    if(e.defaultPrevented) return; e.preventDefault(); f.closest("dialog").close(e.submitter ? e.submitter.value : ""); }));
+  /* Échap / geste retour : même fermeture douce */
+  document.querySelectorAll("dialog").forEach(d => d.addEventListener("cancel", e => { if(!e.defaultPrevented){ e.preventDefault(); d.close(); } }));
+})();
+
+/* ---------- Fenêtres du bas : on les fait glisser vers le bas pour les fermer ---------- */
+document.querySelectorAll("dialog.sheet, dialog.menu").forEach(d => {
+  let st = null;
+  d.addEventListener("pointerdown", e => {
+    const h = e.target.closest(".grab, .sheet-top, .pm-head");
+    if(!h || e.target.closest("button, input, a") || e.button > 0) return;
+    st = {y: e.clientY, t: performance.now(), dy: 0, v: 0, id: e.pointerId};
+    d.style.transition = "none"; d.style.animation = "none";
+    try{ d.setPointerCapture(e.pointerId); }catch(_){}
+  });
+  d.addEventListener("pointermove", e => {
+    if(!st || e.pointerId !== st.id) return;
+    const now = performance.now(), raw = e.clientY - st.y;
+    const dy = raw > 0 ? raw : raw / 4;                 /* vers le haut : résiste */
+    st.v = (dy - st.dy) / Math.max(1, now - st.t); st.t = now; st.dy = dy;
+    d.style.transform = "translateY(" + dy + "px)";
+  });
+  const end = e => {
+    if(!st || e.pointerId !== st.id) return;
+    const {dy, v} = st; st = null;
+    const proj = dy + v * .998 / .002;  /* où la fenêtre irait avec son élan (v en px/ms) */
+    if(dy > Math.min(120, d.offsetHeight * .25) || (v > .3 && proj > d.offsetHeight * .5)){
+      d.style.transition = "transform .22s cubic-bezier(.4,0,1,1)"; d.style.transform = "translateY(100%)";
+      d.classList.add("swiped");
+      setTimeout(() => { d.close(); }, 200);
+    } else {
+      d.style.transition = "transform .35s cubic-bezier(.32,.72,0,1)"; d.style.transform = "";
+      setTimeout(() => { d.style.transition = ""; }, 360);  /* l'animation d'ouverture reste coupée : sinon elle se rejoue */
+    }
+  };
+  d.addEventListener("pointerup", end); d.addEventListener("pointercancel", end);
+  d.addEventListener("close", () => { d.style.transform = ""; d.style.transition = ""; d.style.animation = ""; d.classList.remove("swiped"); });
+});
+</script>
+<!--APP-END-->
+</body>
+</html>
