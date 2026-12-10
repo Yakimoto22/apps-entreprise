@@ -385,11 +385,14 @@ dialog.sheet{min-height:min(88dvh,640px)}
 /* Message avec bouton « Annuler » (photo supprimée par erreur). */
 .toast{display:flex;align-items:center;gap:14px}
 .toast:has(.undo) span{white-space:nowrap}
+/* Message au premier plan (popover) : visible même quand une fenêtre est ouverte. On annule le style par défaut du navigateur. */
+#toast[popover]{position:fixed;inset:auto;left:50%;right:auto;top:auto;bottom:calc(96px + env(safe-area-inset-bottom,0px));margin:0;border:0;overflow:visible;color:var(--card);background:var(--ink)}
 .toast .undo{min-height:36px;padding:0 12px;border:0;border-radius:8px;background:color-mix(in srgb,var(--card) 18%,transparent);color:var(--card);font-weight:600;font-size:15px;flex:none}
 /* Aucune photo : on dit quoi faire. */
 .empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
 /* Repère : c'est la copie d'essai (posé sur le coin du logo, pour ne pas élargir l'en-tête). */
 header.top h1{position:relative}
+.field-err{order:2;font-size:13px;font-weight:600;color:var(--danger)}
 .test-badge{position:absolute;left:-6px;top:-8px;font:700 10px/1 var(--sans);letter-spacing:.06em;color:#fff;background:#7c3aed;border-radius:5px;padding:3px 5px}
 </style>
 </head><body><!--BODY-->
@@ -411,14 +414,14 @@ header.top h1{position:relative}
     <div id="logForm">
     <button type="button" id="btnGeo"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span>Remplir avec ma position</span></button>
     <div class="row3">
-      <label>N°<input type="text" id="numRue" inputmode="numeric" placeholder="12" autocomplete="off"></label>
-      <label>Rue<input type="text" id="rue" placeholder="rue Victor Hugo" autocomplete="off"></label>
+      <label>N°<input type="text" id="numRue" inputmode="numeric" placeholder="12" autocomplete="off" enterkeyhint="next"></label>
+      <label>Rue<input type="text" id="rue" placeholder="rue Victor Hugo" autocomplete="off" enterkeyhint="next" autocapitalize="sentences"></label>
     </div>
     <div class="row">
-      <label>Logement<input type="text" id="log" placeholder="24" autocomplete="off"></label>
-      <label>Étage (option)<input type="text" id="etage" placeholder="3" autocomplete="off"></label>
+      <label>Logement<input type="text" id="log" placeholder="24" autocomplete="off" enterkeyhint="next" autocorrect="off"></label>
+      <label>Étage (option)<input type="text" id="etage" placeholder="3" autocomplete="off" enterkeyhint="next" autocorrect="off"></label>
     </div>
-    <label>Ville (option)<input type="text" id="ville" placeholder="Lyon" autocomplete="off"></label>
+    <label>Ville (option)<input type="text" id="ville" placeholder="Lyon" autocomplete="off" enterkeyhint="done" autocapitalize="words"></label>
     <button type="button" class="primary" id="btnLogOk">Valider le logement</button>
     </div>
   </section>
@@ -481,8 +484,8 @@ header.top h1{position:relative}
 <dialog id="dlgSettings" tabindex="-1">
   <form method="dialog" style="display:flex;flex-direction:column;gap:12px">
     <h2 style="margin:0;font-size:18px">Réglages</h2>
-    <label>Adresse mail du chef<input type="email" id="chefMail" placeholder="chef@entreprise.fr" autocomplete="off"></label>
-    <label>Ton nom (technicien)<input type="text" id="tech" placeholder="Karim D." autocomplete="name"></label>
+    <label>Adresse mail du chef<span class="field-err" id="chefErr" hidden>Adresse incomplète : vérifie le @ et la fin (.fr, .com…).</span><input type="email" id="chefMail" placeholder="chef@entreprise.fr" autocomplete="off" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+    <label>Ton nom (technicien)<input type="text" id="tech" placeholder="Karim D." autocomplete="name" autocapitalize="words"></label>
     <label class="switch"><input type="checkbox" id="stamp" checked> Inscrire date, heure et logement sur chaque photo</label>
     <label>Taille des photos
       <select id="quality">
@@ -502,7 +505,7 @@ header.top h1{position:relative}
   <form id="formTech" style="display:flex;flex-direction:column;gap:12px">
     <h2 style="margin:0;font-size:18px">Bienvenue</h2>
     <p class="hint">Ton nom apparaît dans les mails envoyés au chef. Tu pourras le changer dans Réglages.</p>
-    <label>Ton nom (prénom et nom)<input type="text" id="techFirst" placeholder="Prénom Nom" autocomplete="name" required></label>
+    <label>Ton nom (prénom et nom)<input type="text" id="techFirst" placeholder="Prénom Nom" autocomplete="name" autocapitalize="words" enterkeyhint="done" required></label>
     <div class="acts"><button type="submit" class="primary">Continuer</button></div>
   </form>
 </dialog>
@@ -511,7 +514,7 @@ header.top h1{position:relative}
   <form id="formChef" style="display:flex;flex-direction:column;gap:12px">
     <h2 style="margin:0;font-size:18px">Adresse mail du chef</h2>
     <p class="hint">Elle sera enregistrée pour les prochains envois. Tu pourras la changer dans Réglages.</p>
-    <input type="email" id="chefFirst" placeholder="chef@entreprise.fr" autocomplete="off" required aria-label="Adresse mail du chef">
+    <input type="email" id="chefFirst" placeholder="chef@entreprise.fr" autocomplete="off" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" required aria-label="Adresse mail du chef">
     <div class="acts pair">
       <button type="button" class="ghost" id="btnChefCancel">Annuler</button>
       <button type="submit" class="primary">Continuer</button>
@@ -642,7 +645,18 @@ header.top h1{position:relative}
   </div>
 </dialog>
 
-<div class="toast" id="toast" hidden></div>
+<dialog id="dlgAsk" aria-labelledby="hAsk">
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <h2 id="hAsk" style="margin:0;font-size:18px"></h2>
+    <p class="hint" id="askText" style="overflow-wrap:anywhere"></p>
+    <div class="acts pair">
+      <button type="button" class="ghost" id="btnAskNo">Annuler</button>
+      <button type="button" class="primary" id="btnAskYes"></button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" hidden popover="manual" role="status" aria-live="polite"></div>
 <div class="ptr" id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 7v5l3 2"/></svg></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -775,7 +789,7 @@ async function openJobs(){
     const del = document.createElement("button"); del.type = "button"; del.className = "del"; del.innerHTML = ic("trash");
     del.setAttribute("aria-label", "Supprimer " + jobTitle(j));
     del.onclick = async () => {
-      if(!confirm("Supprimer ce logement" + (c ? " et ses " + c + (c>1 ? " photos" : " photo") : "") + " ?\n" + jobTitle(j))) return;
+      if(!await ask({title: "Supprimer ce logement ?", text: jobTitle(j) + (c>1 ? ". Ses " + c + " photos seront effacées du téléphone." : c ? ". Sa photo sera effacée du téléphone." : "."), ok: "Supprimer"})) return;
       await deleteJobPhotos(j.id);
       LS.set("jobs", jobs().filter(x => x.id!==j.id));
       if(j.id===state.job){
@@ -864,8 +878,8 @@ function renderPieces(){
       const w = document.createElement("div"); w.className = "pkw";
       const rm = document.createElement("button"); rm.type = "button"; rm.className = "rm"; rm.innerHTML = ic("x");
       rm.setAttribute("aria-label", "Retirer « " + p + " » de la liste");
-      rm.onclick = () => {
-        if(!confirm("Retirer « " + p + " » de la liste ?\nLes photos déjà prises restent.")) return;
+      rm.onclick = async () => {
+        if(!await ask({title: "Retirer « " + p + " » de la liste ?", text: "Les photos déjà prises restent.", ok: "Retirer"})) return;
         LS.set("custom", customs().filter(c => c.n!==p)); renderPieces();
       };
       w.append(b, rm); box.appendChild(w);
@@ -1642,7 +1656,7 @@ async function renderHistory(){
     again.onclick = () => resendEntry(e);
     const del = document.createElement("button"); del.type = "button"; del.className = "ghost"; del.textContent = "Supprimer";
     del.onclick = async () => {
-      if(!confirm("Supprimer cet envoi du téléphone ?\n" + e.street + " – Log " + e.log)) return;
+      if(!await ask({title: "Supprimer cet envoi du téléphone ?", text: e.street + " – Log " + e.log + ". Le mail déjà envoyé n'est pas touché.", ok: "Supprimer"})) return;
       await idb("readwrite", s => s.delete(e.id), "history"); renderHistory();
     };
     acts.append(again, del);
@@ -1660,6 +1674,20 @@ function resendEntry(e){
   showSend(chef);
 }
 
+/* ---------- confirmation (à la place de la fenêtre grise du navigateur) ----------
+   ask({title, text, ok}) : renvoie true si on appuie sur le bouton d'action, false sinon (Annuler, toucher à côté, retour). */
+let askDone = null;
+function ask(o){
+  if(askDone) askDone(false);
+  $("#hAsk").textContent = o.title; $("#askText").textContent = o.text || ""; $("#askText").hidden = !o.text;
+  $("#btnAskYes").textContent = o.ok || "Supprimer";
+  const d = $("#dlgAsk"); d.showModal(); $("#btnAskNo").focus();  /* le choix sans risque a le focus */
+  return new Promise(res => { askDone = v => { askDone = null; res(v); }; });
+}
+$("#btnAskYes").onclick = () => { const f = askDone; askDone = null; $("#dlgAsk").close(); f && f(true); };
+$("#btnAskNo").onclick = () => $("#dlgAsk").close();
+$("#dlgAsk").addEventListener("close", () => { if(askDone) askDone(false); });
+
 /* ---------- réglages ---------- */
 function openSettings(){
   $("#chefMail").value = LS.get("chef",DEFAUT_MAIL); $("#tech").value = LS.get("tech",DEFAUT_TECH);
@@ -1667,8 +1695,15 @@ function openSettings(){
   $("#quality").value = String(LS.get("quality", 1920));
   $("#dlgSettings").showModal(); $("#dlgSettings").focus();  /* sinon le premier champ prend le focus et le clavier s'ouvre */
 }
+/* une ou plusieurs adresses (séparées par des virgules), chacune complète */
+const mailOk = v => v.split(/[,;]/).map(x => x.trim()).filter(Boolean).every(x => /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(x)) && /@/.test(v);
+$("#chefMail").addEventListener("input", () => { const v = $("#chefMail").value.trim(); $("#chefErr").hidden = !v || mailOk(v) || document.activeElement === $("#chefMail"); });
+$("#chefMail").addEventListener("blur", () => { const v = $("#chefMail").value.trim(); $("#chefErr").hidden = !v || mailOk(v); });
 $("#dlgSettings").addEventListener("close", () => {
-  LS.set("chef", $("#chefMail").value.trim()); LS.set("tech", $("#tech").value.trim());
+  const cm = $("#chefMail").value.trim();
+  if(cm && !mailOk(cm)) toast("Adresse du chef enregistrée, mais elle semble incomplète. Vérifie-la dans Réglages.");
+  $("#chefErr").hidden = true;
+  LS.set("chef", cm); LS.set("tech", $("#tech").value.trim());
   LS.set("stamp", $("#stamp").checked); LS.set("quality", +$("#quality").value);
 });
 
@@ -1676,11 +1711,16 @@ let tt, tt2; function toast(m, act, fn){
   const t = $("#toast"); clearTimeout(tt); clearTimeout(tt2);
   const fill = () => { t.textContent = ""; const s = document.createElement("span"); s.textContent = m; t.appendChild(s);
     if(act){ const b = document.createElement("button"); b.type = "button"; b.className = "undo"; b.textContent = act;
-      b.onclick = () => { clearTimeout(tt); t.classList.remove("show"); tt2 = setTimeout(() => t.hidden = true, 300); fn(); }; t.appendChild(b); } };
-  if(!t.hidden && t.classList.contains("show")){ t.classList.remove("show"); tt2 = setTimeout(() => { fill(); t.classList.add("show"); }, 120); }
-  else { fill(); t.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add("show"))); }
-  tt = setTimeout(() => { t.classList.remove("show"); tt2 = setTimeout(() => t.hidden = true, 300); }, act ? 6000 : Math.max(3200, m.length*55));
+      b.onclick = () => { clearTimeout(tt); t.classList.remove("show"); tt2 = setTimeout(hideToast, 300); fn(); }; t.appendChild(b); } };
+  if(!t.hidden && t.classList.contains("show")){ t.classList.remove("show"); tt2 = setTimeout(() => { fill(); toTop(); t.classList.add("show"); }, 120); }
+  else { fill(); t.hidden = false; toTop(); requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add("show"))); }
+  tt = setTimeout(() => { t.classList.remove("show"); tt2 = setTimeout(hideToast, 300); }, act ? 6000 : Math.max(3200, m.length*55));
 }
+/* Le message passe devant tout, fenêtres ouvertes comprises (couche du dessus, rouverte en dernier). */
+function toTop(){ const t = $("#toast"); if(!t.showPopover) return;
+  try{ if(t.matches(":popover-open")) t.hidePopover(); t.showPopover(); }catch(_){} }
+function hideToast(){ const t = $("#toast"); t.hidden = true;
+  if(t.hidePopover) try{ if(t.matches(":popover-open")) t.hidePopover(); }catch(_){} }
 
 /* ---------- adresse d'après la position du téléphone ----------
    Le GPS donne des coordonnées ; la Base Adresse Nationale (service public, gratuit) donne l'adresse la plus proche.
@@ -1861,6 +1901,11 @@ $("#btnNewOk").onclick = () => {
 };
 $("#btnPiecesClose").onclick = () => $("#dlgPieces").close();
 $("#btnLogOk").onclick = validateLog;
+/* Touche « Suivant » du clavier : passe au champ suivant de la fiche ; sur la ville, valide le logement. */
+FIELDS.forEach((f, i) => $("#"+f).addEventListener("keydown", e => {
+  if(e.key !== "Enter" || e.isComposing) return; e.preventDefault();
+  if(i < FIELDS.length-1) $("#"+FIELDS[i+1]).focus(); else { $("#"+f).blur(); validateLog(); }
+}));
 $("#btnGeo").onclick = fillFromPosition;
 $("#btnLogEdit").onclick = () => { showLog(true); $("#log").focus(); };
 $("#btnSend").onclick = () => openSend();
@@ -1870,7 +1915,7 @@ $("#btnRecapMore").onclick = $("#btnRecapClose").onclick = () => $("#dlgRecap").
 $("#formChef").addEventListener("submit", e => {
   e.preventDefault();
   const v = $("#chefFirst").value.trim();
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){ toast("Cette adresse mail ne semble pas valide."); $("#chefFirst").focus(); return; }
+  if(!mailOk(v)){ toast("Cette adresse mail ne semble pas valide."); $("#chefFirst").focus(); return; }
   LS.set("chef", v); $("#dlgChef").close(); openSend(true);
 });
 $("#btnChefCancel").onclick = () => $("#dlgChef").close();

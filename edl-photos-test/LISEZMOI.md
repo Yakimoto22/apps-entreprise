@@ -21,3 +21,19 @@ Adresse : https://yakimoto22.github.io/apps-entreprise/edl-photos-test/ (badge v
 7. **Toucher plus net** : plus de flash gris, réponse immédiate des boutons, hauteur d'écran juste
    (barre d'adresse du navigateur prise en compte), survol réservé à la souris.
 8. **Liste vide** : « Aucune photo pour l'instant. Choisis la pièce, puis appuie sur Photo ».
+
+### Ajouté ensuite (même nuit)
+9. **Les messages passent devant les fenêtres** : avant, un message affiché pendant qu'une fenêtre était ouverte
+   (« Écris ton prénom et ton nom », « Adresse copiée », « Adresse mail pas valide »…) restait caché derrière son
+   voile gris. Ce défaut existe aussi dans la vraie appli.
+10. **Fenêtres de confirmation de l'appli** au lieu des fenêtres grises du navigateur : supprimer un logement,
+    retirer un élément ajouté à la liste, supprimer un envoi. « Annuler » est le choix mis en avant.
+11. **Clavier** : la touche « Suivant » passe au champ suivant de la fiche logement, et sur la ville elle valide le
+    logement ; majuscule automatique au nom et à la ville ; clavier d'adresse mail sans correcteur pour le chef.
+12. **Adresse du chef vérifiée** dans Réglages : « Adresse incomplète » s'affiche sous le champ (plusieurs adresses
+    séparées par des virgules acceptées).
+
+## Tests faits
+Parcours complet sur iPhone simulé, en mode clair et en mode sombre (nom, fiche, photos, pièces, éditeur, crayon,
+bilan, adresse du chef, envoi avec rapport PDF et ZIP, logements, réglages), plus chaque point ci-dessus : aucune
+erreur. Pas testable sans un vrai téléphone : vibration, glisser une fenêtre au doigt, flou de la barre du bas.
