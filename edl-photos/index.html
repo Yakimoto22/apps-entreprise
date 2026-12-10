@@ -1651,7 +1651,7 @@ async function fillFromPosition(){
    écrit par edl-photos-app/scripts/prepare-www.mjs) l'ouvre à la place de celle livrée dans l'APK. Hors réseau, la dernière
    version gardée continue de marcher. Les photos ne bougent pas (même stockage).
    On ne recharge jamais pendant une modification ou un envoi : les photos et le formulaire sont gardés sur le téléphone. */
-const APP_VERSION = "edl-photos-v46";  /* à changer en même temps que CACHE dans sw.js */
+const APP_VERSION = "edl-photos-v47";  /* à changer en même temps que CACHE dans sw.js */
 const LIVE_URL = "https://yakimoto22.github.io/apps-entreprise/edl-photos/";
 const vnum = v => parseInt(String(v).replace(/\D+/g, ""), 10) || 0;
 let updating = false;
@@ -1848,6 +1848,7 @@ $("#btnNext").onclick = nextLogement;
   D.close = function(v){
     if(!this.open || this.classList.contains("closing")) return;
     if(still() || this.classList.contains("swiped")){ nClose.call(this, v); return; }
+    this.style.animation = "";
     this.classList.add("closing");
     const end = () => { clearTimeout(this._cl); this.removeEventListener("animationend", onEnd);
       if(this.classList.contains("closing")){ this.classList.remove("closing"); nClose.call(this, v); } };
@@ -1893,7 +1894,7 @@ document.querySelectorAll("dialog.sheet, dialog.menu").forEach(d => {
       setTimeout(() => { d.close(); }, 200);
     } else {
       d.style.transition = "transform .35s cubic-bezier(.32,.72,0,1)"; d.style.transform = "";
-      setTimeout(() => { d.style.transition = ""; d.style.animation = ""; }, 360);
+      setTimeout(() => { d.style.transition = ""; }, 360);  /* l'animation d'ouverture reste coupée : sinon elle se rejoue */
     }
   };
   d.addEventListener("pointerup", end); d.addEventListener("pointercancel", end);
